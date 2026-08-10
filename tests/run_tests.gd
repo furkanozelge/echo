@@ -18,9 +18,9 @@ func _initialize() -> void:
 
 	for file_name in _list_test_files():
 		var script: Script = load(TESTS_DIR + file_name)
-		if script == null:
+		if script == null or not script.can_instantiate():
 			failed += 1
-			failures.append("%s: failed to load" % file_name)
+			failures.append("%s: failed to load (parse/compile error)" % file_name)
 			continue
 
 		var instance: Object = script.new()

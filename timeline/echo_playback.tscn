@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://c1n8v3q6y6t5o"]
+
+[ext_resource type="Script" path="res://timeline/echo_playback.gd" id="1_playback"]
+[ext_resource type="Script" path="res://timeline/echo_visual.gd" id="2_visual"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_echo"]
+radius = 32.0
+
+[node name="EchoPlayback" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+monitorable = false
+visible = false
+script = ExtResource("1_playback")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_echo")
+
+[node name="EchoVisual" type="Node2D" parent="."]
+script = ExtResource("2_visual")

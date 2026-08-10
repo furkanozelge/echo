@@ -1,8 +1,13 @@
 class_name GameSession
 extends Node
 
-## Owns loop/session state and the authoritative loop clock. One owner
-## changes state. Does not own recordings yet — that lands in M3.
+## Owns loop/session state, the authoritative loop clock, the current
+## recording, and all committed Echo recordings. One owner changes state.
+##
+## Time model: nothing here reads engine delta or wall time. The caller
+## (Main) drives one tick per physics step via advance_tick(), passing in
+## the Player's already-resolved position for that tick — this never
+## re-simulates movement, it only records what already happened.
 
 enum State {
 	LOADING,
@@ -14,7 +19,8 @@ enum State {
 }
 
 signal state_changed(old_state: State, new_state: State)
-signal loop_committed(loop_index: int) ## Loop finished normally; world reset for the next loop.
+## Loop finished normally; recording is frozen and world resets for the next loop.
+signal loop_committed(loop_index: int, recording: PackedVector2Array)
 signal loop_reset ## Current-loop retry (e.g. death): uncommitted progress discarded.
 signal full_restarted ## Entire timeline cleared; back to Loop 1.
 signal level_completed
@@ -24,18 +30,26 @@ signal level_completed
 var state: State = State.LOADING
 var loop_index: int = 0
 var clock: LoopClock
+var recorder: TimelineRecorder
+var committed_recordings: Array[PackedVector2Array] = []
 
 func _init() -> void:
 	clock = LoopClock.new()
+	recorder = TimelineRecorder.new()
 
 func start_level() -> void:
 	loop_index = 0
+	committed_recordings.clear()
+	recorder.start()
 	clock.configure(loop_duration_ticks)
 	_set_state(State.LOOP_ACTIVE)
 
-func _physics_process(_delta: float) -> void:
+## Call once per physics tick while gameplay is live. Records the given
+## resolved position, advances the clock, and commits if the loop just ended.
+func advance_tick(resolved_player_position: Vector2) -> void:
 	if state != State.LOOP_ACTIVE:
 		return
+	recorder.record(resolved_player_position)
 	clock.tick()
 	if clock.is_finished():
 		commit_loop()
@@ -44,15 +58,18 @@ func commit_loop() -> void:
 	if state != State.LOOP_ACTIVE:
 		return
 	_set_state(State.LOOP_COMMIT)
+	var frozen_recording := recorder.commit()
+	committed_recordings.append(frozen_recording)
 	loop_index += 1
 	clock.reset()
-	loop_committed.emit(loop_index)
+	loop_committed.emit(loop_index, frozen_recording)
 	_set_state(State.LOOP_ACTIVE)
 
 func retry_current_loop() -> void:
 	if state == State.LEVEL_COMPLETE:
 		return
 	_set_state(State.RETRYING)
+	recorder.discard()
 	clock.reset()
 	loop_reset.emit()
 	_set_state(State.LOOP_ACTIVE)
@@ -60,6 +77,8 @@ func retry_current_loop() -> void:
 func full_restart() -> void:
 	_set_state(State.LOOP_RESET)
 	loop_index = 0
+	recorder.discard()
+	committed_recordings.clear()
 	clock.reset()
 	full_restarted.emit()
 	_set_state(State.LOOP_ACTIVE)

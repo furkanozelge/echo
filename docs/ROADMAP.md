@@ -55,16 +55,16 @@ Exit: resets are fast and technically consistent.
 ## M3 — Exact Echo
 Goal: prove the central promise.
 
-- [ ] record resolved Player trajectory every physics tick
-- [ ] discard current recording
-- [ ] commit immutable recording
-- [ ] exact Echo playback by tick
-- [ ] no Player↔Echo solid collision
-- [ ] no Echo↔Echo solid collision
-- [ ] committed Echoes survive current-loop death
-- [ ] full restart clears Echoes
-- [ ] basic Echo visual
-- [ ] golden exact-playback test
+- [x] record resolved Player trajectory every physics tick
+- [x] discard current recording
+- [x] commit immutable recording
+- [x] exact Echo playback by tick
+- [x] no Player↔Echo solid collision
+- [x] no Echo↔Echo solid collision
+- [x] committed Echoes survive current-loop death
+- [x] full restart clears Echoes
+- [x] basic Echo visual
+- [x] golden exact-playback test
 
 Hard gate:
 **no feature expansion while Echo drift/replay inconsistency exists.**
