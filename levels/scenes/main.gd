@@ -18,7 +18,7 @@ const COMPLETION_PAUSE_SECONDS := 1.2
 
 var _progress: CampaignProgress
 var _current_level: Node = null
-var _select: Control = null
+var _select: CanvasLayer = null
 
 func _ready() -> void:
 	_progress = CampaignProgress.load_or_default()
@@ -30,15 +30,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _select:
 			_select.show_progress(_progress)
 
-## Mobile lifecycle policy: pause the whole tree on focus loss/backgrounding,
+## Mobile lifecycle policy: pause the whole tree on real backgrounding,
 ## unpause on return. This is deliberately the simplest safe option — it
 ## freezes LoopClock/Echo playback/hazard phase/recording exactly where they
 ## were (no drift, no silent advancement, no accidental completion while
 ## backgrounded) rather than trying to simulate "what would have happened."
 ## Documented as an invariant in TECH.md.
+##
+## NOTIFICATION_APPLICATION_FOCUS_OUT only pauses on `OS.has_feature("mobile")`:
+## on desktop (including the Godot editor's own Play window), OS/window-manager
+## focus can shift for reasons that have nothing to do with the app actually
+## backgrounding, and a FOCUS_OUT that never gets a matching FOCUS_IN would
+## permanently pause the game — normal desktop/editor launch must never break.
+## NOTIFICATION_APPLICATION_PAUSED (the real mobile OS background signal) and
+## unpausing on FOCUS_IN/RESUMED are unconditional; unpausing is always safe.
 func _notification(what: int) -> void:
 	match what:
-		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if OS.has_feature("mobile"):
+				get_tree().paused = true
+		NOTIFICATION_APPLICATION_PAUSED:
 			get_tree().paused = true
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			get_tree().paused = false

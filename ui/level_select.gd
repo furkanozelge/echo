@@ -1,10 +1,16 @@
-extends Control
+extends CanvasLayer
 
 ## Minimal player-facing level select: one button per campaign-order slot,
 ## generated from CampaignRegistry.ORDER + CampaignProgress — no hand-authored
 ## per-level nodes, no world map, no decorative art. Locked levels are
 ## disabled buttons; completed ones get a small text marker; everything else
 ## is a plain numbered button.
+##
+## Root MUST be a CanvasLayer, not a bare Control: a Control parented
+## directly under a Node2D (the campaign controller) never resolves a size
+## against the viewport and silently renders at (0,0) with zero size — this
+## was a real bug (see git history), not a style choice. CanvasLayer is the
+## same pattern ui_root.tscn already uses for the gameplay HUD.
 
 signal level_selected(id: StringName)
 

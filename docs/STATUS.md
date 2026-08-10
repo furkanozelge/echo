@@ -3,49 +3,40 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5/M6/M7/M8 technically complete. This session: mobile-production hardening of the existing
-L1-L20 campaign — no new levels, no new mechanic. Focus was "trust the app under real phone
-conditions," not more content. M9+ not started.
+M5/M6/M7/M8 technically complete. Mobile-production hardening pass landed, followed immediately
+by a human-reported startup regression from that same pass — fixed this session (see below).
+M9+ not started.
 
-## This Session
-- **Save hardening**: `CampaignProgress` now sanitizes unknown level ids out of unlocked/
-  completed (a level removed/renamed after a save was written) and recomputes `current` if it's
-  no longer valid. Save version bumped 1→2; a v1 (or version-less legacy) save still loads and
-  gets migrated through the same sanitize path — no field-shape change needed. Unsupported future
-  versions still fall back to a fresh baseline rather than guessing.
-- **App lifecycle**: the campaign controller pauses the whole `SceneTree` on
-  focus-out/background and unpauses on focus-in/resume — `LoopClock`, Echo playback, hazard
-  phase, and Plate/Door state all freeze via Godot's own process-mode pausing rather than custom
-  per-system code. Documented as an invariant in `docs/TECH.md`.
-- **Touch interruption**: `MovementInput` now clears its held-touch state on focus-out/pause/
-  close-request, since the OS doesn't reliably deliver a touch-up event when the app backgrounds
-  mid-drag — without this the Player would lurch on resume from stale touch data.
-- **Navigation**: added a small "Levels" HUD button (mirrors "Restart") so a player can return to
-  level select mid-level without finishing it — previously the only way back to select was
-  finishing the entire campaign. Both buttons resized to a real touch target (100x44).
-- **Level select** is now wrapped in a safe-area-aware `ScrollContainer` instead of assuming all
-  20 buttons fit statically — robust on shorter/taller devices.
-- **Crash/error review**: representative levels (L1, L4, L8, L9, L10, L16, L18, L20) all boot and
-  run clean, zero stderr.
-- **Perf/memory**: added a repeated-retry + repeated-transition stress test — 15 retries plus a
-  full level transition produce no accumulated Echo nodes and no growth in the campaign
-  controller's child count. No hot-path per-frame allocations found on inspection.
-- **Export readiness (Android/iOS)**: checked, not performed. No `export_presets.cfg` yet and no
-  export templates installed on this machine (`~/Library/Application Support/Godot/
-  export_templates` is empty); Xcode 26.1.1 is present but unused without templates. Android SDK
-  (`ANDROID_HOME`) not set. Real export needs the user to install templates (and Android SDK/
-  Xcode signing) — out of scope for autonomous work per instructions.
+## Startup Regression (found by human testing, fixed this session)
+**Symptom**: running the project normally from the Godot editor showed only the off-white
+background — no Player, geometry, HUD, or Level Select.
+**Root cause**: `ui/level_select.tscn`'s root was a bare `Control` parented directly under the
+campaign controller's `Node2D` (`levels/scenes/main.gd`). A `Control` with no `Control` or
+`CanvasLayer` ancestor never resolves a size against the viewport — it silently rendered at
+`(0, 0)`. This was NOT the lifecycle/pause work from the prior session; `get_tree().paused` was
+confirmed `false` at the blank screen via direct runtime inspection. The bug existed since Level
+Select was first built and was never caught because every prior visual check loaded individual
+level scenes directly (`res://levels/scenes/l1_movement.tscn` etc.), never the real
+`main.tscn` entry point.
+**Fix**: `LevelSelect`'s root is now a `CanvasLayer` (the same pattern the working gameplay HUD
+already used), with the existing `SafeAreaRoot`/`ScrollContainer`/`Grid` structure as its child.
+Also hardened, per a valid concern raised alongside the bug report: `NOTIFICATION_APPLICATION_
+FOCUS_OUT` now only pauses the tree on `OS.has_feature("mobile")` — desktop/editor window focus
+changes must never be able to pause a normal launch; `FOCUS_IN`/`RESUMED` still always unpause.
+**Coverage added**: `test_level_select_actually_has_a_nonzero_visible_layout` in
+`tests/test_campaign_controller.gd` asserts the real layout numbers (non-zero size on a
+`CanvasLayer` root), not just "a node exists" — this is the actual "does the game appear after
+launch" contract.
+**Verified manually**: real (non-headless) screenshots of `main.tscn` confirm Level Select
+renders all 20 numbered buttons and the title; `l1_movement.tscn` and `l20_capstone.tscn` both
+render Player/HUD/geometry/Exit correctly, including the new "Levels" button.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **138/138 pass** (was 133; +5 for
-  save migration/sanitization + the repeated-retry/transition stress test).
-- Campaign-boot smoke and representative-level smoke (8 levels) all clean, zero stderr. No stray
-  save file left behind by any test.
-- Real bug found and fixed: `JSON.parse_string()` always returns numbers as `float`, never `int`
-  — an `is int` check on the save's `version` field was silently always false, so the "future
-  unsupported version" fallback never actually triggered for a real file on disk (only in tests
-  that set the Variant directly). Fixed to accept both numeric types.
+- `godot --headless --path . --script tests/run_tests.gd`: **139/139 pass**, run twice
+  consecutively for stability (was 138 before this fix's one new regression test).
+- Campaign-boot smoke clean. Real (non-headless) screenshots of Level Select, L1, and L20 all
+  show correct visible content, not just background.
 
 ## Current Blockers
 None.
@@ -53,17 +44,17 @@ None.
 ## Human Validation Pending
 - [H] Visual direction approval — still explicitly "temporary working," not final.
 - [H] M1 real-phone feel; M4 first-time comprehension; M5/M6/M8 real playtest and structured
-  human testing — all still genuinely unchecked. This session made the build safe to actually
-  run that testing on, but did not perform it.
+  human testing — all still genuinely unchecked.
 - [H] Whether a third mechanic generation is warranted — unchanged, still open.
 
 ## Next Recommended Step
-A real first iPhone playtest of the full L1-L20 campaign — see the AFK report for the exact
-recommended procedure. Export tooling (templates/signing) needs to be set up on the user's side
-first; nothing in this codebase blocks it.
+Re-attempt the real first iPhone/device playtest now that the startup regression is fixed.
+Export tooling (templates/signing) still needs to be set up on the user's side first.
 
 ## Notes
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
 - `interactions/door.gd`: always `set_deferred("disabled", ...)`, never set synchronously from a
   signal-callback chain.
+- A `Control` needs a `Control` or `CanvasLayer` ancestor to size itself against the viewport —
+  never parent a full-rect UI `Control` directly under a `Node2D`/`Node3D`.
 - Local git repo; not pushed anywhere (per instructions).

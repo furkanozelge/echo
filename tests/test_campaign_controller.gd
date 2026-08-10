@@ -24,6 +24,37 @@ func test_all_campaign_scenes_exist_and_are_registered() -> bool:
 			return false
 	return true
 
+## Regression guard for a real startup bug (see git history): LevelSelect's
+## root was a bare Control parented directly under the campaign controller's
+## Node2D, which never resolves a size against the viewport — the whole
+## screen rendered as nothing but background. LevelSelect's root must be a
+## CanvasLayer (same pattern the gameplay HUD already used successfully),
+## and its content must actually claim viewport-sized real estate. This is
+## the "does the game actually appear after launch" contract, checked at
+## the level of real layout numbers, not just "a node exists somewhere."
+func test_level_select_actually_has_a_nonzero_visible_layout() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var select: Node = main.get("_select")
+	var is_canvas_layer: bool = select is CanvasLayer
+	var safe_area: Control = select.get_node_or_null("SafeAreaRoot") if select else null
+	# Just "not zero" — this is the exact regression (a Control under a
+	# non-Control parent resolving to (0,0)). Not compared against the live
+	# root viewport rect, which other tests earlier in the same suite run
+	# may have resized without restoring.
+	var has_real_layout: bool = safe_area != null and safe_area.size.x > 0.0 and safe_area.size.y > 0.0
+	var result: bool = select != null and is_canvas_layer and has_real_layout
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return result
+
 func test_boots_to_level_select_with_only_first_level_unlocked() -> bool:
 	_clear_save()
 	var tree := Engine.get_main_loop() as SceneTree
