@@ -5,21 +5,30 @@ extends StaticBody2D
 ## set_open() is the only place either changes. Driven externally by
 ## whatever condition owns it (a plate, in M4); the door has no opinion
 ## about why it opens.
+##
+## Presentation: two panels that slide apart and retract toward the
+## flanking walls, instead of a single rect fading its alpha — DESIGN.md
+## calls for "open visibly retracts/moves away", not a recolor.
 
 @export var size: Vector2 = Vector2(200, 40)
 
-const CLOSED_COLOR := Color(0.149, 0.196, 0.282) # wall family: unquestionably blocked
-const OPEN_COLOR := Color(0.149, 0.196, 0.282, 0.25) # same family, mostly retracted
+const CLOSED_COLOR := Color(0.149, 0.196, 0.282) # wall family: unquestionably blocked.
+const EDGE_COLOR := Color(0.2, 0.259, 0.353) # same hue as the wall bevel highlight.
+const SLIDE_DURATION := 0.2 # DESIGN.md motion: short and deliberate.
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
 var is_open: bool = false
+var _open_amount: float = 0.0 # 0 fully closed, 1 fully retracted.
 
 func _ready() -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = size
 	_collision.shape = shape
 	_apply_state()
+
+func _process(_delta: float) -> void:
+	queue_redraw()
 
 func set_open(open: bool) -> void:
 	if is_open == open:
@@ -35,9 +44,27 @@ func _apply_state() -> void:
 	# redraws, but the actual collision shape stays exactly as it was. Must
 	# defer the physics-server-facing change; the visual can update immediately.
 	_collision.set_deferred("disabled", is_open)
+	if is_inside_tree(): # guards direct/unit-test calls before the node ever entered a tree.
+		var tween := create_tween()
+		tween.tween_property(self, "_open_amount", 1.0 if is_open else 0.0, SLIDE_DURATION) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_open_amount = 1.0 if is_open else 0.0
 	queue_redraw()
 
 func _draw() -> void:
 	var half := size / 2.0
-	var color := OPEN_COLOR if is_open else CLOSED_COLOR
-	draw_rect(Rect2(-half, size), color)
+	var panel_w := half.x
+	var slide := _open_amount * (panel_w + 16.0) # panels retract into the flanking walls.
+
+	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, size.y))
+	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, size.y))
+
+func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
+	if panel_size.x <= 0.5:
+		return
+	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)
+	# Thin bright leading edge — the face the Player actually approaches —
+	# reinforces "this is a real gate", not a flat rectangle.
+	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
+	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), EDGE_COLOR, 3.0)

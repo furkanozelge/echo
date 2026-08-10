@@ -15,6 +15,7 @@ const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 @onready var _progress_bar: ProgressBar = $ProgressBar
 @onready var _reset_flash: ColorRect = $ResetFlash
 @onready var _complete_label: Label = $CompleteLabel
+@onready var _complete_panel: Panel = $CompletePanel
 @onready var _restart_button: Button = $RestartButton
 
 var _session: GameSession
@@ -46,17 +47,21 @@ func _on_full_restarted() -> void:
 	_update_loop_label()
 	_flash(NEUTRAL_COLOR)
 	_complete_label.visible = false
+	_complete_panel.visible = false
 
 func _on_level_completed() -> void:
 	_complete_label.visible = true
+	_complete_panel.visible = true
 	_complete_label.pivot_offset = _complete_label.size / 2.0
 	_complete_label.scale = Vector2(0.7, 0.7)
 	_complete_label.modulate.a = 0.0
+	_complete_panel.modulate.a = 0.0
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(_complete_label, "scale", Vector2.ONE, 0.25) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_complete_label, "modulate:a", 1.0, 0.2)
+	tween.tween_property(_complete_panel, "modulate:a", 1.0, 0.2)
 
 func _on_reset_feedback() -> void:
 	if _died_this_reset:

@@ -21,7 +21,9 @@ const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
 const UI_ROOT_SCENE: PackedScene = preload("res://ui/ui_root.tscn")
 
 const WALL_THICKNESS := 40.0
-const WALL_COLOR := Color(0.149, 0.196, 0.282)
+const WALL_COLOR := Color(0.149, 0.196, 0.282) # DESIGN.md walls #263248.
+const WALL_HIGHLIGHT_COLOR := Color(0.2, 0.259, 0.353, 0.5) # subtle inset bevel, same hue.
+const ROOM_FILL_COLOR := Color(0.051, 0.075, 0.125) # DESIGN.md secondary background #0D1320.
 
 ## Set inside _build_level() overrides before this reads it.
 @export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
@@ -157,9 +159,9 @@ func _add_wall(rect: Rect2) -> StaticBody2D:
 	collision.shape = shape
 	body.add_child(collision)
 
+	var half := rect.size / 2.0
 	var visual := Polygon2D.new()
 	visual.color = WALL_COLOR
-	var half := rect.size / 2.0
 	visual.polygon = PackedVector2Array([
 		Vector2(-half.x, -half.y),
 		Vector2(half.x, -half.y),
@@ -167,10 +169,44 @@ func _add_wall(rect: Rect2) -> StaticBody2D:
 		Vector2(-half.x, half.y),
 	])
 	body.add_child(visual)
+
+	# Inset bevel: a slightly brighter, slightly smaller panel on top gives
+	# the slab a constructed/panelled feel instead of one flat rectangle.
+	# Skipped on slivers too thin for an inset to read cleanly.
+	const BEVEL_INSET := 6.0
+	if half.x > BEVEL_INSET * 2.0 and half.y > BEVEL_INSET * 2.0:
+		var inner := Vector2(half.x - BEVEL_INSET, half.y - BEVEL_INSET)
+		var bevel := Polygon2D.new()
+		bevel.color = WALL_HIGHLIGHT_COLOR
+		bevel.polygon = PackedVector2Array([
+			Vector2(-inner.x, -inner.y),
+			Vector2(inner.x, -inner.y),
+			Vector2(inner.x, inner.y),
+			Vector2(-inner.x, inner.y),
+		])
+		body.add_child(bevel)
+
 	return body
 
-## Convenience for simple single-room levels (L1-L3): four perimeter walls.
+## Fills the room's interior with the secondary-background tone so the
+## playable area reads as a defined room rather than blending into the
+## void beyond the walls — pure presentation, added before the walls/
+## interactables that follow so it always renders behind them.
+func _add_room_fill(room_rect: Rect2) -> void:
+	var fill := Polygon2D.new()
+	fill.color = ROOM_FILL_COLOR
+	fill.polygon = PackedVector2Array([
+		room_rect.position,
+		Vector2(room_rect.end.x, room_rect.position.y),
+		room_rect.end,
+		Vector2(room_rect.position.x, room_rect.end.y),
+	])
+	add_child(fill)
+
+## Convenience for simple single-room levels (L1-L3): interior fill + four
+## perimeter walls.
 func _add_room_walls(room_rect: Rect2) -> void:
+	_add_room_fill(room_rect)
 	var r := room_rect
 	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.position.y - WALL_THICKNESS, r.size.x + WALL_THICKNESS * 2.0, WALL_THICKNESS)) # top
 	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.end.y, r.size.x + WALL_THICKNESS * 2.0, WALL_THICKNESS)) # bottom

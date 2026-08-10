@@ -29,11 +29,13 @@ enum Phase { SAFE, WARNING, ACTIVE }
 const ACTIVE_COLOR := Color(1.0, 0.302, 0.427, 0.95) # DESIGN.md hazard hex #FF4D6D, exact lethal area.
 const SAFE_COLOR := Color(0.35, 0.106, 0.15, 0.35) # same hazard hue, dimmed: clearly non-lethal.
 const WARNING_COLOR := Color(0.85, 0.24, 0.34, 0.6) # same hazard hue, mid-brightness buildup.
+const EMITTER_RADIUS := 11.0
 
 var phase: Phase = Phase.SAFE
 
 var _player_inside: bool = false
 var _kill_armed: bool = true # false once a kill has fired for the current ACTIVE window.
+var _t: float = 0.0
 
 func _ready() -> void:
 	var shape := RectangleShape2D.new()
@@ -41,6 +43,10 @@ func _ready() -> void:
 	($CollisionShape2D as CollisionShape2D).shape = shape
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
 
 ## Called once per physics tick by LevelRunner with the authoritative
 ## session tick — the only input this hazard's state ever depends on.
@@ -79,13 +85,31 @@ func _try_kill() -> void:
 	player_killed.emit()
 
 func _draw() -> void:
-	var color: Color
+	var half := Vector2(beam_length, beam_width) / 2.0
+	var emitter_color: Color
+
 	match phase:
 		Phase.SAFE:
-			color = SAFE_COLOR
+			# Thin dim standby line only — reads as "off", not a bar.
+			draw_rect(Rect2(Vector2(-half.x, -2.0), Vector2(beam_length, 4.0)), SAFE_COLOR)
+			emitter_color = Color(SAFE_COLOR.r, SAFE_COLOR.g, SAFE_COLOR.b, 0.7)
 		Phase.WARNING:
-			color = WARNING_COLOR
+			# Building up: pulsing mid-width beam, faster than the Echo's calm pulse.
+			var pulse := 0.55 + 0.45 * sin(_t * 11.0)
+			var w := beam_width * 0.55
+			draw_rect(Rect2(Vector2(-half.x, -w / 2.0), Vector2(beam_length, w)),
+				Color(WARNING_COLOR.r, WARNING_COLOR.g, WARNING_COLOR.b, WARNING_COLOR.a * pulse))
+			emitter_color = Color(WARNING_COLOR.r, WARNING_COLOR.g, WARNING_COLOR.b, pulse)
 		Phase.ACTIVE:
-			color = ACTIVE_COLOR
-	var half := Vector2(beam_length, beam_width) / 2.0
-	draw_rect(Rect2(-half, Vector2(beam_length, beam_width)), color)
+			# Full beam plus a soft glow band behind it — genuinely looks dangerous.
+			draw_rect(Rect2(Vector2(-half.x, -half.y * 2.0), Vector2(beam_length, beam_width * 2.0)),
+				Color(ACTIVE_COLOR.r, ACTIVE_COLOR.g, ACTIVE_COLOR.b, 0.18))
+			draw_rect(Rect2(-half, Vector2(beam_length, beam_width)), ACTIVE_COLOR)
+			emitter_color = ACTIVE_COLOR
+
+	_draw_emitter(Vector2(-half.x, 0.0), emitter_color)
+	_draw_emitter(Vector2(half.x, 0.0), emitter_color)
+
+func _draw_emitter(at: Vector2, color: Color) -> void:
+	draw_circle(at, EMITTER_RADIUS, Color(color.r, color.g, color.b, color.a * 0.35))
+	draw_circle(at, EMITTER_RADIUS * 0.55, color)

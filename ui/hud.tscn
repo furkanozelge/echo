@@ -1,6 +1,68 @@
-[gd_scene load_steps=2 format=3 uid="uid://dp1x8j0v3q6y5o"]
+[gd_scene load_steps=8 format=3 uid="uid://dp1x8j0v3q6y5o"]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.051, 0.075, 0.125, 0.82)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.384, 0.965, 1.0, 0.16)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
+bg_color = Color(0.02745098, 0.039215688, 0.06666667, 0.7)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
+bg_color = Color(0.384, 0.965, 1.0, 0.92)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+bg_color = Color(0.051, 0.075, 0.125, 0.75)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.529, 0.588, 0.678, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+bg_color = Color(0.09, 0.12, 0.19, 0.85)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.529, 0.588, 0.678, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_complete_panel"]
+bg_color = Color(0.051, 0.075, 0.125, 0.85)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.663, 1.0, 0.561, 0.4)
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -12,22 +74,35 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
+[node name="LoopPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 300.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
 [node name="LoopLabel" type="Label" parent="."]
 layout_mode = 0
-offset_left = 32.0
+offset_left = 40.0
 offset_top = 32.0
-offset_right = 300.0
-offset_bottom = 74.0
+offset_right = 284.0
+offset_bottom = 66.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.957, 0.969, 1.0, 1.0)
+theme_override_font_sizes/font_size = 26
 text = "Loop 1"
 
 [node name="ProgressBar" type="ProgressBar" parent="."]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 84.0
-offset_right = 420.0
-offset_bottom = 112.0
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 284.0
+offset_bottom = 104.0
 mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
 min_value = 0.0
 max_value = 100.0
 value = 0.0
@@ -42,11 +117,31 @@ color = Color(1, 1, 1, 0)
 
 [node name="RestartButton" type="Button" parent="."]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 130.0
-offset_right = 172.0
-offset_bottom = 184.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -80.0
+offset_right = 166.0
+offset_bottom = -28.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.529, 0.588, 0.678, 1.0)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_hover")
 text = "Restart"
+
+[node name="CompletePanel" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 740.0
+offset_right = 280.0
+offset_bottom = 880.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_complete_panel")
 
 [node name="CompleteLabel" type="Label" parent="."]
 visible = false
@@ -59,6 +154,7 @@ offset_right = 260.0
 offset_bottom = 860.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 1.0, 0.561, 1.0)
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
+vertical_alignment = 1
 text = "Complete"

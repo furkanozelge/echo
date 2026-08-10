@@ -126,8 +126,10 @@ Goal: make validated core feel intentional/premium.
 - [x] basic audio identity
 - [x] light haptics where available
 - [x] HUD cleanup
-- [x] aspect-ratio/safe-area pass
+- [x] aspect-ratio/safe-area pass (also fixed a real bug: bogus `DisplayServer.get_display_safe_area()` values pushing the HUD off-screen)
 - [x] mobile performance pass
+- [x] dedicated visual-design/UX redesign pass (Player/Echo/Plate/Door/Exit/laser/HUD) — technically finished, self-verified via screenshots against DESIGN.md's screenshot test
+- [H] **visual/readability quality approved by the developer** — the redesign above is NOT this gate; it is only technical completion. Do not mark this checked without explicit developer sign-off.
 - [H] readability/feel validation on real devices
 
 ## M7 — Level Pipeline
