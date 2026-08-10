@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://fy8n5w0y6t1o0r"]
+
+[ext_resource type="Script" path="res://levels/scenes/l4_first_cooperation.gd" id="1_l4"]
+
+[node name="L4FirstCooperation" type="Node2D"]
+script = ExtResource("1_l4")

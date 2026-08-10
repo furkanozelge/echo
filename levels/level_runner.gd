@@ -1,0 +1,142 @@
+class_name LevelRunner
+extends Node2D
+
+## Generic per-level runtime: owns GameSession, Player spawn/reset, Echo
+## spawn/tick-driving, HUD instancing/binding, and dev retry/restart keys.
+## Concrete levels extend this and override _build_level() to construct
+## their own geometry/interactables — nothing in here is level-specific.
+##
+## This is the smallest structure that lets several small M5 levels run
+## without four unrelated codebases. It is NOT the M7 level pipeline (no
+## typed level Resources, stable IDs, or editor tooling) — do not grow it
+## into one prematurely.
+##
+## Temporary dev-only input (until hazards exist to trigger retry for real):
+##   R = current-loop retry, F = full restart.
+
+signal level_finished
+
+const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
+const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
+const UI_ROOT_SCENE: PackedScene = preload("res://ui/ui_root.tscn")
+
+const WALL_THICKNESS := 40.0
+const WALL_COLOR := Color(0.149, 0.196, 0.282)
+
+## Set inside _build_level() overrides before this reads it.
+@export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
+
+var spawn_position: Vector2 = Vector2.ZERO
+
+var _session: GameSession
+var _player: CharacterBody2D
+var _echoes: Array[EchoPlayback] = []
+var _resettables: Array[Callable] = []
+
+func _ready() -> void:
+	_session = GameSession.new()
+
+	_build_level() # subclass hook: geometry, interactables, spawn_position, loop_duration_ticks.
+
+	_session.loop_duration_ticks = loop_duration_ticks
+	add_child(_session)
+	_spawn_player()
+
+	_session.loop_committed.connect(_on_loop_committed)
+	_session.loop_reset.connect(_on_loop_reset)
+	_session.full_restarted.connect(_on_full_restarted)
+	_session.level_completed.connect(_on_level_completed)
+	_session.start_level()
+
+	var ui_root := UI_ROOT_SCENE.instantiate()
+	add_child(ui_root)
+	var hud: Control = ui_root.get_node("SafeAreaRoot/HUD")
+	hud.bind_session(_session)
+
+func _physics_process(_delta: float) -> void:
+	_session.advance_tick(_player.global_position)
+	for echo in _echoes:
+		echo.set_tick(_session.clock.current_tick)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_R:
+			_session.retry_current_loop()
+		elif event.keycode == KEY_F:
+			_session.full_restart()
+
+## Override in subclasses: build walls/interactables and set spawn_position
+## (and loop_duration_ticks, if not the 8s default). _session already
+## exists at this point, so interactables may connect to it directly.
+func _build_level() -> void:
+	pass
+
+## Interactables that need to return to baseline at every loop boundary
+## (Doors, Plates, …) register a zero-arg reset Callable here instead of
+## GameSession or LevelRunner knowing about their specific types.
+func register_resettable(callable: Callable) -> void:
+	_resettables.append(callable)
+
+func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:
+	_reset_world_baseline()
+	var echo: EchoPlayback = ECHO_SCENE.instantiate()
+	add_child(echo)
+	echo.set_recording(recording)
+	_echoes.append(echo)
+
+func _on_loop_reset() -> void:
+	_reset_world_baseline()
+
+func _on_full_restarted() -> void:
+	_reset_world_baseline()
+	for echo in _echoes:
+		echo.queue_free()
+	_echoes.clear()
+
+func _on_level_completed() -> void:
+	_player.set_input_enabled(false)
+	level_finished.emit()
+
+func _reset_world_baseline() -> void:
+	_player.global_position = spawn_position
+	_player.velocity = Vector2.ZERO
+	for r in _resettables:
+		r.call()
+
+func _spawn_player() -> void:
+	_player = PLAYER_SCENE.instantiate()
+	_player.global_position = spawn_position
+	add_child(_player)
+
+func _add_wall(rect: Rect2) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.collision_layer = 1 # World
+	body.collision_mask = 0
+	body.position = rect.get_center()
+	add_child(body)
+
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+	body.add_child(collision)
+
+	var visual := Polygon2D.new()
+	visual.color = WALL_COLOR
+	var half := rect.size / 2.0
+	visual.polygon = PackedVector2Array([
+		Vector2(-half.x, -half.y),
+		Vector2(half.x, -half.y),
+		Vector2(half.x, half.y),
+		Vector2(-half.x, half.y),
+	])
+	body.add_child(visual)
+	return body
+
+## Convenience for simple single-room levels (L1-L3): four perimeter walls.
+func _add_room_walls(room_rect: Rect2) -> void:
+	var r := room_rect
+	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.position.y - WALL_THICKNESS, r.size.x + WALL_THICKNESS * 2.0, WALL_THICKNESS)) # top
+	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.end.y, r.size.x + WALL_THICKNESS * 2.0, WALL_THICKNESS)) # bottom
+	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.position.y, WALL_THICKNESS, r.size.y)) # left
+	_add_wall(Rect2(r.end.x, r.position.y, WALL_THICKNESS, r.size.y)) # right

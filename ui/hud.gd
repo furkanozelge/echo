@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 		return
 	_progress_bar.value = _session.clock.progress() * 100.0
 
-func _on_loop_committed(_loop_index: int) -> void:
+func _on_loop_committed(_loop_index: int, _recording: PackedVector2Array) -> void:
 	_update_loop_label()
 
 func _on_full_restarted() -> void:

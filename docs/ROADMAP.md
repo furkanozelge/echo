@@ -98,10 +98,10 @@ Use mostly:
 - Exit.
 
 Progression target:
-- [ ] L1 movement
-- [ ] L2 loop
-- [ ] L3 observe Echo
-- [ ] L4 first cooperation
+- [x] L1 movement
+- [x] L2 loop
+- [x] L3 observe Echo
+- [x] L4 first cooperation
 - [ ] L5 plate-duration/timing
 - [ ] L6 route variation
 - [ ] L7 simultaneous intentions

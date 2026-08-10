@@ -1,10 +1,11 @@
 extends RefCounted
 
-## End-to-end regression test against the REAL assembled level: instantiates
-## the actual main.tscn (real walls, real Door, real Plate, real Player —
-## nothing simplified/isolated), drives the Player through the doorway using
-## the same MovementInput touch path the real game uses, and asserts on
-## actual CharacterBody2D position after real physics — never on
+## End-to-end regression test against the REAL assembled L4 level (M5's
+## LevelSequence turned the M4 puzzle into L4 First Cooperation — same
+## geometry, real walls, real Door, real Plate, real Player, nothing
+## simplified/isolated). Drives the Player through the doorway using the
+## same MovementInput touch path the real game uses, and asserts on actual
+## CharacterBody2D position after real physics — never on
 ## door.collision.disabled directly.
 ##
 ## This test previously used a start position that happened to sit almost
@@ -14,9 +15,9 @@ extends RefCounted
 ## the live Player approaches the Door via spawn — a different body, a
 ## different path. This version drives from spawn, matching real play.
 
-const MAIN_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
-const SPAWN_POSITION := Vector2(300, 650) # must match levels/scenes/main.gd's SPAWN_POSITION
-const EXIT_POSITION := Vector2(540, 1500) # must match levels/scenes/main.gd's EXIT_POSITION
+const MAIN_SCENE: PackedScene = preload("res://levels/scenes/l4_first_cooperation.tscn")
+const SPAWN_POSITION := Vector2(300, 650) # must match l4_first_cooperation.gd's SPAWN_POSITION
+const EXIT_POSITION := Vector2(540, 1500) # must match l4_first_cooperation.gd's EXIT_POSITION
 
 func _press_and_hold_drag(input_node: Object, from: Vector2, to: Vector2) -> void:
 	var press := InputEventScreenTouch.new()

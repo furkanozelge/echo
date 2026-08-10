@@ -1,9 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://b0m0v3q6y6t3m"]
+[gd_scene load_steps=2 format=3 uid="uid://b0m0v3q6y6t3m"]
 
-[ext_resource type="PackedScene" uid="uid://cqjxk1u8n8n40" path="res://ui/ui_root.tscn" id="1_uiroot"]
-[ext_resource type="Script" path="res://levels/scenes/main.gd" id="2_mainscript"]
+[ext_resource type="Script" path="res://levels/scenes/main.gd" id="1_mainscript"]
 
 [node name="Main" type="Node2D"]
-script = ExtResource("2_mainscript")
-
-[node name="UIRoot" parent="." instance=ExtResource("1_uiroot")]
+script = ExtResource("1_mainscript")

@@ -3,45 +3,38 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M4 technically complete and human-verified end-to-end by the developer. Both M4 and M1 still have unresolved `[H]` gates — do not start M5.
+M5 — 10-Level Core Validation. L1-L4 slice implemented, tested, and internally coherent. Do not start L5-L10 build-out yet — no further autonomous work queued (see below).
 
-## Human-Verified Facts (developer manual test, not a fresh-tester comprehension test)
-- Door traversal works correctly in the real running game.
-- Full flow completed successfully: Loop 1 → tag Plate → Loop 2 → Echo holds Plate → Player passes through Door → reaches Exit.
-- "Complete" HUD feedback appears correctly on reaching Exit; no longer reads as a freeze.
-- These confirm the puzzle is technically functional end-to-end. They do **not** satisfy the M4 `[H]` comprehension gate (tester already knew the solution) or the M1 `[H]` real-device feel gate — both remain open, per explicit instruction not to mark them passed.
+## Architecture Change
+Extracted `levels/level_runner.gd` (`class_name LevelRunner`, `Node2D`): owns GameSession, Player spawn/reset, Echo spawn/tick-driving, HUD instancing/binding, dev R/F keys, and a generic `register_resettable(callable)` hook for interactables (replaces hardcoded `_door`/`_plate` reset calls). Each level is a tiny subclass overriding `_build_level()`. This is **not** the M7 pipeline (no typed level Resources/IDs/editor tooling) — smallest structure that avoids four unrelated codebases. `levels/scenes/main.gd` is now a `LevelSequence`: an ordered `[L1, L2, L3, L4]` array that advances on `level_finished`, pausing ~1.2s so the "Complete" HUD label is actually seen.
 
-## M4 Technical Re-check
-Re-read ROADMAP.md's M4 section: every item is checked except the `[H]` first-time-comprehension gate. No other genuinely missing technical work found in GAME/TECH/DESIGN for this milestone — nothing added, no BACKLOG items pulled in.
+## L1-L4 Contents
+- **L1 Movement** (`l1_movement.gd`): open room, Exit unconditionally active. No Echo dependency.
+- **L2 Loop** (`l2_loop.gd`): short 5s loop; Exit inert until `loop_index >= 1` — **guarantees**, not hopes, every player witnesses one safe loop-end reset before finishing (level-specific wiring, not a Door/Exit mechanic change).
+- **L3 Observe Echo** (`l3_observe_echo.gd`): same `loop_index >= 1` gate, generous 8s loop, diagonal spawn/exit so the Echo's path reads clearly. Guarantees an Echo exists before completion is possible.
+- **L4 First Cooperation** (`l4_first_cooperation.gd`): the existing M4 Plate+Door+Exit puzzle, ported onto LevelRunner via `register_resettable`. Unchanged geometry/behavior from the user-verified M4 build.
 
-## M1 Technical Check Added (does not replace human feel testing)
-`tests/test_player_corner_movement.gd` (new): drives the real Player via real touch input diagonally into a real 90° wall corner. Confirms no tunneling, no explosive per-frame displacement, and the position settles to a single fixed point (a circle resting against two perpendicular walls at `radius*sqrt(2)` from the corner) rather than oscillating. This is a technical regression check only — it cannot judge whether movement *feels* good; ROADMAP.md's "no obvious corner jitter/sticking" stays unchecked pending actual eyes-on play.
+## Bug Found & Fixed This Pass
+`ui/hud.gd`'s `_on_loop_committed` declared 1 parameter against a 2-arg signal (`loop_committed(loop_index, recording)`). Godot does **not** silently drop extra signal args for under-declared handlers — this threw a real runtime error every time a loop actually committed while HUD was bound. Dormant since M3 because prior smoke/E2E runs rarely ran long enough to hit a real commit; L2/L3's shorter loops exposed it immediately. Fixed by matching the signature.
 
 ## Last Verified
-- `godot --headless --path . --import --quit`: clean import, no errors.
-- `godot --headless --path . --script tests/run_tests.gd`: 49/49 tests pass, no leaks/hangs.
-- `godot --headless --path . --quit-after 1100`: main scene runs 1100 physics frames headless, no errors.
+- `godot --headless --path . --import --quit`: clean.
+- `godot --headless --path . --script tests/run_tests.gd`: **56/56 pass**, no stderr errors (previously the HUD bug above logged errors even while tests "passed" on return value alone — now silent-clean).
+- `godot --headless --path . --quit-after 1000`: LevelSequence boots into L1, runs past a natural loop commit, no errors.
+- New: `test_l1_movement.gd`, `test_l2_loop_gate.gd`, `test_l3_echo_gate.gd`, `test_level_sequence.gd` (sequence advances L1→L2 with a verified **fresh** GameSession and zero leaked Echo nodes). `test_l4_traversal.gd` (renamed from `test_main_scene_traversal.gd`) re-verified against the new L4 file.
 
 ## Current Blockers
-None recorded.
+None.
 
-## Human Validation Pending
-- [H] M4: first-time player understands "past self holds the plate for me" with **no prior knowledge of the solution** — needs a fresh tester, not the developer. Not marked passed.
-- [H] M1: real-phone thumb-occlusion/movement-feel validation. Not marked passed.
-- M1: eyes-on desktop check of corner jitter/sticking (the new automated test only rules out gross bugs, not feel).
+## Human Validation Pending (unchanged)
+- [H] M4/L4 first-time comprehension — needs a fresh tester, not the developer.
+- [H] M1 real-phone feel/thumb-occlusion.
+- The L1-L4 sequence is designed to make that future comprehension test more likely to succeed, but does not itself satisfy it.
 
-## Next Smallest Task
-Nothing further to build autonomously before these gates. See the manual test protocol below. Do not start M5 until both `[H]` gates pass.
-
-## Manual Test Protocol
-1. **Desktop movement / corner jitter**: run the project, drag the Player into a wall corner (e.g. where the divider meets an outer wall) from a few different angles. Look for: visible vibration, brief sticking, or unexpected snapping. Smooth slide-and-stop is a pass.
-2. **Real-phone feel**: install/run on an actual iOS or Android device. Check thumb occlusion (does your thumb block the view of the Player/Echo while dragging?), drag responsiveness, and whether the deadzone/max-radius feel right at real touch scale (not just desktop mouse scale).
-3. **M4 first-time comprehension**: hand the device/build to someone who has **not** seen this puzzle or this conversation, with no explanation. Watch only — don't hint. Does "my past self can hold the plate so I can get through" click within a reasonable number of loop attempts? If comprehension fails, redesign before adding mechanics (GAME.md).
+## Next Smallest M5 Step
+L5 — plate-duration/timing, once M1/M4 human gates report back. Do not build L5-L10 speculatively.
 
 ## Notes
-- Puzzle wiring in `levels/scenes/main.gd`: Plate `(760, 700)`, Door `(540, 1050)`, spawn `(300, 650)`, Exit `(540, 1500)`.
-- `interactions/door.gd`: never set `CollisionShape2D.disabled` directly from a signal-callback chain — always `set_deferred`.
-- HUD (`ui/hud.tscn`/`hud.gd`): loop counter, progress bar, reset flash, `CompleteLabel` on `GameSession.level_completed`.
-- `tests/run_tests.gd` `await`s every test call — tests can be plain sync or real coroutines driving `await scene_tree.physics_frame`/`process_frame`.
-- 2D physics layers named in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
+- 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
+- `interactions/door.gd`: always `set_deferred("disabled", ...)`, never set synchronously from a signal-callback chain.
 - Local git repo initialized; not pushed anywhere (per instructions).
