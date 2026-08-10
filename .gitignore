@@ -1,0 +1,15 @@
+# Godot 4 generated/cache
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+
+# Build/export output
+build/
+builds/
+
+# OS cruft
+.DS_Store
+
+# Local Claude Code settings
+.claude/settings.local.json

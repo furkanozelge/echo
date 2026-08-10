@@ -1,0 +1,217 @@
+# ECHO LOOP — Roadmap
+
+Only the current milestone, an earlier blocker, or a tiny prerequisite is active scope.
+
+Legend: `[ ]` pending · `[~]` active · `[x]` verified · `[H]` human validation needed
+
+## M0 — Godot Foundation
+Goal: clean project Claude can run/test.
+
+- [ ] create/inspect Godot 4.7.x project
+- [ ] standard Godot + GDScript, not .NET
+- [ ] portrait-first mobile project settings
+- [ ] Mobile renderer
+- [ ] basic folder structure
+- [ ] minimal gameplay scene
+- [ ] safe-area-ready UI root
+- [ ] lightweight headless test runner
+- [ ] CLI parse/import smoke check if Godot executable is available
+- [ ] Git ignore for `.godot/` and build outputs if repo uses Git
+
+Exit:
+- project opens/runs or passes available headless smoke check;
+- no parse errors.
+
+Do not add gameplay systems beyond what foundation needs.
+
+## M1 — Player Feel
+Goal: one-finger movement worth building on.
+
+- [ ] input abstraction
+- [ ] relative-drag/floating touch movement
+- [ ] desktop test fallback
+- [ ] simple wall collision
+- [ ] simple Player visual
+- [ ] tunable speed/deadzone/radius
+- [ ] no obvious corner jitter/sticking
+- [H] real-phone thumb occlusion/feel validation
+
+Safe autonomous work may continue if implementation is reversible, but final control choice remains human-validated.
+
+## M2 — Loop / Retry
+Goal: reliable game rhythm.
+
+- [ ] fixed tick authoritative loop clock
+- [ ] explicit session states
+- [ ] loop-end reset
+- [ ] current-loop death/retry
+- [ ] full restart
+- [ ] minimal timer/progress
+- [ ] temporary fast loop-reset feedback
+- [ ] repeated-reset state-leak tests
+
+Exit: resets are fast and technically consistent.
+
+## M3 — Exact Echo
+Goal: prove the central promise.
+
+- [ ] record resolved Player trajectory every physics tick
+- [ ] discard current recording
+- [ ] commit immutable recording
+- [ ] exact Echo playback by tick
+- [ ] no Player↔Echo solid collision
+- [ ] no Echo↔Echo solid collision
+- [ ] committed Echoes survive current-loop death
+- [ ] full restart clears Echoes
+- [ ] basic Echo visual
+- [ ] golden exact-playback test
+
+Hard gate:
+**no feature expansion while Echo drift/replay inconsistency exists.**
+
+## M4 — First Aha Puzzle
+Goal: turn replay tech into a game.
+
+Implement only:
+- [ ] Pressure Plate
+- [ ] Door
+- [ ] Exit
+- [ ] one Echo-required puzzle
+- [ ] minimal causal feedback
+
+Puzzle:
+past Player route activates plate; Echo repeats it; current Player uses opened route and reaches Exit.
+
+- [H] first-time player understands the idea with minimal/no explanation
+
+If comprehension fails, redesign before adding mechanics.
+
+## M5 — 10-Level Core Validation
+Goal: answer whether the mechanic has enough depth.
+
+Use mostly:
+- movement;
+- Loop;
+- Echo;
+- plate;
+- Door;
+- Exit.
+
+Progression target:
+- [ ] L1 movement
+- [ ] L2 loop
+- [ ] L3 observe Echo
+- [ ] L4 first cooperation
+- [ ] L5 plate-duration/timing
+- [ ] L6 route variation
+- [ ] L7 simultaneous intentions
+- [ ] L8 first 2-Echo concept
+- [ ] L9 first simple deterministic hazard
+- [ ] L10 combination
+
+- [ ] record simple playtest observations
+- [H] testers voluntarily continue / mechanic feels worth expanding
+
+Hard product gate:
+Do not solve repetition by dumping many mechanics into the game.
+
+## M6 — Core Vertical Slice Polish
+Goal: make validated core feel intentional/premium.
+
+- [ ] Player/Echo final-ish visual language
+- [ ] loop transition
+- [ ] death feedback
+- [ ] interaction feedback
+- [ ] completion feedback
+- [ ] basic audio identity
+- [ ] light haptics where available
+- [ ] HUD cleanup
+- [ ] aspect-ratio/safe-area pass
+- [ ] mobile performance pass
+- [H] readability/feel validation on real devices
+
+## M7 — Level Pipeline
+Goal: new normal levels without new code.
+
+- [ ] reusable object scenes
+- [ ] typed level data/resources
+- [ ] stable level IDs
+- [ ] level load/reset flow
+- [ ] validation for invalid level data
+- [ ] convert/create levels through pipeline
+- [ ] only build editor conveniences after demonstrated authoring pain
+
+Exit: typical new level is data/layout work, not programming.
+
+## M8 — Campaign Alpha
+Goal: real progression, not level count vanity.
+
+- [ ] define mechanic introduction order
+- [ ] build a meaningful campaign batch
+- [ ] local level progression/save
+- [ ] lightweight level select
+- [ ] structured playtesting
+- [ ] cut weak/redundant levels
+- [ ] introduce new mechanics only when temporal value is proven
+
+No arbitrary 100-level commitment yet.
+
+## M9 — Mastery / Retention
+Only after first completion is strong.
+
+Evaluate before building:
+- Echo par;
+- no-death clear;
+- level-specific challenges;
+- personal bests.
+
+Implement the smallest system that rewards genuinely fun mastery.
+
+## M10 — Mobile Production Beta
+- [ ] representative Android devices
+- [ ] representative iPhones/iPads as applicable
+- [ ] cutouts/safe areas
+- [ ] different refresh rates
+- [ ] suspend/resume
+- [ ] audio interruption
+- [ ] save migration/versioning
+- [ ] performance/memory
+- [ ] accessibility pass
+- [ ] crash/error review
+
+No known core timeline/progression blocker at exit.
+
+## M11 — Business Model
+Decide late, after game quality/session behavior is understood.
+
+Possible:
+- premium;
+- free + remove ads;
+- cosmetics;
+- optional rewarded ads.
+
+Never sell puzzle-solving power.
+
+Keep ads/IAP/services isolated from gameplay.
+
+## M12 — iOS + Android Release
+- [ ] Android export/signing/package setup
+- [ ] iOS export/Xcode/signing/bundle setup
+- [ ] privacy/store compliance
+- [ ] versioning
+- [ ] icon/store art
+- [ ] screenshots/video
+- [ ] final device QA
+- [ ] internal/staged release
+- [ ] launch checklist
+
+Human credentials/account actions are not autonomous Claude gates.
+
+## Quality Gates Override Schedule
+Never push forward through:
+- Echo drift;
+- reset leakage;
+- poor/unstable touch movement;
+- unreadable Player/Echo distinction;
+- slow retry;
+- hidden puzzle-critical state.

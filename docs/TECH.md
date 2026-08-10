@@ -1,0 +1,320 @@
+# ECHO LOOP — Godot Technical Architecture
+
+## Baseline
+- Godot 4.7.1-stable, standard build
+- GDScript only
+- 2D
+- portrait-first
+- iOS + Android
+- Mobile renderer unless profiling gives a reason to change
+
+Use the newest stable 4.7.x patch if available. Do not use dev/RC builds without approval.
+
+## Technical Priorities
+1. exact-feeling Echo playback;
+2. responsive touch control;
+3. instant reset/retry;
+4. stable 60 FPS target on representative mid-range phones;
+5. easy level iteration;
+6. simple maintainable code.
+
+## Core Decision: Record Resolved Trajectory
+Do **not** recreate Echoes by replaying historical input through physics.
+
+At each physics tick, record the Player's **resolved visible state**, minimally:
+- tick index;
+- `Vector2` global position.
+
+Add direction/facing only if a real mechanic needs it.
+
+Conceptual data:
+```gdscript
+class_name RecordedFrame
+var tick: int
+var position: Vector2
+```
+
+Each committed recording is immutable.
+
+Echo playback directly applies the stored state for the current tick.
+
+Reason:
+> the product promise is “past me repeats what I saw,” not “the engine simulates physics the same way twice.”
+
+## Time Model
+Use Godot's fixed physics step as gameplay-authoritative time.
+
+Initial target: **60 physics ticks/sec**.
+
+Rules:
+- authoritative loop time = integer tick;
+- loop duration stored in ticks;
+- recording happens once per physics tick;
+- Echo playback indexes by tick;
+- timing-critical hazards derive from loop tick/time;
+- HUD derives from gameplay clock and never owns time;
+- avoid Timer nodes/coroutines as the source of puzzle-critical timing when exact phase matters.
+
+A 12 s loop at 60 Hz = 720 frames per recording, small enough for a handful of Echoes.
+
+## Suggested Runtime Ownership
+
+### `GameSession`
+Owns:
+- current level;
+- committed recordings;
+- loop index;
+- current state;
+- commit/retry/restart/complete transitions.
+
+Avoid making it a giant manager.
+
+### `LoopClock`
+Owns:
+- duration ticks;
+- current tick;
+- tick/reset/end logic.
+
+### `TimelineRecorder`
+Owns:
+- preallocated current frame buffer;
+- record/discard/commit.
+
+### `PlayerController`
+Suggested base: `CharacterBody2D`.
+Owns:
+- movement input;
+- resolved movement;
+- wall collision.
+
+Keep movement kinematic/predictable. Avoid force-driven dynamic physics.
+
+### `EchoPlayback`
+Suggested base: `Area2D` or `Node2D` with trigger-only sensing as needed.
+Owns:
+- one committed recording;
+- position/state for current tick;
+- no AI;
+- no solid collision.
+
+### `TemporalActor`
+A small typed identity/capability used by interactions:
+- Player;
+- Echo.
+
+Do not scatter string/tag checks.
+
+### `PressurePlate`
+Suggested base: `Area2D`.
+Owns compatible occupant tracking and active state.
+
+### `Door`
+Owns logical blocking + presentation. Receives a condition/state change; does not search the whole tree every frame.
+
+### `Exit`
+Detects current Player and requests level completion.
+
+### `Hazard`
+Deterministic behavior + Player hit request.
+
+## Collision Layers
+Create explicit named 2D physics layers early, e.g.:
+1. World
+2. PlayerBody
+3. TemporalTrigger
+4. Hazard
+5. EchoSensor
+
+Exact numbers may change; names/intent matter.
+
+Contract:
+- Player vs World: blocks;
+- Player vs Hazard: retry;
+- Player vs Echo: no solid collision;
+- Echo vs Echo: no solid collision;
+- Player/Echo vs TemporalTrigger: detectable as required.
+
+Keep collider shapes simple.
+
+## Reset Model
+Avoid reloading the entire scene for each death/loop.
+
+### Current-loop Retry
+Preserve:
+- committed recordings.
+
+Reset:
+- Player;
+- loop clock;
+- current recording;
+- world baseline/resettable objects;
+- all Echo playback to tick 0.
+
+### Commit
+- freeze current recording;
+- append to session timeline;
+- reset baseline;
+- create/reuse Echo playback;
+- start next loop.
+
+### Full Restart
+- clear timeline;
+- reset baseline;
+- start Loop 1.
+
+Use a narrow reset method/group if helpful, e.g. `reset_to_loop_start()`. Do not build a large framework.
+
+## State Flow
+Keep explicit session states, for example:
+- `LOADING`
+- `LOOP_ACTIVE`
+- `LOOP_COMMIT`
+- `LOOP_RESET`
+- `RETRYING`
+- `LEVEL_COMPLETE`
+
+One owner changes state. Avoid many unrelated `is_playing` booleans.
+
+## Input
+Production:
+- `InputEventScreenTouch`
+- `InputEventScreenDrag`
+or equivalent current Godot input APIs.
+
+Expose a small movement-input abstraction so desktop testing does not infect Player logic.
+
+Touch requirements:
+- relative/floating origin;
+- configurable deadzone;
+- configurable max drag radius;
+- normalized/clamped move vector;
+- no permanent joystick art required for MVP.
+
+Real-device feel must remain a human validation gate.
+
+## Mobile Screen / Camera
+- portrait-first;
+- one logical playfield per level;
+- fixed 2D camera;
+- puzzle-critical geometry visible simultaneously;
+- wider/taller devices must not reveal extra puzzle space that changes difficulty;
+- UI respects device safe area;
+- gameplay coordinates and UI layout stay separate.
+
+Use Godot stretch/content scaling deliberately; do not hard-code device pixel positions.
+
+## Level Data
+Prototype:
+- a few reusable `.tscn` scenes are acceptable.
+
+Before producing many levels:
+- use reusable scenes/components;
+- use typed custom `Resource` level definitions and `.tres` data, or an equally simple data format;
+- stable level IDs;
+- no unique gameplay code per level.
+
+Do not build a custom visual level editor until at least ~10 real levels reveal repeated authoring pain.
+
+## Visual Implementation
+Prefer native lightweight 2D:
+- `Polygon2D`, `Line2D`, simple `Sprite2D` textures;
+- `GPUParticles2D`;
+- simple `CanvasItem` shaders;
+- procedural/generated tiny textures when useful;
+- reusable scenes.
+
+Gameplay state is authoritative. VFX listens to events; VFX never controls logic.
+
+## Performance
+Target smooth 60 FPS on representative mid-range mobile hardware.
+
+Practices:
+- preallocate recording arrays where practical;
+- reuse Echo nodes;
+- avoid per-frame tree searches;
+- cache references;
+- avoid unnecessary allocations in `_physics_process`;
+- keep particles bounded;
+- use simple collision;
+- profile on actual phones before speculative optimization.
+
+## Project Structure
+Recommended:
+```text
+res://
+  core/
+  player/
+  timeline/
+  interactions/
+  hazards/
+  levels/
+    data/
+    scenes/
+  ui/
+  presentation/
+  audio/
+  tests/
+  assets/
+```
+
+Use feature ownership over excessive nesting.
+
+## Tests Without Mandatory Third-Party Plugins
+Do not add a test framework just to begin.
+
+Create a lightweight headless GDScript test runner for pure/core logic when practical.
+
+Expected CLI checks:
+```text
+godot --headless --path . --editor --quit
+godot --headless --path . --script tests/run_tests.gd
+```
+
+The executable name/path may differ by OS. Detect it; do not assume `godot` exists on PATH.
+
+Critical tests:
+- tick/duration;
+- recorder commit/discard;
+- exact frame playback;
+- retry preserves committed Echoes;
+- full restart clears timeline;
+- repeated reset no state leak;
+- plate occupancy;
+- door state;
+- Exit completion.
+
+Golden Echo test:
+> For a known recording, every playback tick returns exactly the stored frame state.
+
+## CLI / Automation
+Godot can run projects/scripts and export from CLI/headless mode. Use this for Claude verification when the executable and export templates are available.
+
+If Godot cannot be located:
+- do not pretend tests ran;
+- continue only with safe file-level work;
+- record the validation blocker in `STATUS.md`.
+
+Do not scan the entire disk looking for Godot.
+
+## Export / Store Work — Later
+Android and iOS are production targets from day one, but SDK/signing/store setup is not core-prototype work.
+
+Later:
+- Android export preset + SDK/signing;
+- iOS export requires macOS + Xcode;
+- export templates;
+- bundle/package IDs;
+- store credentials.
+
+Keep store/service concerns outside core gameplay code.
+
+## Do Not
+- use C#/.NET for this project;
+- make each level a permanent custom codebase;
+- re-simulate physics for Echo history;
+- reload whole scene for every death;
+- make Echoes dynamic rigid bodies;
+- add networking/cloud/ads/IAP early;
+- add autoloads for convenience alone;
+- build generic frameworks “for later”;
+- add third-party addons without demonstrated need.

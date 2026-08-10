@@ -1,0 +1,63 @@
+extends SceneTree
+
+## Lightweight headless test runner. No third-party test framework.
+##
+## Usage:
+##   godot --headless --path . --script tests/run_tests.gd
+##
+## Test files live in res://tests/, are named test_*.gd, extend RefCounted,
+## and expose parameterless methods named test_*() that return true (pass)
+## or false (fail). Uncaught script errors count as a failure for that file.
+
+const TESTS_DIR := "res://tests/"
+
+func _initialize() -> void:
+	var total := 0
+	var failed := 0
+	var failures: Array[String] = []
+
+	for file_name in _list_test_files():
+		var script: Script = load(TESTS_DIR + file_name)
+		if script == null:
+			failed += 1
+			failures.append("%s: failed to load" % file_name)
+			continue
+
+		var instance: Object = script.new()
+		for method in instance.get_method_list():
+			var method_name: String = method.get("name", "")
+			if not method_name.begins_with("test_"):
+				continue
+			total += 1
+			var ok: bool = instance.call(method_name)
+			if not ok:
+				failed += 1
+				failures.append("%s::%s" % [file_name, method_name])
+
+	print("---")
+	print("Echo Loop tests: %d run, %d failed" % [total, failed])
+	if failed > 0:
+		for f in failures:
+			print("  FAIL: %s" % f)
+		print("---")
+		quit(1)
+		return
+
+	print("All tests passed.")
+	print("---")
+	quit(0)
+
+func _list_test_files() -> Array[String]:
+	var result: Array[String] = []
+	var dir := DirAccess.open(TESTS_DIR)
+	if dir == null:
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.begins_with("test_") and file_name.ends_with(".gd"):
+			result.append(file_name)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	result.sort()
+	return result

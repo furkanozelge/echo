@@ -1,0 +1,216 @@
+# ECHO LOOP — Core Game Design
+
+This is the source of truth for gameplay behavior. Future ideas belong in `BACKLOG.md`.
+
+## Product Sentence
+**Echo Loop is a mobile temporal puzzle/action game where every completed short loop creates an Echo that exactly replays the player's previous movement, letting past selves cooperate with the current player.**
+
+North-star thought:
+> **What I do now becomes a tool for my next loop.**
+
+If a feature does not strengthen that thought, it is secondary.
+
+## Design Pillars
+1. **Past actions are useful.** A route can be preparation, not merely an attempt to win now.
+2. **Trust the timeline.** Echoes must feel exact and deterministic.
+3. **Puzzle first, execution second.** Temporal planning should matter more than reflex difficulty.
+4. **Failure is cheap.** Mistake → information → immediate retry.
+5. **Readable instantly.** Player, Echoes, hazards, interactives and Exit must be distinguishable at a glance.
+6. **One new thought at a time.** Teach relationships before combining them.
+
+## Core Loop
+1. Start from the level baseline at loop time 0.
+2. Player moves while the current trajectory is recorded.
+3. Loop ends.
+4. Current recording is committed as a new Echo.
+5. World returns to loop baseline.
+6. All committed Echoes replay from time 0.
+7. Player creates a new trajectory alongside them.
+8. Echoes and Player activate temporal interactions.
+9. Required condition opens a route.
+10. Player reaches Exit.
+11. Level completes.
+
+Initial loop-duration range: **5–12 seconds**. A solution can span multiple loops, so total level time may be longer.
+
+## Controls
+Target:
+- one finger;
+- touch-first;
+- low thumb occlusion;
+- low precision burden;
+- quick direction changes.
+
+Initial candidate: **relative drag / floating-stick movement**:
+- touch establishes temporary origin;
+- drag vector sets movement;
+- release stops.
+
+This is a hypothesis, not sacred. A direct-follow system may replace it if real-phone testing is clearly better.
+
+Desktop input exists only for development.
+
+## Timeline Rules
+### Commit
+A normally finished loop becomes an immutable Echo recording.
+
+### Current-loop Death
+For MVP:
+- discard only current uncommitted recording;
+- preserve existing committed Echoes;
+- reset world and Echo playback to loop time 0;
+- restart immediately.
+
+### Full Restart
+- clear all Echo recordings;
+- restore baseline;
+- start Loop 1 immediately.
+
+### Early Rewind
+Not MVP. Test only if playtesting shows frequent useless waiting.
+
+## Echo Rules
+An Echo is a temporal trace, not AI.
+
+Echoes:
+- start playback at loop time 0;
+- reproduce the recorded visible trajectory;
+- are visually derived from Player but secondary;
+- can activate explicitly compatible temporal triggers;
+- never physically block Player or one another;
+- do not die to hazards in MVP;
+- do not use dynamic physics to improvise around changed geometry.
+
+Expected common complexity:
+- 1 Echo: simple cooperation;
+- 2 Echoes: likely core sweet spot;
+- 3 Echoes: advanced;
+- 4: rare;
+- 5+: avoid unless readability proves good.
+
+Echo count is complexity, not a direct difficulty label.
+
+## MVP Interactions
+### Pressure Plate
+First core interaction. Default early type is **ANY**:
+- Player activates;
+- Echo activates;
+- active while a compatible actor occupies it;
+- clear active/inactive feedback.
+
+### Door
+- explicit open/closed state;
+- controlled by a clear condition;
+- opening must be visibly causal;
+- no hidden rules.
+
+### Exit
+- only current Player completes the level;
+- visually unique;
+- completion triggers immediately when valid.
+
+## Reset Contract
+Default:
+> **World resets each loop; Echo recordings persist.**
+
+At loop start:
+- Player resets;
+- plates reset/recompute;
+- doors reset/recompute;
+- deterministic hazards reset to phase/time 0;
+- committed recordings remain.
+
+Persistent boxes/movable-world-state are out of MVP.
+
+## Hazards
+Hazards support temporal planning; they do not replace it.
+
+Later examples:
+- timed laser;
+- deterministic moving laser;
+- rotating/moving obstacle.
+
+Patterns should repeat consistently from loop time 0.
+
+Reactive chasers/AI are deferred.
+
+## First-Time Experience
+Prefer learning by play.
+
+1. **L1 Move:** move and reach Exit.
+2. **L2 Loop:** safely experience reset.
+3. **L3 Echo:** see previous route replay.
+4. **L4 First Aha:** pressure plate + door requires past self.
+5. **L5–L10:** recombine timing, route length, two-Echo concept, then one simple deterministic hazard.
+
+Desired first aha:
+> “My previous self can stay/do this while I go there.”
+
+Do not add tutorial paragraphs unless testing proves necessary.
+
+## Level Grammar
+Good level flow:
+1. Observe objects/rules.
+2. Form temporal intention.
+3. Record useful past action.
+4. Execute current route.
+5. Watch synchronization pay off.
+
+Good failure teaches:
+- wrong route;
+- wrong order;
+- wrong timing;
+- execution mistake.
+
+Bad failure feels like:
+- hidden rule;
+- collision randomness;
+- Echo drift;
+- ambiguous reset;
+- long repeated setup.
+
+## Difficulty Axes
+Increase selectively:
+- temporal depth;
+- spatial complexity;
+- timing precision;
+- simultaneous rule count;
+- execution pressure;
+- information load.
+
+Usually make a level hard for one clear reason, not all reasons at once.
+
+## Content Test
+Before adding a mechanic:
+1. Does it create a new temporal decision?
+2. Does it interact meaningfully with Echoes?
+3. Is it visually understandable?
+4. Is it predictable?
+5. Can several distinct good levels use it?
+6. Is it worth the mental load?
+
+If mostly no, do not add it.
+
+## Core Validation Gate
+Before broad production, first-time testers should reach:
+1. “I can move.”
+2. “Time reset.”
+3. “That is my old movement.”
+4. “My old self can do a job for me.”
+5. “I want the next level.”
+
+Build **10 strong core levels before adding many mechanics**.
+
+## Out of Core MVP
+See `BACKLOG.md` for:
+- skins/store;
+- ads/IAP;
+- leaderboards;
+- daily/endless;
+- story/twist;
+- reactive AI;
+- box physics/persistent state;
+- actor-exclusive switches;
+- online/cloud/social;
+- advanced mastery systems;
+- early rewind/undo.
