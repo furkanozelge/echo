@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://c8h2n4v9y6t1o0"]
+[gd_scene format=3 uid="uid://0g1sgegilay4"]
 
 [ext_resource type="Script" path="res://levels/scenes/l1_movement.gd" id="1_l1"]
 

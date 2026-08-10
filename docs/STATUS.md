@@ -3,25 +3,23 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5 — 10-Level Core Validation. L1-L4 slice implemented, tested, and internally coherent. Do not start L5-L10 build-out yet — no further autonomous work queued (see below).
+M5 — 10-Level Core Validation. L1-L7 implemented, tested, internally coherent. Do not start L8 yet (needs a real, deliberate design pass — two-Echo concept — not a continuation of this pass's pattern).
 
-## Architecture Change
-Extracted `levels/level_runner.gd` (`class_name LevelRunner`, `Node2D`): owns GameSession, Player spawn/reset, Echo spawn/tick-driving, HUD instancing/binding, dev R/F keys, and a generic `register_resettable(callable)` hook for interactables (replaces hardcoded `_door`/`_plate` reset calls). Each level is a tiny subclass overriding `_build_level()`. This is **not** the M7 pipeline (no typed level Resources/IDs/editor tooling) — smallest structure that avoids four unrelated codebases. `levels/scenes/main.gd` is now a `LevelSequence`: an ordered `[L1, L2, L3, L4]` array that advances on `level_finished`, pausing ~1.2s so the "Complete" HUD label is actually seen.
+## L5-L7 Contents (all reuse Plate/Door/Exit exactly as-is — zero new mechanics)
+- **L5 Plate Duration/Timing** (`l5_plate_timing.gd`): Plate close to spawn, Door considerably farther — a brief tag-and-leave visit provably leaves the Echo idle before the Player arrives; only a deliberate wait bridges the gap. Pure geometry, no new code in Door/PressurePlate.
+- **L6 Route Variation** (`l6_route_variation.gd`): one rectangular obstacle squarely blocks the direct spawn->Door line, forcing a real left/right detour choice (not a maze). The Plate sits only behind the left side; the right side is a fully valid but "wasted" path to the same Door.
+- **L7 Simultaneous Intentions** (`l7_simultaneous_intentions.gd`): Door requires TWO Plates active at once (AND, not either) — Plate1 is the Echo's job (off-path detour, same pattern as L5/L6), Plate2 is a wide plate covering the Door's approach, satisfied automatically by the live Player just walking there. The AND condition is a few lines of level-local glue (two bools + `_update_door()`), not a new interactable type.
 
-## L1-L4 Contents
-- **L1 Movement** (`l1_movement.gd`): open room, Exit unconditionally active. No Echo dependency.
-- **L2 Loop** (`l2_loop.gd`): short 5s loop; Exit inert until `loop_index >= 1` — **guarantees**, not hopes, every player witnesses one safe loop-end reset before finishing (level-specific wiring, not a Door/Exit mechanic change).
-- **L3 Observe Echo** (`l3_observe_echo.gd`): same `loop_index >= 1` gate, generous 8s loop, diagonal spawn/exit so the Echo's path reads clearly. Guarantees an Echo exists before completion is possible.
-- **L4 First Cooperation** (`l4_first_cooperation.gd`): the existing M4 Plate+Door+Exit puzzle, ported onto LevelRunner via `register_resettable`. Unchanged geometry/behavior from the user-verified M4 build.
-
-## Bug Found & Fixed This Pass
-`ui/hud.gd`'s `_on_loop_committed` declared 1 parameter against a 2-arg signal (`loop_committed(loop_index, recording)`). Godot does **not** silently drop extra signal args for under-declared handlers — this threw a real runtime error every time a loop actually committed while HUD was bound. Dormant since M3 because prior smoke/E2E runs rarely ran long enough to hit a real commit; L2/L3's shorter loops exposed it immediately. Fixed by matching the signature.
+## Architecture: one small addition, no framework
+Extracted `tests/touch_input_helper.gd` (`class_name TouchInputSimulator`) after three separate test files ended up duplicating the identical press/hold/release touch-simulation pattern (L4 traversal, corner-movement, and now L5/L7). This is the "smallest helper justified by concrete repetition" the instructions asked to watch for — **not** LevelRunner or the level-construction pattern itself, which stayed exactly as before (no repetition observed there beyond what `_build_level()` + `register_resettable()` already absorb cleanly). No M7 pipeline work started.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **56/56 pass**, no stderr errors (previously the HUD bug above logged errors even while tests "passed" on return value alone — now silent-clean).
-- `godot --headless --path . --quit-after 1000`: LevelSequence boots into L1, runs past a natural loop commit, no errors.
-- New: `test_l1_movement.gd`, `test_l2_loop_gate.gd`, `test_l3_echo_gate.gd`, `test_level_sequence.gd` (sequence advances L1→L2 with a verified **fresh** GameSession and zero leaked Echo nodes). `test_l4_traversal.gd` (renamed from `test_main_scene_traversal.gd`) re-verified against the new L4 file.
+- `godot --headless --path . --script tests/run_tests.gd`: **68/68 pass**, zero stderr output (treated as a failure condition per this pass's instructions, not just the pass/fail return values).
+- Each of L5/L6/L7 individually run 600 physics frames headless (past a full loop commit) with zero stderr.
+- Default entry point (`main.tscn`, boots into L1) runs 1000 physics frames clean.
+- New tests: `test_l5_plate_timing.gd` (brief tap provably fails to hold the Door open on arrival; holding it provably works; Plate confirmed off the direct spawn-Door line), `test_l6_route_variation.gd` (obstacle provably blocks the direct line; a right-only detour provably can't reach the Plate; a real left-detour walk, driven via real touch input, reaches it and activates it), `test_l7_simultaneous_intentions.gd` (Door stays closed with either Plate alone, opens only with both, closes the instant either releases; Plate2 activates automatically from real touch-driven movement; a loop reset clears both Plates' level-local tracking and closes the Door).
+- One real bug caught while writing L6/L7 tests: driving touch input for a fixed duration without stopping made the Player cruise straight through and out the far side of a Plate's radius before the assertion checked it — fixed by sizing the drive duration to arrive near the target instead of overshooting. Not a game bug, a test-harness one.
 
 ## Current Blockers
 None.
@@ -29,10 +27,9 @@ None.
 ## Human Validation Pending (unchanged)
 - [H] M4/L4 first-time comprehension — needs a fresh tester, not the developer.
 - [H] M1 real-phone feel/thumb-occlusion.
-- The L1-L4 sequence is designed to make that future comprehension test more likely to succeed, but does not itself satisfy it.
 
 ## Next Smallest M5 Step
-L5 — plate-duration/timing, once M1/M4 human gates report back. Do not build L5-L10 speculatively.
+L8 — first 2-Echo concept, once ready to reason it through properly (it's explicitly excluded from this pass). Continue treating M1/M4 human gates as open.
 
 ## Notes
 - 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://fy8n5w0y6t1o0r"]
+[gd_scene format=3 uid="uid://b0anf61llww4j"]
 
 [ext_resource type="Script" path="res://levels/scenes/l4_first_cooperation.gd" id="1_l4"]
 

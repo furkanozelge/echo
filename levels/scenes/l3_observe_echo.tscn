@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://ex7n5w0y6t1o0q"]
+[gd_scene format=3 uid="uid://bqxhqpbuoqsxe"]
 
 [ext_resource type="Script" path="res://levels/scenes/l3_observe_echo.gd" id="1_l3"]
 

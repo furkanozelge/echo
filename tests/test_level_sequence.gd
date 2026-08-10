@@ -1,12 +1,37 @@
 extends RefCounted
 
 ## LevelSequence (levels/scenes/main.tscn/main.gd) is what actually chains
-## L1-L4 together. Proves: it starts on L1, a completed level cleanly
-## advances to the next one, and — critically — the next level gets a
-## genuinely fresh GameSession with no Echo/recording state leaked over
+## the M5 levels together. Proves: it starts on L1, a completed level
+## cleanly advances to the next one, and — critically — the next level gets
+## a genuinely fresh GameSession with no Echo/recording state leaked over
 ## from the level before it.
 
 const SEQUENCE_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
+
+## Structural sanity check (LEVELS is a const, not readable via Object.get(),
+## so this checks the actual level files exist and are in the order the
+## design docs describe, independent of main.gd's internal array).
+const EXPECTED_LEVEL_SCENES := [
+	["res://levels/scenes/l1_movement.tscn", "L1Movement"],
+	["res://levels/scenes/l2_loop.tscn", "L2Loop"],
+	["res://levels/scenes/l3_observe_echo.tscn", "L3ObserveEcho"],
+	["res://levels/scenes/l4_first_cooperation.tscn", "L4FirstCooperation"],
+	["res://levels/scenes/l5_plate_timing.tscn", "L5PlateTiming"],
+	["res://levels/scenes/l6_route_variation.tscn", "L6RouteVariation"],
+	["res://levels/scenes/l7_simultaneous_intentions.tscn", "L7SimultaneousIntentions"],
+]
+
+func test_all_seven_level_scenes_exist_with_expected_root_names() -> bool:
+	for entry in EXPECTED_LEVEL_SCENES:
+		var scene: PackedScene = load(entry[0])
+		if scene == null:
+			return false
+		var instance := scene.instantiate()
+		var name_matches: bool = instance.name == entry[1]
+		instance.free()
+		if not name_matches:
+			return false
+	return true
 
 func test_sequence_starts_on_l1() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree

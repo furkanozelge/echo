@@ -19,37 +19,6 @@ const MAIN_SCENE: PackedScene = preload("res://levels/scenes/l4_first_cooperatio
 const SPAWN_POSITION := Vector2(300, 650) # must match l4_first_cooperation.gd's SPAWN_POSITION
 const EXIT_POSITION := Vector2(540, 1500) # must match l4_first_cooperation.gd's EXIT_POSITION
 
-func _press_and_hold_drag(input_node: Object, from: Vector2, to: Vector2) -> void:
-	var press := InputEventScreenTouch.new()
-	press.index = 0
-	press.position = from
-	press.pressed = true
-	input_node._on_screen_touch(press)
-
-	var drag := InputEventScreenDrag.new()
-	drag.index = 0
-	drag.position = to
-	input_node._on_screen_drag(drag)
-
-func _release(input_node: Object, at: Vector2) -> void:
-	var release := InputEventScreenTouch.new()
-	release.index = 0
-	release.position = at
-	release.pressed = false
-	input_node._on_screen_touch(release)
-
-## Holds a drag toward `screen_delta` for `frames` physics ticks (the same
-## way a human holding a finger down and dragging would), then releases.
-func _drive_through_real_input(input_node: Object, screen_delta: Vector2, frames: int) -> void:
-	var press_pos := Vector2(500, 500) # arbitrary; MovementInput only cares about screen-space deltas.
-	var drag_pos := press_pos + screen_delta
-	_press_and_hold_drag(input_node, press_pos, drag_pos)
-	var tree := Engine.get_main_loop() as SceneTree
-	for i in range(frames):
-		await tree.physics_frame
-	_release(input_node, drag_pos)
-	await tree.physics_frame
-
 func _instantiate_main(tree: SceneTree) -> Node:
 	var main := MAIN_SCENE.instantiate()
 	tree.root.add_child(main)
@@ -78,7 +47,7 @@ func test_player_can_cross_real_doorway_from_spawn_when_held_open() -> bool:
 	player.velocity = Vector2.ZERO
 	var door_pos: Vector2 = door.global_position
 	var toward_door: Vector2 = (door_pos - spawn).normalized() * 400.0
-	await _drive_through_real_input(movement_input, toward_door, 150)
+	await TouchInputSimulator.drive_through_real_input(tree, movement_input, toward_door, 150)
 
 	var final_pos: Vector2 = player.global_position
 	main.queue_free()
@@ -102,7 +71,7 @@ func test_player_from_spawn_is_blocked_when_door_closed() -> bool:
 	player.velocity = Vector2.ZERO
 	var door_pos: Vector2 = door.global_position
 	var toward_door: Vector2 = (door_pos - spawn).normalized() * 400.0
-	await _drive_through_real_input(movement_input, toward_door, 150)
+	await TouchInputSimulator.drive_through_real_input(tree, movement_input, toward_door, 150)
 
 	var final_pos: Vector2 = player.global_position
 	main.queue_free()
@@ -159,7 +128,7 @@ func test_reaching_exit_completes_level_and_shows_hud_feedback() -> bool:
 	player.global_position = SPAWN_POSITION
 	player.velocity = Vector2.ZERO
 	var toward_exit: Vector2 = (EXIT_POSITION - SPAWN_POSITION).normalized() * 600.0
-	await _drive_through_real_input(movement_input, toward_exit, 220)
+	await TouchInputSimulator.drive_through_real_input(tree, movement_input, toward_exit, 220)
 
 	var completed: bool = session.state == GameSession.State.LEVEL_COMPLETE
 	var hud_shows_it: bool = complete_label.visible

@@ -14,18 +14,6 @@ extends RefCounted
 
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 
-func _press_and_hold_drag(input_node: Object, from: Vector2, to: Vector2) -> void:
-	var press := InputEventScreenTouch.new()
-	press.index = 0
-	press.position = from
-	press.pressed = true
-	input_node._on_screen_touch(press)
-
-	var drag := InputEventScreenDrag.new()
-	drag.index = 0
-	drag.position = to
-	input_node._on_screen_drag(drag)
-
 func _make_wall(rect: Rect2) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
@@ -58,7 +46,7 @@ func test_player_settles_without_jitter_in_a_corner() -> bool:
 	var movement_input: Object = player.get_node("MovementInput")
 	var press_pos := Vector2(500, 500)
 	var drag_pos := press_pos + Vector2(300, 300) # full-speed diagonal toward the corner.
-	_press_and_hold_drag(movement_input, press_pos, drag_pos)
+	TouchInputSimulator.press_and_hold_drag(movement_input, press_pos, drag_pos)
 
 	var positions: Array[Vector2] = []
 	var max_step_distance := 0.0
