@@ -1,13 +1,12 @@
 extends Node2D
 
-## Runs the M5 L1-L4 validation slice in order. Each level is a standalone
-## LevelRunner scene; on completion this advances to the next one after a
-## brief pause so the "Complete" HUD feedback is actually visible.
+## Runs L1-L15 in order. Each level is a standalone LevelRunner scene
+## (either a hand-authored subclass, or — as of M7/L1-L15 — the generic
+## DataLevelRunner driven by a LevelDefinition Resource); on completion
+## this advances to the next one after a brief pause so the "Complete"
+## HUD feedback is actually visible.
 ##
-## This is NOT the M7 level pipeline (typed level Resources, stable level
-## IDs, editor tooling) — it's the smallest structure that lets a handful
-## of small prototype levels run in sequence without becoming four
-## unrelated codebases. Do not grow this into a level-select/meta screen.
+## Do not grow this into a level-select/meta screen.
 
 const LEVELS: Array[PackedScene] = [
 	preload("res://levels/scenes/l1_movement.tscn"),
@@ -20,6 +19,11 @@ const LEVELS: Array[PackedScene] = [
 	preload("res://levels/scenes/l8_two_echo.tscn"),
 	preload("res://levels/scenes/l9_timed_laser.tscn"),
 	preload("res://levels/scenes/l10_combination.tscn"),
+	preload("res://levels/scenes/l11_staged_gates.tscn"),
+	preload("res://levels/scenes/l12_split_path.tscn"),
+	preload("res://levels/scenes/l13_convergence.tscn"),
+	preload("res://levels/scenes/l14_staged_gates_and_hazard.tscn"),
+	preload("res://levels/scenes/l15_split_path_and_hazard.tscn"),
 ]
 
 const COMPLETION_PAUSE_SECONDS := 1.2

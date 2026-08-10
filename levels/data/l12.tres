@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 1050.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Plate_Left"]
+script = ExtResource("3")
+position = Vector2(200, 700)
+radius = -1.0
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="Plate_Right"]
+script = ExtResource("3")
+position = Vector2(880, 700)
+radius = -1.0
+controls_door_indices = Array[int]([0])
+
+[resource]
+script = ExtResource("1")
+id = &"l12"
+loop_duration_ticks = 480
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([Rect2(340, 550, 400, 300)])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+plates = Array[LevelPlateDef]([SubResource("Plate_Left"), SubResource("Plate_Right")])
+lasers = Array[LevelLaserDef]([])
+spawn_position = Vector2(540, 450)
+exit_position = Vector2(540, 1500)
+exit_requires_loop = false
