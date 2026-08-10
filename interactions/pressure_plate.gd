@@ -9,14 +9,28 @@ extends Area2D
 ## A simple functional puzzle object, not an "energy reactor": inactive is
 ## a quiet outlined pad, active is a clean flat fill plus a small one-shot
 ## depress/scale response — no glow, no expanding energy ring.
+##
+## actor_filter (M8's one new primitive): restricts WHICH kind of actor can
+## activate this plate. Player arrives via body_entered/exited (PlayerBody
+## layer, CharacterBody2D); Echo arrives via area_entered/exited (EchoSensor
+## layer, Area2D) — the two are already structurally distinguishable by
+## which signal fires, so filtering is just ignoring the disallowed one.
+## PLAYER_ONLY/ECHO_ONLY create a genuinely new temporal decision: this job
+## can only be done by a specific kind of self, so occupancy alone is never
+## enough — planning WHO stands here matters, not just WHEN.
 
 signal activated
 signal deactivated
 
+enum ActorFilter { ANY, PLAYER_ONLY, ECHO_ONLY }
+
 @export var radius: float = 40.0
+@export var actor_filter: ActorFilter = ActorFilter.ANY
 
 const INTERACTIVE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
 const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443) # muted text family.
+const PLAYER_COLOR := Color(0.169, 0.149, 0.133) # matches PlayerVisual — reuses the Player's own solid-fill language.
+const ECHO_MARK_COLOR := Color(0.169, 0.149, 0.133, 0.5) # matches EchoVisual's outline language.
 const PRESS_DURATION := 0.12
 
 var is_active: bool = false
@@ -35,15 +49,23 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _on_body_entered(_body: Node2D) -> void:
+	if actor_filter == ActorFilter.ECHO_ONLY:
+		return
 	_change_occupants(1)
 
 func _on_body_exited(_body: Node2D) -> void:
+	if actor_filter == ActorFilter.ECHO_ONLY:
+		return
 	_change_occupants(-1)
 
 func _on_area_entered(_area: Area2D) -> void:
+	if actor_filter == ActorFilter.PLAYER_ONLY:
+		return
 	_change_occupants(1)
 
 func _on_area_exited(_area: Area2D) -> void:
+	if actor_filter == ActorFilter.PLAYER_ONLY:
+		return
 	_change_occupants(-1)
 
 ## Authoritative reset for loop boundaries: GAME.md's reset contract requires
@@ -85,3 +107,15 @@ func _draw() -> void:
 	else:
 		draw_circle(Vector2.ZERO, radius * 0.86, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.12))
 		draw_arc(Vector2.ZERO, radius * 0.86, 0.0, TAU, 32, INACTIVE_RING_COLOR, 2.5)
+	_draw_actor_mark()
+
+## Reuses the Player's solid-fill language for PLAYER_ONLY and the Echo's
+## outline language for ECHO_ONLY — the same visual code the player already
+## learned for telling Player/Echo apart, applied to the plate that only
+## responds to one of them. No new colors, no new shapes.
+func _draw_actor_mark() -> void:
+	match actor_filter:
+		ActorFilter.PLAYER_ONLY:
+			draw_circle(Vector2.ZERO, radius * 0.22, PLAYER_COLOR)
+		ActorFilter.ECHO_ONLY:
+			draw_arc(Vector2.ZERO, radius * 0.22, 0.0, TAU, 20, ECHO_MARK_COLOR, 2.0)

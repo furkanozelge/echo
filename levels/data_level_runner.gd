@@ -60,6 +60,7 @@ func _build_plates() -> void:
 	for plate_def in definition.plates:
 		var plate: PressurePlate = PLATE_SCENE.instantiate()
 		plate.position = plate_def.position
+		plate.actor_filter = plate_def.actor_filter as PressurePlate.ActorFilter
 		add_child(plate)
 		if _plate == null:
 			_plate = plate

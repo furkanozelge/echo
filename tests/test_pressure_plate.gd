@@ -76,3 +76,46 @@ func test_signals_fire_exactly_on_state_transitions() -> bool:
 	var ok := events == ["on", "off"]
 	plate.free()
 	return ok
+
+## actor_filter (M8's one new primitive): the Player arriving must never
+## activate an ECHO_ONLY plate, and an Echo arriving must never activate a
+## PLAYER_ONLY plate — deterministic and independent of arrival order.
+
+func test_echo_only_plate_ignores_player() -> bool:
+	var plate := PressurePlate.new()
+	plate.actor_filter = PressurePlate.ActorFilter.ECHO_ONLY
+	plate._on_body_entered(null)
+	var ignored_player := not plate.is_active
+	plate._on_area_entered(null)
+	var activated_by_echo := plate.is_active
+	plate.free()
+	return ignored_player and activated_by_echo
+
+func test_player_only_plate_ignores_echo() -> bool:
+	var plate := PressurePlate.new()
+	plate.actor_filter = PressurePlate.ActorFilter.PLAYER_ONLY
+	plate._on_area_entered(null)
+	var ignored_echo := not plate.is_active
+	plate._on_body_entered(null)
+	var activated_by_player := plate.is_active
+	plate.free()
+	return ignored_echo and activated_by_player
+
+func test_echo_only_plate_unaffected_by_player_exit_events() -> bool:
+	var plate := PressurePlate.new()
+	plate.actor_filter = PressurePlate.ActorFilter.ECHO_ONLY
+	plate._on_area_entered(null) # Echo holds it.
+	plate._on_body_entered(null) # ignored (Player).
+	plate._on_body_exited(null) # ignored (Player) — must not drop the Echo's occupancy.
+	var ok := plate.is_active and plate._occupant_count == 1
+	plate.free()
+	return ok
+
+func test_force_reset_clears_filtered_plate_same_as_any() -> bool:
+	var plate := PressurePlate.new()
+	plate.actor_filter = PressurePlate.ActorFilter.ECHO_ONLY
+	plate._on_area_entered(null)
+	plate.force_reset()
+	var ok := not plate.is_active and plate._occupant_count == 0
+	plate.free()
+	return ok

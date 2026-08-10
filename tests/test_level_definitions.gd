@@ -21,6 +21,11 @@ const DEFINITION_PATHS: Array[String] = [
 	"res://levels/data/l13.tres",
 	"res://levels/data/l14.tres",
 	"res://levels/data/l15.tres",
+	"res://levels/data/l16.tres",
+	"res://levels/data/l17.tres",
+	"res://levels/data/l18.tres",
+	"res://levels/data/l19.tres",
+	"res://levels/data/l20.tres",
 ]
 
 func test_all_shipped_definitions_pass_validation() -> bool:
