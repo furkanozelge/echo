@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://b7q6y6t5o1n8v3"]
+
+[ext_resource type="Script" path="res://interactions/pressure_plate.gd" id="1_plate"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_plate"]
+radius = 40.0
+
+[node name="PressurePlate" type="Area2D"]
+collision_layer = 4
+collision_mask = 18
+monitoring = true
+monitorable = false
+script = ExtResource("1_plate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_plate")

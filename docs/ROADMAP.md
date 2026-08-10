@@ -73,11 +73,11 @@ Hard gate:
 Goal: turn replay tech into a game.
 
 Implement only:
-- [ ] Pressure Plate
-- [ ] Door
-- [ ] Exit
-- [ ] one Echo-required puzzle
-- [ ] minimal causal feedback
+- [x] Pressure Plate
+- [x] Door
+- [x] Exit
+- [x] one Echo-required puzzle
+- [x] minimal causal feedback
 
 Puzzle:
 past Player route activates plate; Echo repeats it; current Player uses opened route and reaches Exit.
