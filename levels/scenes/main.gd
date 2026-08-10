@@ -26,9 +26,15 @@ const DIVIDER_Y := 1050.0
 const DOOR_GAP_WIDTH := 220.0
 
 const SPAWN_POSITION := Vector2(300, 650)
-# Plate sits right in front of the door gap (same room as spawn) so the
-# route to it and the route to the door are the same route, not a detour.
-const PLATE_POSITION := Vector2(540, 940)
+# Plate sits to the SIDE of the door's approach line (x=540), not on it.
+# A Plate directly on the travel path caused the live Player's own body to
+# activate it, walk off it, and slam the Door shut while still inside the
+# Door's collision shape — the physics server then treats the newly
+# re-enabled shape as fresh penetration and shoves the Player back out,
+# producing an infinite open/shove-back stutter at the threshold. Keeping
+# the Plate off the direct route means only a deliberate visit
+# (Player in Loop 1, Echo in Loop 2+) ever triggers it.
+const PLATE_POSITION := Vector2(760, 700)
 const EXIT_POSITION := Vector2(540, 1500)
 
 var _session: GameSession

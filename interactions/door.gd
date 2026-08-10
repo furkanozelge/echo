@@ -28,7 +28,13 @@ func set_open(open: bool) -> void:
 	_apply_state()
 
 func _apply_state() -> void:
-	_collision.disabled = is_open
+	# set_open() is commonly called from inside a physics callback chain
+	# (Plate body_entered/area_entered -> here). The physics server rejects
+	# a synchronous shape-disabled change while it's mid-step ("flushing
+	# queries") and silently no-ops it — is_open flips and the visual
+	# redraws, but the actual collision shape stays exactly as it was. Must
+	# defer the physics-server-facing change; the visual can update immediately.
+	_collision.set_deferred("disabled", is_open)
 	queue_redraw()
 
 func _draw() -> void:
