@@ -3,26 +3,23 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5 — 10-Level Core Validation. L1-L8 implemented, tested, internally coherent. Do not start L9/L10 (both need their own design pass — hazards and combination, genuinely new territory).
+M5 — 10-Level Core Validation. L1-L9 implemented, tested, internally coherent. Do not start L10 (needs its own design pass — combining multiple prior lessons — plus this pass's brief explicitly excluded it).
 
-## L8 First 2-Echo Concept (`l8_two_echo.gd`)
-Two Plates (A left, B right, 680px apart) both ~488px/~70 ticks from the Door — neither overlaps the Door's approach (the opposite of L7's Plate2). Door opens only while both are active (same small AND-gate glue as L7: two bools + `_update_door()`). Intended solution: Loop 1 hold Plate A, Loop 2 hold Plate B (Echo 1 now holds A), Loop 3 both committed Echoes hold A and B while the Player walks straight to the Door.
+## L9 First Deterministic Hazard (`hazards/timed_laser.gd`, `levels/scenes/l9_timed_laser.gd`)
+First genuinely new interactable *type* since Plate/Door/Exit. `TimedLaser` (Area2D): phase is a **pure function** of the tick it's given via `set_tick()` — no Timer, tween, or wall-clock — so a loop boundary resetting `GameSession.clock` to 0 reproduces the exact same phase for free; there is no internal state to explicitly clear. Cycle = 300 ticks (5s): SAFE 180 ticks (3.0s) → WARNING 30 ticks (0.5s, readable buildup, not lethal) → ACTIVE 90 ticks (1.5s, lethal). `collision_mask` is PlayerBody-only, so Echo overlap is structurally invisible to it, not filtered by a runtime check. Kill fires via `player_killed` → `_session.retry_current_loop()` (same contract as every other retry path — dev key, hazard, anything). A `_kill_armed`/`_player_inside` state machine guarantees exactly one kill per continuous ACTIVE-window contact, whether the Player was already standing inside when it went lethal or walked in during it — never a spam of repeated retries while contact persists.
 
-**Two Echoes are genuinely required, not gated by a flag:**
-- 0 Echoes: the Player is one body; neither Plate touches the Door, so nothing they do alone ever opens it.
-- 1 Echo + Player: the Echo holds one Plate; the Player would have to hold the other, but then isn't at the Door — leaving that Plate to walk the ~70 ticks to the Door drops the AND condition before they arrive (Door reacts within ~1 physics step of either Plate deactivating).
-- Can one Echo's single trajectory cover both Plates "at the necessary moment"? No — a trajectory is one position per tick; the Plates are 680px apart against a combined activation reach of ~112px (40+40+margin), so no single tick can overlap both. Verified directly (`test_plates_are_spatially_separated_enough...`).
-Full shortcut reasoning (all 6 questions from this pass's brief) is documented inline in `l8_two_echo.gd`.
+L9 level: one open room, no Plate/Door (a hazard-only lesson, not combined with the causal-chain mechanics yet), laser spans the full room width so there's no way around it — only through, timed correctly. Solvable in a single loop; no Echo required.
 
 ## Architecture
-No changes. L8 reuses `register_resettable()` and the same inline AND-gate pattern as L7 (now used twice). Evaluated extracting a shared "multi-plate AND gate" helper and declined — each occurrence is ~10 lines, not yet a real maintenance burden, and the instructions for this pass were explicit not to generalize on "used twice" alone. No M7 pipeline work.
+One small, directly justified addition: `LevelRunner.register_hazard()` + a `_hazards` array, driven every physics tick exactly like `_echoes` already are (`hazard.set_tick(_session.clock.current_tick)`). Same mechanism Echoes already needed, generalized one step — not a new capability, not a hazard framework.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **75/75 pass**, zero stderr.
-- `test_l8_two_echo.gd` (new, 7 tests, all against real Door/Plate physics and real touch-driven Player movement, not `loop_index` alone): (A) fresh level has zero Echoes and a direct drive at the Door is blocked; (B) one Plate held is provably insufficient — Door stays closed, real drive still blocked; (C) both Plates held lets a real touch-driven Player cross and clear the Door; (D) a loop reset clears both Plates' tracking and closes the Door; (E) full restart clears both committed recordings, both Echo nodes, and restores baseline (Player at spawn, Plates inactive, Door closed); (F) a second, independently-instantiated L8 starts completely clean even after a first instance built up real multi-loop state — rules out shared/static state, not just LevelSequence's own reference handling.
-- Direct L8 smoke check: 1550 physics frames (past three 480-tick loop commits) — 3 committed recordings, 3 Echo nodes, no errors.
-- Default entry point (`main.tscn`): 1000 physics frames clean.
+- `godot --headless --path . --script tests/run_tests.gd`: **88/88 pass**, zero stderr.
+- `test_timed_laser.gd` (unit-level): exact phase at known ticks including cycle wraparound; same tick always reproduces the same phase; kills a Player already inside when SAFE/WARNING→ACTIVE; never re-kills while contact persists through one ACTIVE window; re-arms correctly for the next one.
+- `test_l9_timed_laser.gd` (real Player/Door-free level, real touch input): crossing during ACTIVE triggers a real retry and lands the Player back at spawn; crossing during SAFE never retries; an Echo parked inside an active beam is never killed and its recording/visibility is untouched; a hazard death preserves a previously committed Echo; retry restores clock/Player/hazard baseline with no leftover state; full restart clears the timeline; the intended safe-window crossing actually completes the level.
+- Real entry-point smoke checks (no ad-hoc scripts): `godot --headless --path . --quit-after 1000` (default, boots L1) and `godot --headless --path . res://levels/scenes/l9_timed_laser.tscn --quit-after 1000` (L9 directly, >3 full laser cycles) — both clean.
+- One environment-only snag, not a code bug: an ad-hoc standalone smoke script (loading L9 via a bare `--script`, bypassing the normal scene-run path) repeatedly stalled at ~2% CPU while a Godot editor instance was open on this project in parallel. Abandoned in favor of the real `--quit-after res://...tscn` entry-point pattern above, which ran clean immediately — the deterministic unit/integration tests already cover multi-cycle behavior exactly (no wall-clock flakiness), so nothing was lost.
 
 ## Current Blockers
 None.
@@ -32,9 +29,9 @@ None.
 - [H] M1 real-phone feel/thumb-occlusion.
 
 ## Next Smallest M5 Step
-L9 — first simple deterministic hazard, once ready for its own design pass (first new interactable *type* in the whole M5 slice — genuinely different from L1-L8's reuse-only pattern). Continue treating M1/M4 human gates as open; do not start L9 casually.
+L10 — combination, once ready for its own design pass (folds together prior lessons — Plate/Door/Echo(es)/hazard — genuinely new integration work, not a repeat of L9's pattern). Continue treating M1/M4 human gates as open.
 
 ## Notes
-- 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor (layer 4 still unused — first claimant is L9).
+- 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, **4 Hazard (now used by TimedLaser)**, 5 EchoSensor.
 - `interactions/door.gd`: always `set_deferred("disabled", ...)`, never set synchronously from a signal-callback chain.
 - Local git repo initialized; not pushed anywhere (per instructions).

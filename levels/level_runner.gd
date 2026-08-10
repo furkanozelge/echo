@@ -31,6 +31,7 @@ var spawn_position: Vector2 = Vector2.ZERO
 var _session: GameSession
 var _player: CharacterBody2D
 var _echoes: Array[EchoPlayback] = []
+var _hazards: Array[TimedLaser] = []
 var _resettables: Array[Callable] = []
 
 func _ready() -> void:
@@ -57,6 +58,8 @@ func _physics_process(_delta: float) -> void:
 	_session.advance_tick(_player.global_position)
 	for echo in _echoes:
 		echo.set_tick(_session.clock.current_tick)
+	for hazard in _hazards:
+		hazard.set_tick(_session.clock.current_tick)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -76,6 +79,12 @@ func _build_level() -> void:
 ## GameSession or LevelRunner knowing about their specific types.
 func register_resettable(callable: Callable) -> void:
 	_resettables.append(callable)
+
+## Hazards need the same per-tick driving Echoes already get (their phase
+## is a pure function of the authoritative tick) — this is that same
+## mechanism, generalized one step, not a new capability.
+func register_hazard(hazard: TimedLaser) -> void:
+	_hazards.append(hazard)
 
 func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:
 	_reset_world_baseline()

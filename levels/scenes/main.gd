@@ -18,6 +18,7 @@ const LEVELS: Array[PackedScene] = [
 	preload("res://levels/scenes/l6_route_variation.tscn"),
 	preload("res://levels/scenes/l7_simultaneous_intentions.tscn"),
 	preload("res://levels/scenes/l8_two_echo.tscn"),
+	preload("res://levels/scenes/l9_timed_laser.tscn"),
 ]
 
 const COMPLETION_PAUSE_SECONDS := 1.2

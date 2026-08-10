@@ -106,7 +106,7 @@ Progression target:
 - [x] L6 route variation
 - [x] L7 simultaneous intentions
 - [x] L8 first 2-Echo concept
-- [ ] L9 first simple deterministic hazard
+- [x] L9 first simple deterministic hazard
 - [ ] L10 combination
 
 - [ ] record simple playtest observations
