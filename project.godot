@@ -13,16 +13,16 @@ config_version=5
 config/name="Echo Loop"
 run/main_scene="res://levels/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-boot_splash/bg_color=Color(0.070588239, 0.078431375, 0.09019608, 1)
+boot_splash/bg_color=Color(0.07058824, 0.078431375, 0.09019608, 1)
 config/icon="res://icon.svg"
 
 [display]
 
 window/size/viewport_width=1080
 window/size/viewport_height=1920
-window/handheld/orientation=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=1
 
 [input_devices]
 

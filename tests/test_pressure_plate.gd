@@ -44,6 +44,26 @@ func test_occupant_count_never_goes_negative() -> bool:
 	plate.free()
 	return ok
 
+func test_force_reset_clears_stale_occupancy_and_deactivates() -> bool:
+	var plate := PressurePlate.new()
+	var deactivated_fired := []
+	plate.deactivated.connect(func() -> void: deactivated_fired.append(true))
+	plate._on_body_entered(null)
+	plate._on_area_entered(null) # two occupants "on" it
+	plate.force_reset() # loop-boundary reset must not require matching exits first
+	var ok := not plate.is_active and plate._occupant_count == 0 and deactivated_fired.size() == 1
+	plate.free()
+	return ok
+
+func test_force_reset_is_noop_when_already_inactive() -> bool:
+	var plate := PressurePlate.new()
+	var events := []
+	plate.deactivated.connect(func() -> void: events.append(true))
+	plate.force_reset()
+	var ok := not plate.is_active and events.is_empty()
+	plate.free()
+	return ok
+
 func test_signals_fire_exactly_on_state_transitions() -> bool:
 	var plate := PressurePlate.new()
 	var events := []

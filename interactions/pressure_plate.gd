@@ -35,6 +35,17 @@ func _on_area_entered(_area: Area2D) -> void:
 func _on_area_exited(_area: Area2D) -> void:
 	_change_occupants(-1)
 
+## Authoritative reset for loop boundaries: GAME.md's reset contract requires
+## plates to "reset/recompute" at every loop start, not just react to
+## whichever exit signal happens to arrive. Occupancy is re-established fresh
+## as bodies/echoes re-enter during the new loop.
+func force_reset() -> void:
+	_occupant_count = 0
+	if is_active:
+		is_active = false
+		queue_redraw()
+		deactivated.emit()
+
 func _change_occupants(delta: int) -> void:
 	_occupant_count = maxi(_occupant_count + delta, 0)
 	var should_be_active := _occupant_count > 0

@@ -6,6 +6,8 @@ extends Node2D
 ##
 ## Puzzle: the Player's Loop 1 route to the Plate becomes an Echo that can
 ## hold the Plate down in Loop 2, opening the Door long enough to reach Exit.
+## The Plate sits immediately next to the Door on purpose — the causal link
+## (stand here, that opens) should be readable from proximity alone.
 ##
 ## Temporary dev-only input (no hazards exist yet to trigger retry for real):
 ##   R = current-loop retry, F = full restart.
@@ -24,16 +26,24 @@ const DIVIDER_Y := 1050.0
 const DOOR_GAP_WIDTH := 220.0
 
 const SPAWN_POSITION := Vector2(300, 650)
-const PLATE_POSITION := Vector2(750, 650)
+# Plate sits right in front of the door gap (same room as spawn) so the
+# route to it and the route to the door are the same route, not a detour.
+const PLATE_POSITION := Vector2(540, 940)
 const EXIT_POSITION := Vector2(540, 1500)
 
 var _session: GameSession
 var _player: CharacterBody2D
 var _echoes: Array[EchoPlayback] = []
 var _door: Door
+var _plate: PressurePlate
 
 func _ready() -> void:
 	_session = GameSession.new()
+	# Shorter than the 12s default: less idle-wander time between tagging the
+	# Plate and the loop ending, so the Echo is more likely to still be near
+	# the Plate/Door when the current Player arrives next loop. Still within
+	# GAME.md's 5-12s range — a tuning value, not a new mechanic.
+	_session.loop_duration_ticks = 480 # 8s @ 60 ticks/s.
 	add_child(_session)
 
 	_build_arena_walls()
@@ -41,7 +51,7 @@ func _ready() -> void:
 	_spawn_player()
 
 	_session.loop_committed.connect(_on_loop_committed)
-	_session.loop_reset.connect(_reset_player_to_spawn)
+	_session.loop_reset.connect(_on_loop_reset)
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
 	_session.start_level()
@@ -61,14 +71,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_session.full_restart()
 
 func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:
-	_reset_player_to_spawn()
+	_reset_world_baseline()
 	var echo: EchoPlayback = ECHO_SCENE.instantiate()
 	add_child(echo)
 	echo.set_recording(recording)
 	_echoes.append(echo)
 
+func _on_loop_reset() -> void:
+	_reset_world_baseline()
+
 func _on_full_restarted() -> void:
-	_reset_player_to_spawn()
+	_reset_world_baseline()
 	for echo in _echoes:
 		echo.queue_free()
 	_echoes.clear()
@@ -76,9 +89,16 @@ func _on_full_restarted() -> void:
 func _on_level_completed() -> void:
 	_player.set_input_enabled(false)
 
-func _reset_player_to_spawn() -> void:
+## GAME.md reset contract: "At loop start: Player resets; plates
+## reset/recompute; doors reset/recompute..." — every loop boundary
+## (commit, retry, or full restart) re-baselines the whole world, not just
+## the Player. Explicit here rather than relying on exit signals landing at
+## the right moment (e.g. a freed Echo not reliably firing area_exited).
+func _reset_world_baseline() -> void:
 	_player.global_position = SPAWN_POSITION
 	_player.velocity = Vector2.ZERO
+	_door.set_open(false)
+	_plate.force_reset()
 
 func _spawn_player() -> void:
 	_player = PLAYER_SCENE.instantiate()
@@ -98,11 +118,11 @@ func _build_puzzle() -> void:
 	_door.position = Vector2(ARENA_RECT.get_center().x, DIVIDER_Y)
 	add_child(_door)
 
-	var plate: PressurePlate = PLATE_SCENE.instantiate()
-	plate.position = PLATE_POSITION
-	plate.activated.connect(func() -> void: _door.set_open(true))
-	plate.deactivated.connect(func() -> void: _door.set_open(false))
-	add_child(plate)
+	_plate = PLATE_SCENE.instantiate()
+	_plate.position = PLATE_POSITION
+	_plate.activated.connect(func() -> void: _door.set_open(true))
+	_plate.deactivated.connect(func() -> void: _door.set_open(false))
+	add_child(_plate)
 
 	var exit_node: Exit = EXIT_SCENE.instantiate()
 	exit_node.position = EXIT_POSITION

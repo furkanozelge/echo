@@ -8,6 +8,10 @@ extends SceneTree
 ## Test files live in res://tests/, are named test_*.gd, extend RefCounted,
 ## and expose parameterless methods named test_*() that return true (pass)
 ## or false (fail). Uncaught script errors count as a failure for that file.
+##
+## A test method may itself be a coroutine (uses `await` internally, e.g. to
+## drive real physics via `await scene_tree.physics_frame`) — the runner
+## always awaits the call, which is a no-op for plain synchronous tests.
 
 const TESTS_DIR := "res://tests/"
 
@@ -29,7 +33,7 @@ func _initialize() -> void:
 			if not method_name.begins_with("test_"):
 				continue
 			total += 1
-			var ok: bool = instance.call(method_name)
+			var ok: bool = await instance.call(method_name)
 			if not ok:
 				failed += 1
 				failures.append("%s::%s" % [file_name, method_name])
