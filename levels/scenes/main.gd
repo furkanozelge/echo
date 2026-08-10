@@ -1,50 +1,66 @@
 extends Node2D
 
-## Runs L1-L15 in order. Each level is a standalone LevelRunner scene
-## (either a hand-authored subclass, or — as of M7/L1-L15 — the generic
-## DataLevelRunner driven by a LevelDefinition Resource); on completion
-## this advances to the next one after a brief pause so the "Complete"
-## HUD feedback is actually visible.
+## Campaign flow controller: level select -> play -> complete -> short
+## resolve -> next unlocked level -> ... -> select again once the whole
+## campaign is finished. CampaignRegistry owns order/scene paths;
+## CampaignProgress owns unlock/completion state; this node only
+## sequences them — it never touches a level's internal gameplay state.
 ##
-## Do not grow this into a level-select/meta screen.
+## Each level is a standalone scene (freed and re-instantiated between
+## plays), so nothing — Echoes, GameSession, Plate/Door/hazard state,
+## current-loop recording — can leak from one level into the next.
+##
+## Dev-only (never reachable by a normal player action): F9 resets
+## campaign progress, for repeatable local playtesting.
 
-const LEVELS: Array[PackedScene] = [
-	preload("res://levels/scenes/l1_movement.tscn"),
-	preload("res://levels/scenes/l2_loop.tscn"),
-	preload("res://levels/scenes/l3_observe_echo.tscn"),
-	preload("res://levels/scenes/l4_first_cooperation.tscn"),
-	preload("res://levels/scenes/l5_plate_timing.tscn"),
-	preload("res://levels/scenes/l6_route_variation.tscn"),
-	preload("res://levels/scenes/l7_simultaneous_intentions.tscn"),
-	preload("res://levels/scenes/l8_two_echo.tscn"),
-	preload("res://levels/scenes/l9_timed_laser.tscn"),
-	preload("res://levels/scenes/l10_combination.tscn"),
-	preload("res://levels/scenes/l11_staged_gates.tscn"),
-	preload("res://levels/scenes/l12_split_path.tscn"),
-	preload("res://levels/scenes/l13_convergence.tscn"),
-	preload("res://levels/scenes/l14_staged_gates_and_hazard.tscn"),
-	preload("res://levels/scenes/l15_split_path_and_hazard.tscn"),
-]
-
+const LEVEL_SELECT_SCENE: PackedScene = preload("res://ui/level_select.tscn")
 const COMPLETION_PAUSE_SECONDS := 1.2
 
-var _index: int = 0
-var _current: Node = null
+var _progress: CampaignProgress
+var _current_level: Node = null
+var _select: Control = null
 
 func _ready() -> void:
-	_load_level(0)
+	_progress = CampaignProgress.load_or_default()
+	_show_select()
 
-func _load_level(index: int) -> void:
-	_index = index
-	if _current:
-		_current.queue_free()
-	_current = LEVELS[_index].instantiate()
-	_current.level_finished.connect(_on_level_finished)
-	add_child(_current)
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+		_progress.reset_campaign()
+		if _select:
+			_select.show_progress(_progress)
 
-func _on_level_finished() -> void:
-	var next_index := _index + 1
-	if next_index >= LEVELS.size():
-		return # sequence complete; stay on the last level's own completion state.
+func _show_select() -> void:
+	if _current_level:
+		_current_level.queue_free()
+		_current_level = null
+	_select = LEVEL_SELECT_SCENE.instantiate()
+	add_child(_select)
+	_select.level_selected.connect(_on_level_selected)
+	_select.show_progress(_progress)
+
+func _on_level_selected(id: StringName) -> void:
+	_select.queue_free()
+	_select = null
+	_play_level(id)
+
+func _play_level(id: StringName) -> void:
+	var path := CampaignRegistry.scene_path_for(id)
+	if path.is_empty():
+		_show_select() # unknown id: fail safe back to select rather than crash.
+		return
+	var scene: PackedScene = load(path)
+	_current_level = scene.instantiate()
+	_current_level.level_finished.connect(_on_level_finished.bind(id))
+	add_child(_current_level)
+
+func _on_level_finished(id: StringName) -> void:
+	_progress.mark_completed(id)
 	await get_tree().create_timer(COMPLETION_PAUSE_SECONDS).timeout
-	_load_level(next_index)
+	var next_id := CampaignRegistry.next_after(id)
+	if next_id == &"":
+		_show_select() # whole campaign finished for now; select shows full completion.
+	else:
+		_current_level.queue_free()
+		_current_level = null
+		_play_level(next_id)

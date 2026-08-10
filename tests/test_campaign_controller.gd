@@ -1,0 +1,112 @@
+extends RefCounted
+
+## The campaign controller (levels/scenes/main.tscn/main.gd) sequences level
+## select -> play -> complete -> next unlocked level. Proves: it boots to
+## select with a fresh save, selecting a level starts it fresh, and
+## completing a level both saves real progress AND advances to a genuinely
+## fresh next level with no leaked Echo/GameSession state — same contract
+## the old direct-sequence controller proved, now through the campaign
+## layer. Always leaves the real save file clean afterward.
+
+const MAIN_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
+
+func _clear_save() -> void:
+	if FileAccess.file_exists(CampaignProgress.SAVE_PATH):
+		DirAccess.remove_absolute(CampaignProgress.SAVE_PATH)
+
+func test_all_campaign_scenes_exist_and_are_registered() -> bool:
+	for id in CampaignRegistry.ORDER:
+		var path: String = CampaignRegistry.scene_path_for(id)
+		if path.is_empty():
+			return false
+		var scene: PackedScene = load(path)
+		if scene == null:
+			return false
+	return true
+
+func test_boots_to_level_select_with_only_first_level_unlocked() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var select: Node = main.get("_select")
+	var progress: CampaignProgress = main.get("_progress")
+	var ok: bool = select != null and progress.unlocked == [CampaignRegistry.ORDER[0]]
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return ok
+
+func test_selecting_first_level_starts_it_and_hides_select() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	main.call("_on_level_selected", CampaignRegistry.ORDER[0])
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var current: Node = main.get("_current_level")
+	var select: Node = main.get("_select")
+	var ok: bool = current != null and select == null
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return ok
+
+## Completes the first campaign level (unconditional Exit on L1 — trivial
+## to trigger), waits out the controller's completion pause, and checks the
+## save actually updated AND the next level is a genuinely fresh instance.
+func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	main.call("_on_level_selected", CampaignRegistry.ORDER[0])
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var first: Node = main.get("_current_level")
+	var first_session: GameSession = first.get("_session")
+	var first_player: CharacterBody2D = first.get("_player")
+
+	for i in range(500): # past L1's ~8s/480-tick loop duration, so it has committed at least once.
+		await tree.physics_frame
+	var had_committed_recording: bool = first_session.committed_recordings.size() >= 1
+
+	first_player.global_position = Vector2(540, 1080) # L1's EXIT_POSITION.
+	await tree.physics_frame
+	await tree.physics_frame
+
+	await tree.create_timer(1.6).timeout # controller's COMPLETION_PAUSE_SECONDS (1.2s) plus margin.
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var second: Node = main.get("_current_level")
+	var advanced: bool = second != null and second != first
+
+	var second_session: GameSession = second.get("_session") if advanced else null
+	var fresh: bool = advanced and second_session != first_session \
+		and second_session.loop_index == 0 \
+		and second_session.committed_recordings.is_empty()
+	var no_leaked_echoes: bool = advanced and (second.get("_echoes") as Array).is_empty()
+
+	var saved_progress := CampaignProgress.load_or_default()
+	var save_updated: bool = saved_progress.is_completed(CampaignRegistry.ORDER[0]) \
+		and saved_progress.is_unlocked(CampaignRegistry.ORDER[1])
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return had_committed_recording and advanced and fresh and no_leaked_echoes and save_updated
