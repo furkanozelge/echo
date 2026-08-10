@@ -203,6 +203,27 @@ Real-device feel must remain a human validation gate.
 
 Use Godot stretch/content scaling deliberately; do not hard-code device pixel positions.
 
+## App Lifecycle (invariant)
+Policy chosen deliberately for safety/trust over simulation realism — the game must never let
+gameplay-authoritative state advance, drift, or complete while the app isn't actually visible.
+
+- On `NOTIFICATION_APPLICATION_FOCUS_OUT` / `NOTIFICATION_APPLICATION_PAUSED` (backgrounded,
+  interrupted, loses focus): the campaign controller (`levels/scenes/main.gd`) sets
+  `get_tree().paused = true`. Since gameplay nodes use the default `PROCESS_MODE_INHERIT`,
+  `_physics_process` simply stops everywhere — `LoopClock`, Echo recording/playback, `TimedLaser`
+  phase, and Plate/Door state all freeze exactly where they were. No custom per-system pause
+  logic; this is the standard Godot mechanism, deliberately not reinvented.
+- On `NOTIFICATION_APPLICATION_FOCUS_IN` / `NOTIFICATION_APPLICATION_RESUMED`: unpause. Nothing
+  was simulated in the background, so there is nothing to reconcile or catch up.
+- `MovementInput` clears its held-touch state (`_notification()` on
+  `NOTIFICATION_APPLICATION_FOCUS_OUT`/`_PAUSED`/`NOTIFICATION_WM_CLOSE_REQUEST`) independently of
+  the pause above. The OS does not reliably deliver a touch-up event when the app is
+  backgrounded mid-drag, so without this the Player would lurch on resume using stale
+  origin/current touch data instead of waiting for genuinely fresh input.
+- Committed Echo recordings and campaign progress are never touched by any of the above — pausing
+  the tree cannot lose state that was already committed to `GameSession` or saved to
+  `CampaignProgress`.
+
 ## Level Data
 Prototype:
 - a few reusable `.tscn` scenes are acceptable.

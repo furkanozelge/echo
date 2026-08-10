@@ -40,6 +40,9 @@ const SCENES: Dictionary = {
 static func scene_path_for(id: StringName) -> String:
 	return SCENES.get(id, "")
 
+static func has_level(id: StringName) -> bool:
+	return SCENES.has(id)
+
 static func index_of(id: StringName) -> int:
 	return ORDER.find(id)
 

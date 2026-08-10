@@ -83,6 +83,64 @@ func test_explicit_reset_clears_progress_regardless_of_prior_state() -> bool:
 	_clear_save()
 	return ok
 
+## v1 (or version-less legacy) saves must still load and get sanitized —
+## this is the one realistic migration this schema needs.
+func test_legacy_v1_save_migrates_and_drops_unknown_level_ids() -> bool:
+	_clear_save()
+	var file := FileAccess.open(CampaignProgress.SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({
+		"version": 1,
+		"unlocked": ["l1", "l2", "l_removed_level"], # simulates a level cut/renamed after this save.
+		"completed": ["l1", "l_removed_level"],
+		"current": "l_removed_level",
+	}))
+	file.close()
+
+	var progress := CampaignProgress.load_or_default()
+	var ok := progress.unlocked == [&"l1", &"l2"] \
+		and progress.completed == [&"l1"] \
+		and progress.current != &"l_removed_level" and progress.is_unlocked(progress.current)
+	_clear_save()
+	return ok
+
+func test_version_less_save_is_treated_as_legacy_v1_not_rejected() -> bool:
+	_clear_save()
+	var file := FileAccess.open(CampaignProgress.SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"unlocked": ["l1"], "completed": [], "current": "l1"}))
+	file.close()
+
+	var progress := CampaignProgress.load_or_default()
+	var ok := progress.unlocked == [&"l1"] and progress.current == &"l1"
+	_clear_save()
+	return ok
+
+func test_future_unsupported_version_falls_back_to_default_instead_of_guessing() -> bool:
+	_clear_save()
+	var file := FileAccess.open(CampaignProgress.SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"version": 999, "unlocked": ["l5"], "completed": [], "current": "l5"}))
+	file.close()
+
+	var progress := CampaignProgress.load_or_default()
+	var ok := progress.unlocked == [CampaignRegistry.ORDER[0]]
+	_clear_save()
+	return ok
+
+func test_all_unknown_ids_falls_back_to_default_rather_than_an_empty_unlocked_list() -> bool:
+	_clear_save()
+	var file := FileAccess.open(CampaignProgress.SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({
+		"version": 2,
+		"unlocked": ["totally_unknown"],
+		"completed": [],
+		"current": "totally_unknown",
+	}))
+	file.close()
+
+	var progress := CampaignProgress.load_or_default()
+	var ok := progress.unlocked == [CampaignRegistry.ORDER[0]]
+	_clear_save()
+	return ok
+
 func test_completing_the_last_campaign_level_does_not_crash_or_unlock_anything_new() -> bool:
 	_clear_save()
 	var progress := CampaignProgress.load_or_default()

@@ -6,12 +6,22 @@ extends RefCounted
 ## state (that's GameSession's job) and never scene paths (that's
 ## CampaignRegistry's job).
 ##
-## Persisted locally via a small versioned JSON file. Corrupt or missing
-## save data fails safely to a fresh baseline (only the first campaign
-## level unlocked) rather than crashing or leaving progression undefined.
+## Persisted locally via a small versioned JSON file. Corrupt, missing, or
+## unsupported-future-version save data fails safely to a fresh baseline
+## (only the first campaign level unlocked) rather than crashing.
+##
+## Save schema has been stable since v1 (unlocked/completed/current, all
+## string level ids); v2 added one real behavior change worth versioning:
+## unknown level ids (e.g. a level removed/renamed after a campaign
+## reorder) are now dropped instead of trusted blindly, since an
+## unrecognized id reaching CampaignRegistry could otherwise point
+## level-select or "current" at nothing. A v1 (or version-less legacy)
+## save is migrated by parsing it normally and then applying that same
+## sanitization — no field-shape change, so nothing else to migrate.
 
 const SAVE_PATH := "user://campaign_progress.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+const MIN_SUPPORTED_VERSION := 1 # oldest schema we still know how to read and migrate.
 
 var unlocked: Array[StringName] = []
 var completed: Array[StringName] = []
@@ -31,7 +41,22 @@ static func load_or_default() -> CampaignProgress:
 	if not (parsed is Dictionary):
 		return _default()
 	var data: Dictionary = parsed
-	if data.get("version", -1) != SAVE_VERSION:
+
+	# Missing "version" is a pre-versioning legacy save — treat as v1 rather
+	# than rejecting it outright; a future version we don't understand yet
+	# is not safe to guess at, so that still falls back to default.
+	# JSON.parse_string() always returns numbers as float, never int, so
+	# checking `is int` here would silently treat every real save's version
+	# as missing — accept both numeric types and cast.
+	var raw_version: Variant = data.get("version")
+	var version: int
+	if raw_version == null:
+		version = 1
+	elif raw_version is float or raw_version is int:
+		version = int(raw_version)
+	else:
+		return _default() # malformed version field (e.g. a string) — don't guess.
+	if version < MIN_SUPPORTED_VERSION or version > SAVE_VERSION:
 		return _default()
 	if not (data.get("unlocked") is Array) or not (data.get("completed") is Array) or not (data.get("current") is String):
 		return _default()
@@ -45,9 +70,21 @@ static func load_or_default() -> CampaignProgress:
 			progress.completed.append(StringName(id))
 	progress.current = StringName(data["current"])
 
-	if progress.unlocked.is_empty(): # a save with nothing unlocked is not a valid baseline.
+	progress._sanitize_against_registry() # covers both a v1 migration and normal defense-in-depth.
+	if progress.unlocked.is_empty(): # a save with nothing valid left unlocked is not a usable baseline.
 		return _default()
 	return progress
+
+## Drops any id CampaignRegistry no longer recognizes (a level removed or
+## renamed since the save was written), and repoints `current` at a valid
+## unlocked level if it no longer is one. This is what makes a v1->v2
+## migration safe, and also protects every future load against a
+## partially-foreign save (e.g. copied from a different build).
+func _sanitize_against_registry() -> void:
+	unlocked = unlocked.filter(func(id: StringName) -> bool: return CampaignRegistry.has_level(id))
+	completed = completed.filter(func(id: StringName) -> bool: return CampaignRegistry.has_level(id))
+	if not CampaignRegistry.has_level(current) or not unlocked.has(current):
+		current = unlocked.back() if not unlocked.is_empty() else &""
 
 static func _default() -> CampaignProgress:
 	var progress := CampaignProgress.new()

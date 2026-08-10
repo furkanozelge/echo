@@ -6,6 +6,8 @@ extends Control
 ## gameplay logic — presentation never owns gameplay truth, and nothing
 ## here blocks or delays the underlying reset it's reacting to.
 
+signal back_to_select_requested ## Player-facing "Levels" button — never gameplay logic, just navigation intent.
+
 const FLASH_DURATION := 0.2
 const LOOP_COMMIT_COLOR := Color(0.384, 0.965, 1.0) # Player/Echo cyan family: "Echo materializing".
 const DEATH_COLOR := Color(1.0, 0.302, 0.427) # Hazard red/magenta family (#FF4D6D).
@@ -17,6 +19,7 @@ const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 @onready var _complete_label: Label = $CompleteLabel
 @onready var _complete_panel: Panel = $CompletePanel
 @onready var _restart_button: Button = $RestartButton
+@onready var _levels_button: Button = $LevelsButton
 
 var _session: GameSession
 var _died_this_reset: bool = false
@@ -29,6 +32,7 @@ func bind_session(session: GameSession) -> void:
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
 	_restart_button.pressed.connect(func() -> void: _session.full_restart())
+	_levels_button.pressed.connect(func() -> void: back_to_select_requested.emit())
 	_update_loop_label()
 
 func _process(_delta: float) -> void:

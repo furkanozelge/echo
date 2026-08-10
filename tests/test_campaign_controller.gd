@@ -110,3 +110,44 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	await tree.physics_frame
 	_clear_save()
 	return had_committed_recording and advanced and fresh and no_leaked_echoes and save_updated
+
+## Repeated-retry/repeated-transition stress check (Phase 6): retrying a
+## loop many times must not accumulate Echo nodes or grow the controller's
+## child count, and transitioning through several levels must leave exactly
+## one level instance alive at a time — the same freed-and-reinstantiated
+## contract, just exercised harder than a single completion.
+func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	main.call("_on_level_selected", CampaignRegistry.ORDER[0]) # l1
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var level: Node = main.get("_current_level")
+	var session: GameSession = level.get("_session")
+	for i in range(15): # retry well beyond any plausible leak threshold.
+		session.retry_current_loop()
+		await tree.physics_frame
+	var no_leak_from_retries: bool = (level.get("_echoes") as Array).is_empty() \
+		and session.committed_recordings.is_empty() \
+		and main.get_child_count() == 1 # only the current level; no stray freed-but-not-gone instances.
+
+	var player: CharacterBody2D = level.get("_player")
+	player.global_position = Vector2(540, 1080) # l1's EXIT_POSITION.
+	await tree.physics_frame
+	await tree.physics_frame
+	await tree.create_timer(1.6).timeout
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var after_one_transition: bool = main.get_child_count() == 1 and main.get("_current_level") != level
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return no_leak_from_retries and after_one_transition

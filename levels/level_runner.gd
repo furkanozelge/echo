@@ -15,6 +15,7 @@ extends Node2D
 ##   R = current-loop retry, F = full restart.
 
 signal level_finished
+signal exit_requested ## Player asked to return to level select without completing — never gameplay logic.
 
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	add_child(ui_root)
 	var hud: Control = ui_root.get_node("SafeAreaRoot/HUD")
 	hud.bind_session(_session)
+	hud.back_to_select_requested.connect(func() -> void: exit_requested.emit())
 
 func _physics_process(_delta: float) -> void:
 	_session.advance_tick(_player.global_position)

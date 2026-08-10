@@ -30,6 +30,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _select:
 			_select.show_progress(_progress)
 
+## Mobile lifecycle policy: pause the whole tree on focus loss/backgrounding,
+## unpause on return. This is deliberately the simplest safe option — it
+## freezes LoopClock/Echo playback/hazard phase/recording exactly where they
+## were (no drift, no silent advancement, no accidental completion while
+## backgrounded) rather than trying to simulate "what would have happened."
+## Documented as an invariant in TECH.md.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
+			get_tree().paused = true
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
+			get_tree().paused = false
+
 func _show_select() -> void:
 	if _current_level:
 		_current_level.queue_free()
@@ -52,6 +65,7 @@ func _play_level(id: StringName) -> void:
 	var scene: PackedScene = load(path)
 	_current_level = scene.instantiate()
 	_current_level.level_finished.connect(_on_level_finished.bind(id))
+	_current_level.exit_requested.connect(_show_select) # deliberately no mark_completed(): leaving early is not finishing.
 	add_child(_current_level)
 
 func _on_level_finished(id: StringName) -> void:

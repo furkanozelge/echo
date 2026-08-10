@@ -12,7 +12,7 @@ const PRIMARY_COLOR := Color(0.169, 0.149, 0.133) # DESIGN.md Player/primary tex
 const MUTED_COLOR := Color(0.541, 0.506, 0.443) # DESIGN.md muted text.
 const COMPLETE_COLOR := Color(0.247, 0.478, 0.361) # DESIGN.md success.
 
-@onready var _grid: GridContainer = $VBox/Grid
+@onready var _grid: GridContainer = $SafeAreaRoot/Scroll/VBox/Grid
 
 var _progress: CampaignProgress
 

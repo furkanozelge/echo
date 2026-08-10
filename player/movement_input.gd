@@ -34,6 +34,18 @@ func get_move_vector() -> Vector2:
 
 	return delta.normalized() * magnitude
 
+## Mobile interruption safety: the OS does not reliably deliver a touch-up
+## event when the app is backgrounded mid-drag (a notification, the home
+## gesture, a call). Without this, `_active` stays stuck true with a stale
+## origin/current, and the Player would lurch on resume using leftover
+## touch data instead of waiting for fresh input. These notifications are
+## delivered to every Node regardless of pause state, so this fires even
+## if the whole tree is also paused on focus loss.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+			_stop()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_on_screen_touch(event)
