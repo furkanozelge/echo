@@ -3,49 +3,45 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M4 — First Aha Puzzle (door crossing confirmed fixed by user; completion feedback added) → human comprehension gate is next; M1 feel also still needs a human pass
+M4 technically complete and human-verified end-to-end by the developer. Both M4 and M1 still have unresolved `[H]` gates — do not start M5.
 
-## Latest Fix: Completion felt like a freeze
-User confirmed the door fix works, then reported the game "froze" on reaching
-Exit. Not a bug — `_on_level_completed()` intentionally freezes Player input
-on completion, but there was **zero visual feedback**, so it read exactly
-like a hang. Added a HUD "Complete" label (lime/success color per
-DESIGN.md) shown on `level_completed`, hidden again on full restart.
-`tests/test_hud_completion.gd` (new) + an end-to-end test that drives the
-real Player from spawn through the real held-open Door to the real Exit and
-confirms the session reaches `LEVEL_COMPLETE` and the HUD shows it.
+## Human-Verified Facts (developer manual test, not a fresh-tester comprehension test)
+- Door traversal works correctly in the real running game.
+- Full flow completed successfully: Loop 1 → tag Plate → Loop 2 → Echo holds Plate → Player passes through Door → reaches Exit.
+- "Complete" HUD feedback appears correctly on reaching Exit; no longer reads as a freeze.
+- These confirm the puzzle is technically functional end-to-end. They do **not** satisfy the M4 `[H]` comprehension gate (tester already knew the solution) or the M1 `[H]` real-device feel gate — both remain open, per explicit instruction not to mark them passed.
 
-## Previously Fixed: Door open but Player couldn't cross (now user-confirmed working)
-Two real bugs, both only visible in the fully assembled scene:
-1. `CollisionShape2D.disabled` was set synchronously from inside a physics
-   callback chain (Plate `body_entered` → `Door.set_open`); the physics
-   server silently rejected it. Fixed with `set_deferred("disabled", ...)`.
-2. The Plate previously sat directly on the Player's walk path to the Door,
-   so the Player's own body opened it, walked off before clearing it, and
-   got shoved back when the Door re-closed on top of them. Fixed by moving
-   the Plate off the direct spawn→Door line to `(760, 700)`.
+## M4 Technical Re-check
+Re-read ROADMAP.md's M4 section: every item is checked except the `[H]` first-time-comprehension gate. No other genuinely missing technical work found in GAME/TECH/DESIGN for this milestone — nothing added, no BACKLOG items pulled in.
+
+## M1 Technical Check Added (does not replace human feel testing)
+`tests/test_player_corner_movement.gd` (new): drives the real Player via real touch input diagonally into a real 90° wall corner. Confirms no tunneling, no explosive per-frame displacement, and the position settles to a single fixed point (a circle resting against two perpendicular walls at `radius*sqrt(2)` from the corner) rather than oscillating. This is a technical regression check only — it cannot judge whether movement *feels* good; ROADMAP.md's "no obvious corner jitter/sticking" stays unchecked pending actual eyes-on play.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean import, no errors.
-- `godot --headless --path . --script tests/run_tests.gd`: 48/48 tests pass, no leaks/hangs.
+- `godot --headless --path . --script tests/run_tests.gd`: 49/49 tests pass, no leaks/hangs.
 - `godot --headless --path . --quit-after 1100`: main scene runs 1100 physics frames headless, no errors.
-- `tests/test_main_scene_traversal.gd`: real Player, real Door/Plate/Exit — crosses when held open, blocked when closed, Plate opens/closes Door correctly, and the full spawn→Door→Exit path completes the level and shows HUD feedback.
 
 ## Current Blockers
 None recorded.
 
-## Human Validation Pending (unchanged — not re-marked by this fix)
-- [H] First-time player understands "past self holds the plate for me" with no explanation (M4 exit gate) — still pending manual retest, not marked complete.
-- Open project in Godot editor, run on desktop, drag-move the Player: confirm relative-drag feel, no corner jitter/sticking (M1 gate).
-- [H] Real-phone thumb-occlusion/feel validation (M1 exit gate).
+## Human Validation Pending
+- [H] M4: first-time player understands "past self holds the plate for me" with **no prior knowledge of the solution** — needs a fresh tester, not the developer. Not marked passed.
+- [H] M1: real-phone thumb-occlusion/movement-feel validation. Not marked passed.
+- M1: eyes-on desktop check of corner jitter/sticking (the new automated test only rules out gross bugs, not feel).
 
 ## Next Smallest Task
-Manually retest the full Loop 1 → Plate → Loop 2 → Echo-holds-door → cross → Exit → "Complete" label path. Do not start M5 until both M4 comprehension and M1 feel pass.
+Nothing further to build autonomously before these gates. See the manual test protocol below. Do not start M5 until both `[H]` gates pass.
+
+## Manual Test Protocol
+1. **Desktop movement / corner jitter**: run the project, drag the Player into a wall corner (e.g. where the divider meets an outer wall) from a few different angles. Look for: visible vibration, brief sticking, or unexpected snapping. Smooth slide-and-stop is a pass.
+2. **Real-phone feel**: install/run on an actual iOS or Android device. Check thumb occlusion (does your thumb block the view of the Player/Echo while dragging?), drag responsiveness, and whether the deadzone/max-radius feel right at real touch scale (not just desktop mouse scale).
+3. **M4 first-time comprehension**: hand the device/build to someone who has **not** seen this puzzle or this conversation, with no explanation. Watch only — don't hint. Does "my past self can hold the plate so I can get through" click within a reasonable number of loop attempts? If comprehension fails, redesign before adding mechanics (GAME.md).
 
 ## Notes
 - Puzzle wiring in `levels/scenes/main.gd`: Plate `(760, 700)`, Door `(540, 1050)`, spawn `(300, 650)`, Exit `(540, 1500)`.
 - `interactions/door.gd`: never set `CollisionShape2D.disabled` directly from a signal-callback chain — always `set_deferred`.
-- HUD (`ui/hud.tscn`/`hud.gd`): loop counter, progress bar, reset flash, and now a `CompleteLabel` shown on `GameSession.level_completed`.
+- HUD (`ui/hud.tscn`/`hud.gd`): loop counter, progress bar, reset flash, `CompleteLabel` on `GameSession.level_completed`.
 - `tests/run_tests.gd` `await`s every test call — tests can be plain sync or real coroutines driving `await scene_tree.physics_frame`/`process_frame`.
 - 2D physics layers named in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
 - Local git repo initialized; not pushed anywhere (per instructions).
