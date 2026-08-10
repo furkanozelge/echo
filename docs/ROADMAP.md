@@ -128,33 +128,35 @@ Goal: make validated core feel intentional/premium.
 - [x] HUD cleanup
 - [x] aspect-ratio/safe-area pass (also fixed a real bug: bogus `DisplayServer.get_display_safe_area()` values pushing the HUD off-screen)
 - [x] mobile performance pass
-- [x] dedicated visual-design/UX redesign pass (Player/Echo/Plate/Door/Exit/laser/HUD) — technically finished, self-verified via screenshots against DESIGN.md's screenshot test
-- [H] **visual/readability quality approved by the developer** — the redesign above is NOT this gate; it is only technical completion. Do not mark this checked without explicit developer sign-off.
+- [x] dedicated visual-design/UX redesign pass (Player/Echo/Plate/Door/Exit/laser/HUD) — technically finished, self-verified via screenshots against DESIGN.md's screenshot test. Superseded: this pass's neon/glow direction was itself rejected by later human feedback (see below) and replaced.
+- [x] visual DIRECTION RESET (Player/Echo/Plate/Door/Exit/laser/HUD, DESIGN.md rewritten) — following explicit human feedback that the pass above still read as neon/sci-fi. Technically finished, self-verified via screenshots against the rejection criteria (no longer reads as sci-fi/space/neon). This is still only technical completion, not the gate below.
+- [H] **visual/readability quality approved by the developer** — neither redesign pass above is this gate. Do not mark this checked without explicit developer sign-off on the CURRENT (minimalist) direction.
 - [H] readability/feel validation on real devices
 
 ## M7 — Level Pipeline
 Goal: new normal levels without new code.
 
-- [ ] reusable object scenes
-- [ ] typed level data/resources
-- [ ] stable level IDs
-- [ ] level load/reset flow
-- [ ] validation for invalid level data
-- [ ] convert/create levels through pipeline
-- [ ] only build editor conveniences after demonstrated authoring pain
+- [x] reusable object scenes (`DataLevelRunner` + `interactions/*`, `hazards/timed_laser.tscn` reused as-is)
+- [x] typed level data/resources (`levels/data/level_definition.gd` + divider/plate/laser sub-resources, `.tres` per level)
+- [x] stable level IDs (`LevelDefinition.id`, validated unique across the shipped set)
+- [x] level load/reset flow (unchanged `LevelRunner`/`GameSession` contract; `DataLevelRunner` only builds geometry from data)
+- [x] validation for invalid level data (`LevelDefinition.validate()` + `tests/test_level_definitions.gd`)
+- [x] convert/create levels through pipeline (L1-L10 migrated; L11-L15 authored directly as data, zero new GDScript per level — this is the pipeline's actual proof)
+- [x] only build editor conveniences after demonstrated authoring pain (none built; none needed yet)
 
-Exit: typical new level is data/layout work, not programming.
+Exit: typical new level is data/layout work, not programming. **Met** — L11-L15 required no new GDScript.
 
 ## M8 — Campaign Alpha
 Goal: real progression, not level count vanity.
 
-- [ ] define mechanic introduction order
-- [ ] build a meaningful campaign batch
+- [x] early bounded batch: L11-L15, each with one new structural combination of the existing grammar (not a new mechanic) — see STATUS.md for the five central ideas
+- [ ] define mechanic introduction order (beyond this batch)
+- [ ] build a meaningful campaign batch (beyond this batch)
 - [ ] local level progression/save
 - [ ] lightweight level select
 - [ ] structured playtesting
 - [ ] cut weak/redundant levels
-- [ ] introduce new mechanics only when temporal value is proven
+- [H] introduce new mechanics only when temporal value is proven — flagged this session: the current grammar (Plate/Door/Echo/TimedLaser) is close to its combinatorial limit; a real decision on whether to add a new primitive needs human input, not autonomous judgment.
 
 No arbitrary 100-level commitment yet.
 
