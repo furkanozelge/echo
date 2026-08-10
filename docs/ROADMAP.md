@@ -174,18 +174,29 @@ Evaluate before building:
 Implement the smallest system that rewards genuinely fun mastery.
 
 ## M10 — Mobile Production Beta
-- [ ] representative Android devices
-- [ ] representative iPhones/iPads as applicable
-- [ ] cutouts/safe areas
-- [ ] different refresh rates
-- [ ] suspend/resume
-- [ ] audio interruption
-- [ ] save migration/versioning
-- [ ] performance/memory
-- [ ] accessibility pass
-- [ ] crash/error review
+- [H] representative Android devices — needs an actual device.
+- [H] representative iPhones/iPads as applicable — needs an actual device.
+- [x] cutouts/safe areas — `SafeAreaRoot` (with the plausibility-fallback fixed earlier) now
+  wraps both the gameplay HUD and level select; not yet confirmed on a real notched device.
+- [x] different refresh rates — audited: all puzzle-critical state (`LoopClock`, Echo record/
+  playback, `TimedLaser`, Plate/Door) is driven by `_physics_process` at the fixed tick, nothing
+  reads render-frame delta; not tested on an actual 90/120 Hz device.
+- [x] suspend/resume — tree pauses on focus-out/background, unpauses on focus-in/resume; see
+  `docs/TECH.md`'s App Lifecycle section.
+- [ ] audio interruption — not addressed this session; the tree-pause stops audio processing
+  along with everything else, but no explicit handling for OS-level audio session interruption
+  (e.g. an incoming call) was added.
+- [x] save migration/versioning — `CampaignProgress` v1→v2 migration + unknown-id sanitization.
+- [x] performance/memory — hot-path skim + a repeated-retry/repeated-transition stress test; no
+  accumulation found. Not measured on real device hardware.
+- [x] accessibility pass — baseline: Player/Echo already distinguished by fill vs. outline (not
+  color alone), actor-filter reuses that same language, TimedLaser already differs by weight not
+  just color; touch targets resized to ~100x44 (Restart/Levels) and level-select buttons are
+  110x64. No settings screen added — nothing yet needs one.
+- [x] crash/error review — L1, L4, L8, L9, L10, L16, L18, L20 all boot/run with zero stderr.
 
-No known core timeline/progression blocker at exit.
+No known core timeline/progression blocker at exit. Human/real-device items above remain `[H]` —
+this session made the build safe to test on a device, it did not perform that testing.
 
 ## M11 — Business Model
 Decide late, after game quality/session behavior is understood.
