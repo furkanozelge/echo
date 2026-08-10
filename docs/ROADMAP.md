@@ -107,7 +107,7 @@ Progression target:
 - [x] L7 simultaneous intentions
 - [x] L8 first 2-Echo concept
 - [x] L9 first simple deterministic hazard
-- [ ] L10 combination
+- [x] L10 combination
 
 - [ ] record simple playtest observations
 - [H] testers voluntarily continue / mechanic feels worth expanding

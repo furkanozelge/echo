@@ -19,9 +19,12 @@ const EXPECTED_LEVEL_SCENES := [
 	["res://levels/scenes/l5_plate_timing.tscn", "L5PlateTiming"],
 	["res://levels/scenes/l6_route_variation.tscn", "L6RouteVariation"],
 	["res://levels/scenes/l7_simultaneous_intentions.tscn", "L7SimultaneousIntentions"],
+	["res://levels/scenes/l8_two_echo.tscn", "L8TwoEcho"],
+	["res://levels/scenes/l9_timed_laser.tscn", "L9TimedLaser"],
+	["res://levels/scenes/l10_combination.tscn", "L10Combination"],
 ]
 
-func test_all_seven_level_scenes_exist_with_expected_root_names() -> bool:
+func test_all_ten_level_scenes_exist_with_expected_root_names() -> bool:
 	for entry in EXPECTED_LEVEL_SCENES:
 		var scene: PackedScene = load(entry[0])
 		if scene == null:
