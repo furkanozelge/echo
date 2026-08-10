@@ -39,7 +39,7 @@ func _build_level() -> void:
 	var laser: TimedLaser = LASER_SCENE.instantiate()
 	laser.position = LASER_POSITION
 	laser.beam_length = ARENA_RECT.size.x
-	laser.player_killed.connect(_session.retry_current_loop)
+	laser.player_killed.connect(_session.die_and_retry)
 	add_child(laser)
 	register_hazard(laser)
 	# No register_resettable() needed: the laser has no state of its own —

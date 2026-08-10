@@ -3,30 +3,32 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5 technical implementation complete (L1-L10). Now working M6 — Core Vertical Slice Polish, autonomously, same AFK session. Human validation still pending throughout (see below) — never marked passed.
+M5 technical implementation complete (L1-L10, all verified). M6 — Core Vertical Slice Polish in progress, same AFK session: feedback/visual/HUD items landed; audio and safe-area/performance passes still to come. Human validation gates unchanged throughout — never marked passed.
 
-## L10 Combination (`levels/scenes/l10_combination.gd`)
-Synthesis, not a new mechanic: L4's exact Plate/Door geometry (Room A) chained into L9's exact laser behavior (Room B). One Echo only — the Plate needs a past self; the laser is timed against the live Player's own present-tick arrival. Zero-Echo shortcut is structurally impossible (Door never opens without the Plate held, so Room B/the laser is unreachable — same guarantee already proven for L4). Failure modes are spatially distinguishable: stuck at a closed Door in Room A means "Echo isn't holding the Plate"; retried near the laser in Room B means the Plate/Door problem is already solved by definition. Loop duration 600 ticks (10s, within GAME.md's 5-12s range) — two full 5s laser cycles per loop.
-
-One real test bug caught while verifying: a straight-line touch drive from spawn directly to Exit clips the divider wall before reaching the Door gap (spawn/Exit don't share an x-coordinate, but the gap is only open at one x). Fixed by driving in two stages (spawn->Door, then Door->Exit) like a real player redirecting mid-route — not a game bug.
+## M6 Landed This Session
+- **Death-vs-retry distinction** (`core/game_session.gd`): new `player_died` signal + `die_and_retry()` (thin wrapper around the existing, unchanged `retry_current_loop()`). Hazards call `die_and_retry()`; manual/dev retry still calls `retry_current_loop()` directly — presentation can now tell them apart without touching the reset contract itself.
+- **Three distinct HUD flashes** (`ui/hud.gd`) on the same `ResetFlash` rect: loop-commit = cyan (Echo materializing), hazard death = hazard red, manual retry/full restart = neutral white. A `_died_this_reset` flag (consumed by the very next `loop_reset`) prevents double-flashing a death.
+- **`presentation/death_burst.gd`** (`DeathBurst`, new small class): compact expanding-ring flash spawned by `LevelRunner` at the Player's exact death position (captured before the reset teleports them away), frees itself after 0.25s. Pure presentation, native draw calls, no particles.
+- **Completion resolve**: `CompleteLabel` now pops in with a short scale+fade tween (~0.25s) instead of appearing instantly.
+- **Restart button** added to HUD (`RestartButton`, calls `full_restart()`) — previously restart was keyboard-only (`F` key), unusable on an actual touchscreen. DESIGN.md lists restart as required MVP HUD content.
+- **Palette exactness**: Player/Echo now use DESIGN.md's exact hex (`#62F6FF` base, `#F3FEFF` core dot on the Player only); `TimedLaser`'s ACTIVE color is now exactly `#FF4D6D`, with SAFE/WARNING as dimmed/mid variants of the same hue instead of separately-chosen colors. Project clear color and boot splash now match the exact `#070A11` background spec (previously an approximate guess).
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **94/94 pass**, zero stderr.
-- `godot --headless --path . res://levels/scenes/l10_combination.tscn --quit-after 700`: clean (real entry point, not an ad-hoc script).
-- `godot --headless --path . --quit-after 1000` (default, boots L1): clean.
-- `test_l10_combination.gd`: zero-Echo cannot reach Room B; full intended solution completes (real touch input, both rooms, real laser timing); laser stays deterministic alongside Plate/Door; hazard death preserves the committed Echo and resets Door/Plate; full restart clears everything; a second fresh instance has no leaked state from a first. `test_level_sequence.gd`'s structural check now covers all ten levels (was silently stuck at seven since L8 — fixed).
+- `godot --headless --path . --script tests/run_tests.gd`: **104/104 pass**, zero stderr.
+- New tests: `test_hud_feedback.gd` (right flash color for the right event, death flag never leaks into an unrelated later retry, restart button actually calls `full_restart()`), `test_death_burst.gd` (frees itself after its duration), `test_level_runner_death_burst.gd` (a real hazard death in a real level spawns exactly one burst at the exact death position — not just the isolated class).
+- Real entry-point smoke checks clean: default (`--quit-after 1000`, boots L1) and L10 directly (700 frames).
 
 ## Current Blockers
 None.
 
-## Human Validation Pending (unchanged, not re-marked by any of this session's work)
+## Human Validation Pending (unchanged)
 - [H] M4/L4 first-time comprehension — needs a fresh tester, not the developer.
 - [H] M1 real-phone feel/thumb-occlusion.
-- M5's "record simple playtest observations" / "testers voluntarily continue" are genuine human-only items — left unchecked, not fabricated.
+- [H] M6 readability/feel validation on real devices — new gate, also not fakeable.
 
-## M6 In Progress This Session
-Working DESIGN.md's feel-hierarchy order: movement/collision (already solid) -> retry speed (already near-instant) -> causal feedback -> readability -> motion/easing -> audio -> haptics -> decoration. See below for what's landed so far; this section will be updated again before the session's final report.
+## Next Smallest Step
+Phase 4 (safe-area/aspect/performance audit) and Phase 3 (audio hook decision), same session, before the final AFK report.
 
 ## Notes
 - 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.

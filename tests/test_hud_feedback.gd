@@ -1,0 +1,104 @@
+extends RefCounted
+
+## The M6 feedback pass gives loop-commit, death, and manual-reset each a
+## distinct flash color on the same ResetFlash rect, and wires a Restart
+## button straight to full_restart(). Proves the right color fires for
+## the right event, and that a death is never double-flashed.
+
+const HUD_SCENE: PackedScene = preload("res://ui/hud.tscn")
+
+func _bound_hud(tree: SceneTree) -> Dictionary:
+	var hud: Control = HUD_SCENE.instantiate()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	var session := GameSession.new()
+	session.loop_duration_ticks = 5
+	session.start_level()
+	hud.bind_session(session)
+	return {"hud": hud, "session": session}
+
+func test_loop_committed_flashes_cyan_family() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig := await _bound_hud(tree)
+	var hud: Control = rig.hud
+	var session: GameSession = rig.session
+	var flash: ColorRect = hud.get_node("ResetFlash")
+
+	for i in range(5):
+		session.advance_tick(Vector2.ZERO) # commits at tick 5.
+	var color_after_commit: Color = flash.color
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+	return is_equal_approx(color_after_commit.r, 0.384) and color_after_commit.b > 0.9 and color_after_commit.a > 0.0
+
+func test_manual_retry_flashes_neutral_white() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig := await _bound_hud(tree)
+	var hud: Control = rig.hud
+	var session: GameSession = rig.session
+	var flash: ColorRect = hud.get_node("ResetFlash")
+
+	session.retry_current_loop() # not die_and_retry -> no player_died first.
+	var color: Color = flash.color
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+	return is_equal_approx(color.r, 1.0) and is_equal_approx(color.g, 1.0) and is_equal_approx(color.b, 1.0)
+
+func test_hazard_death_flashes_red_not_neutral() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig := await _bound_hud(tree)
+	var hud: Control = rig.hud
+	var session: GameSession = rig.session
+	var flash: ColorRect = hud.get_node("ResetFlash")
+
+	session.die_and_retry()
+	var color: Color = flash.color
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+	return is_equal_approx(color.r, 1.0) and color.g < 0.5 and color.b > 0.3 and color.b < 0.6
+
+## A death must never leave a stale "next reset is a death" flag lying
+## around: the retry immediately following die_and_retry() consumes it,
+## so a SUBSEQUENT unrelated manual retry flashes neutral again.
+func test_death_flag_does_not_leak_into_the_next_unrelated_retry() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig := await _bound_hud(tree)
+	var hud: Control = rig.hud
+	var session: GameSession = rig.session
+	var flash: ColorRect = hud.get_node("ResetFlash")
+
+	session.die_and_retry()
+	session.retry_current_loop() # unrelated manual retry right after.
+	var color: Color = flash.color
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+	return is_equal_approx(color.r, 1.0) and is_equal_approx(color.g, 1.0) and is_equal_approx(color.b, 1.0)
+
+func test_restart_button_triggers_full_restart() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig := await _bound_hud(tree)
+	var hud: Control = rig.hud
+	var session: GameSession = rig.session
+	var button: Button = hud.get_node("RestartButton")
+
+	session.advance_tick(Vector2.ZERO)
+	session.advance_tick(Vector2.ZERO) # some uncommitted progress to clear.
+	var restarted := []
+	session.full_restarted.connect(func() -> void: restarted.append(true))
+
+	button.pressed.emit()
+
+	var ok: bool = restarted.size() == 1 and session.clock.current_tick == 0
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+	return ok

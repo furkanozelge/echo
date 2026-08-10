@@ -22,6 +22,7 @@ signal state_changed(old_state: State, new_state: State)
 ## Loop finished normally; recording is frozen and world resets for the next loop.
 signal loop_committed(loop_index: int, recording: PackedVector2Array)
 signal loop_reset ## Current-loop retry (e.g. death): uncommitted progress discarded.
+signal player_died ## Fires immediately before loop_reset specifically when the cause was a hazard, so presentation can tell "I died" apart from a voluntary/manual retry.
 signal full_restarted ## Entire timeline cleared; back to Loop 1.
 signal level_completed
 
@@ -73,6 +74,15 @@ func retry_current_loop() -> void:
 	clock.reset()
 	loop_reset.emit()
 	_set_state(State.LOOP_ACTIVE)
+
+## Same reset as retry_current_loop(), plus player_died first — the only
+## difference is which signal presentation can key its feedback off of.
+## Hazards should call this instead of retry_current_loop() directly.
+func die_and_retry() -> void:
+	if state == State.LEVEL_COMPLETE:
+		return
+	player_died.emit()
+	retry_current_loop()
 
 func full_restart() -> void:
 	_set_state(State.LOOP_RESET)

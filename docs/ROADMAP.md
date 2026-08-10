@@ -118,14 +118,14 @@ Do not solve repetition by dumping many mechanics into the game.
 ## M6 — Core Vertical Slice Polish
 Goal: make validated core feel intentional/premium.
 
-- [ ] Player/Echo final-ish visual language
-- [ ] loop transition
-- [ ] death feedback
-- [ ] interaction feedback
-- [ ] completion feedback
+- [x] Player/Echo final-ish visual language
+- [x] loop transition
+- [x] death feedback
+- [x] interaction feedback
+- [x] completion feedback
 - [ ] basic audio identity
 - [ ] light haptics where available
-- [ ] HUD cleanup
+- [x] HUD cleanup
 - [ ] aspect-ratio/safe-area pass
 - [ ] mobile performance pass
 - [H] readability/feel validation on real devices

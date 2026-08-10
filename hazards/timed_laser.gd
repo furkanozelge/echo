@@ -26,9 +26,9 @@ enum Phase { SAFE, WARNING, ACTIVE }
 @export var beam_length: float = 900.0
 @export var beam_width: float = 24.0
 
-const SAFE_COLOR := Color(0.35, 0.09, 0.11, 0.35) # dim red family: clearly non-lethal.
-const WARNING_COLOR := Color(0.85, 0.28, 0.18, 0.6)
-const ACTIVE_COLOR := Color(1.0, 0.3, 0.42, 0.95) # DESIGN.md hazard red/magenta, exact lethal area.
+const ACTIVE_COLOR := Color(1.0, 0.302, 0.427, 0.95) # DESIGN.md hazard hex #FF4D6D, exact lethal area.
+const SAFE_COLOR := Color(0.35, 0.106, 0.15, 0.35) # same hazard hue, dimmed: clearly non-lethal.
+const WARNING_COLOR := Color(0.85, 0.24, 0.34, 0.6) # same hazard hue, mid-brightness buildup.
 
 var phase: Phase = Phase.SAFE
 

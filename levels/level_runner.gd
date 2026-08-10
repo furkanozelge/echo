@@ -44,6 +44,7 @@ func _ready() -> void:
 	_spawn_player()
 
 	_session.loop_committed.connect(_on_loop_committed)
+	_session.player_died.connect(_on_player_died)
 	_session.loop_reset.connect(_on_loop_reset)
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
@@ -92,6 +93,13 @@ func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void
 	add_child(echo)
 	echo.set_recording(recording)
 	_echoes.append(echo)
+
+## Fires before the Player is teleported back to baseline — this is the
+## last moment _player.global_position is still the actual death spot.
+func _on_player_died() -> void:
+	var burst := DeathBurst.new()
+	burst.global_position = _player.global_position
+	add_child(burst)
 
 func _on_loop_reset() -> void:
 	_reset_world_baseline()

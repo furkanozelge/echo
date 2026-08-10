@@ -86,6 +86,38 @@ func test_signals_fire_with_expected_payload() -> bool:
 	session.free()
 	return ok
 
+func test_die_and_retry_fires_player_died_then_behaves_like_retry() -> bool:
+	var session := _new_session(10)
+	var events := [] # mutable box; GDScript lambdas don't reliably rebind bare locals.
+	session.player_died.connect(func() -> void: events.append("died"))
+	session.loop_reset.connect(func() -> void: events.append("reset"))
+	_tick_n(session, 3)
+	session.die_and_retry()
+	var ok: bool = events == ["died", "reset"] \
+		and session.clock.current_tick == 0 and session.loop_index == 0 \
+		and session.state == GameSession.State.LOOP_ACTIVE
+	session.free()
+	return ok
+
+func test_die_and_retry_preserves_committed_recordings() -> bool:
+	var session := _new_session(3)
+	_tick_n(session, 3) # commits loop 1
+	_tick_n(session, 2) # partial loop 2
+	session.die_and_retry()
+	var ok := session.committed_recordings.size() == 1 and session.loop_index == 1
+	session.free()
+	return ok
+
+func test_die_and_retry_is_noop_after_level_complete() -> bool:
+	var session := _new_session()
+	session.complete_level()
+	var events := []
+	session.player_died.connect(func() -> void: events.append(true))
+	session.die_and_retry()
+	var ok: bool = events.is_empty() and session.state == GameSession.State.LEVEL_COMPLETE
+	session.free()
+	return ok
+
 func test_repeated_reset_cycles_leave_no_state_leak() -> bool:
 	var session := _new_session(4)
 	for i in range(100):

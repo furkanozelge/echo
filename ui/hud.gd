@@ -1,22 +1,33 @@
 extends Control
 
-## Minimal loop counter + progress readout, plus a brief flash on reset.
-## Reads GameSession state; never drives gameplay logic (HUD derives from
-## the gameplay clock and never owns time).
+## Loop counter, progress readout, restart button, and three distinct
+## brief flashes (loop-committed / player-died / manual-reset-or-restart)
+## plus a short completion resolve. Reads GameSession state; never drives
+## gameplay logic — presentation never owns gameplay truth, and nothing
+## here blocks or delays the underlying reset it's reacting to.
+
+const FLASH_DURATION := 0.2
+const LOOP_COMMIT_COLOR := Color(0.384, 0.965, 1.0) # Player/Echo cyan family: "Echo materializing".
+const DEATH_COLOR := Color(1.0, 0.302, 0.427) # Hazard red/magenta family (#FF4D6D).
+const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 
 @onready var _loop_label: Label = $LoopLabel
 @onready var _progress_bar: ProgressBar = $ProgressBar
 @onready var _reset_flash: ColorRect = $ResetFlash
 @onready var _complete_label: Label = $CompleteLabel
+@onready var _restart_button: Button = $RestartButton
 
 var _session: GameSession
+var _died_this_reset: bool = false
 
 func bind_session(session: GameSession) -> void:
 	_session = session
 	_session.loop_committed.connect(_on_loop_committed)
+	_session.player_died.connect(_on_player_died)
 	_session.loop_reset.connect(_on_reset_feedback)
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
+	_restart_button.pressed.connect(func() -> void: _session.full_restart())
 	_update_loop_label()
 
 func _process(_delta: float) -> void:
@@ -26,19 +37,38 @@ func _process(_delta: float) -> void:
 
 func _on_loop_committed(_loop_index: int, _recording: PackedVector2Array) -> void:
 	_update_loop_label()
+	_flash(LOOP_COMMIT_COLOR)
+
+func _on_player_died() -> void:
+	_died_this_reset = true # consumed by the loop_reset that always follows.
 
 func _on_full_restarted() -> void:
 	_update_loop_label()
-	_on_reset_feedback()
+	_flash(NEUTRAL_COLOR)
 	_complete_label.visible = false
 
 func _on_level_completed() -> void:
 	_complete_label.visible = true
+	_complete_label.pivot_offset = _complete_label.size / 2.0
+	_complete_label.scale = Vector2(0.7, 0.7)
+	_complete_label.modulate.a = 0.0
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(_complete_label, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_complete_label, "modulate:a", 1.0, 0.2)
 
 func _on_reset_feedback() -> void:
-	_reset_flash.color.a = 0.35
+	if _died_this_reset:
+		_died_this_reset = false
+		_flash(DEATH_COLOR)
+	else:
+		_flash(NEUTRAL_COLOR)
+
+func _flash(color: Color) -> void:
+	_reset_flash.color = Color(color.r, color.g, color.b, 0.35)
 	var tween := create_tween()
-	tween.tween_property(_reset_flash, "color:a", 0.0, 0.2)
+	tween.tween_property(_reset_flash, "color:a", 0.0, FLASH_DURATION)
 
 func _update_loop_label() -> void:
 	if _session:

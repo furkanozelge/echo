@@ -40,6 +40,14 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
+[node name="RestartButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 130.0
+offset_right = 172.0
+offset_bottom = 184.0
+text = "Restart"
+
 [node name="CompleteLabel" type="Label" parent="."]
 visible = false
 layout_mode = 0
