@@ -8,12 +8,13 @@ extends StaticBody2D
 ##
 ## Presentation: two panels that slide apart and retract toward the
 ## flanking walls, instead of a single rect fading its alpha — DESIGN.md
-## calls for "open visibly retracts/moves away", not a recolor.
+## calls for "open visibly retracts/moves away", not a recolor. Flat
+## barrier styling, no sci-fi edge glow.
 
 @export var size: Vector2 = Vector2(200, 40)
 
-const CLOSED_COLOR := Color(0.149, 0.196, 0.282) # wall family: unquestionably blocked.
-const EDGE_COLOR := Color(0.2, 0.259, 0.353) # same hue as the wall bevel highlight.
+const CLOSED_COLOR := Color(0.612, 0.494, 0.325) # darker shade of the interactive accent family.
+const EDGE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
 const SLIDE_DURATION := 0.2 # DESIGN.md motion: short and deliberate.
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
@@ -64,7 +65,7 @@ func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
 	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)
-	# Thin bright leading edge — the face the Player actually approaches —
-	# reinforces "this is a real gate", not a flat rectangle.
+	# Thin leading edge — the face the Player actually approaches — reads
+	# as a real gate without a glowing edge treatment.
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
-	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), EDGE_COLOR, 3.0)
+	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), EDGE_COLOR, 2.0)

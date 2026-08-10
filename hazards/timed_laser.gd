@@ -26,10 +26,13 @@ enum Phase { SAFE, WARNING, ACTIVE }
 @export var beam_length: float = 900.0
 @export var beam_width: float = 24.0
 
-const ACTIVE_COLOR := Color(1.0, 0.302, 0.427, 0.95) # DESIGN.md hazard hex #FF4D6D, exact lethal area.
-const SAFE_COLOR := Color(0.35, 0.106, 0.15, 0.35) # same hazard hue, dimmed: clearly non-lethal.
-const WARNING_COLOR := Color(0.85, 0.24, 0.34, 0.6) # same hazard hue, mid-brightness buildup.
-const EMITTER_RADIUS := 11.0
+## Visually a clean timing barrier, not a sci-fi weapon: SAFE is a faint
+## reference line, WARNING adds weight/a restrained pulse, ACTIVE is a
+## solid flat coral bar — no glow, no decorative emitter caps.
+const ACTIVE_COLOR := Color(0.82, 0.322, 0.29, 0.95) # DESIGN.md hazard #D1524A, exact lethal area.
+const SAFE_COLOR := Color(0.82, 0.322, 0.29, 0.28) # same hue, dimmed: clearly non-lethal.
+const WARNING_COLOR := Color(0.82, 0.322, 0.29, 0.6) # same hue, mid-weight buildup.
+const END_CAP_RADIUS := 4.0
 
 var phase: Phase = Phase.SAFE
 
@@ -86,30 +89,24 @@ func _try_kill() -> void:
 
 func _draw() -> void:
 	var half := Vector2(beam_length, beam_width) / 2.0
-	var emitter_color: Color
+	var end_color: Color
 
 	match phase:
 		Phase.SAFE:
-			# Thin dim standby line only — reads as "off", not a bar.
+			# Faint thin reference line only — reads as "off", not a barrier.
 			draw_rect(Rect2(Vector2(-half.x, -2.0), Vector2(beam_length, 4.0)), SAFE_COLOR)
-			emitter_color = Color(SAFE_COLOR.r, SAFE_COLOR.g, SAFE_COLOR.b, 0.7)
+			end_color = SAFE_COLOR
 		Phase.WARNING:
-			# Building up: pulsing mid-width beam, faster than the Echo's calm pulse.
-			var pulse := 0.55 + 0.45 * sin(_t * 11.0)
-			var w := beam_width * 0.55
+			# Building up: restrained pulse in weight, not glow.
+			var pulse := 0.6 + 0.4 * sin(_t * 8.0)
+			var w := beam_width * 0.5
 			draw_rect(Rect2(Vector2(-half.x, -w / 2.0), Vector2(beam_length, w)),
 				Color(WARNING_COLOR.r, WARNING_COLOR.g, WARNING_COLOR.b, WARNING_COLOR.a * pulse))
-			emitter_color = Color(WARNING_COLOR.r, WARNING_COLOR.g, WARNING_COLOR.b, pulse)
+			end_color = WARNING_COLOR
 		Phase.ACTIVE:
-			# Full beam plus a soft glow band behind it — genuinely looks dangerous.
-			draw_rect(Rect2(Vector2(-half.x, -half.y * 2.0), Vector2(beam_length, beam_width * 2.0)),
-				Color(ACTIVE_COLOR.r, ACTIVE_COLOR.g, ACTIVE_COLOR.b, 0.18))
+			# Solid flat bar — the exact lethal region, no glow band.
 			draw_rect(Rect2(-half, Vector2(beam_length, beam_width)), ACTIVE_COLOR)
-			emitter_color = ACTIVE_COLOR
+			end_color = ACTIVE_COLOR
 
-	_draw_emitter(Vector2(-half.x, 0.0), emitter_color)
-	_draw_emitter(Vector2(half.x, 0.0), emitter_color)
-
-func _draw_emitter(at: Vector2, color: Color) -> void:
-	draw_circle(at, EMITTER_RADIUS, Color(color.r, color.g, color.b, color.a * 0.35))
-	draw_circle(at, EMITTER_RADIUS * 0.55, color)
+	draw_circle(Vector2(-half.x, 0.0), END_CAP_RADIUS, end_color)
+	draw_circle(Vector2(half.x, 0.0), END_CAP_RADIUS, end_color)

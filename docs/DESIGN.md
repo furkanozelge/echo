@@ -2,6 +2,24 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## Art Direction (revised — supersedes the earlier neon/cyan-on-black direction)
+Human visual feedback rejected the original direction: it read as a children's
+space game / neon sci-fi / glowing arcade aesthetic. The corrected direction:
+
+> "A beautifully designed minimalist puzzle game" — not "a neon space/laser game."
+
+Principles:
+- flat or very lightly dimensional geometry, clean silhouettes, excellent proportions
+- deliberate negative space; minimalism comes from proportion/hierarchy/motion, not object count
+- soft neutral surfaces, restrained shadows/highlights, one or two controlled accents
+- little to no bloom/glow; motion carries personality instead
+- modern, quiet mobile UI
+
+Avoid: neon, cyan-on-black as an identity, glowing energy rings/halos, "portal
+technology," futuristic HUD panels, beveled spaceship walls, glowing emitter
+caps, particle decoration, cyberpunk language, rainbow Echoes, starfield/space
+association.
+
 ## Hierarchy
 Highest to lowest:
 1. Player
@@ -14,55 +32,65 @@ Highest to lowest:
 
 If an Echo can be mistaken for Player, fix hierarchy before adding polish.
 
-## Starting Palette
-Centralize colors; do not hard-code random values per scene.
+## Palette
+Calm neutral foundation, sparing accents. Centralize colors; do not hard-code
+random values per scene.
 
-- Background `#070A11`
-- Secondary background `#0D1320`
-- Walls `#263248`
-- Player `#62F6FF`
-- Player core `#F3FEFF`
-- Echo same cyan family at reduced opacity/brightness
-- Interactive `#FFC857`
-- Hazard `#FF4D6D`
-- Exit / success `#A9FF8F`
-- Primary text `#F4F7FF`
-- Muted text `#8796AD`
+- Background `#EDE7DC` (warm off-white / soft stone)
+- Surface (room/board fill) `#F7F3EA` (slightly lighter than background — the board sits above the void)
+- Boundary/wall `#C9C0AE` (muted neutral line, not a heavy dark bevel)
+- Player `#2B2622` (near-black warm charcoal — reads instantly as "the token")
+- Echo: Player color at ~30% opacity, outline-first (not full fill)
+- Interactive accent (Pressure Plate / Door) `#D98E4C` (muted warm amber/terracotta)
+- Hazard `#D1524A` (restrained coral-red, unmistakable but not neon)
+- Exit / success `#3F7A5C` (quiet, confident green — a destination, not a portal)
+- Primary text `#2B2622`
+- Muted text `#8A8171`
 
 Never communicate object type with color alone; silhouette/motion/state must help.
 
 ## Player
-- simple filled geometric core;
-- brightest moving gameplay object;
-- restrained glow;
-- short trail;
-- no ambiguous idle movement.
+- a small, simple directional token (rounded chevron/arrow-teardrop hybrid) — identifiable by silhouette alone before any color/motion is read
+- solid flat fill, no rings, no halo
+- a tiny understated soft shadow beneath it for grounding, nothing more
+- optional very short low-opacity trail only while moving above a speed threshold
+- orientation may follow movement direction since it reinforces "a token that goes somewhere," but never decoratively spins
 
 ## Echo
-- same silhouette/family as Player;
-- roughly 25–40% perceived opacity;
-- weaker core/trail/glow;
-- subtle temporal pulse/distortion;
-- multiple Echoes remain one visual family, not rainbow teammates.
+- same silhouette/family as Player, always
+- outline treatment (not full fill) at reduced opacity, OR full silhouette at ~25-35% opacity — pick one and apply uniformly
+- no glow, no pulse rings; a very slight, slow opacity breathing is the only permitted temporal cue
+- multiple Echoes remain one visual family, never rainbow, never individually colored
 
 ## World
-### Walls
-Dark solid geometry, clean edges, no noisy texture.
+### Walls / Rooms
+The room is a clean puzzle board, not a beveled space-station interior:
+- board fill is a single flat `Surface` color, thin `Boundary` line, gently rounded corners
+- no heavy dark bevel, no inset highlight layering
+- keep walls visually secondary to every gameplay object
 
 ### Pressure Plate
-Inactive: readable outline/ring.
-Active: amber energy/fill + short pulse.
+Inactive: a simple outlined pad (thin ring/inset circle), quiet.
+Active: clean fill + small one-shot scale/depress response, no "energy" ring.
 Standing area must remain visible under actor.
 
 ### Door
-Closed looks unquestionably blocked.
-Open visibly retracts/moves away; logical collision and presentation agree.
+Closed: an obvious flat barrier — no sci-fi treatment.
+Open: obviously retracts/moves away; logical collision and presentation agree.
+The Plate→Door causal link should be legible without effects "shouting."
 
 ### Exit
-Distinct lime/white temporal portal; calm pulse; clear unlock/completion response.
+A clear, simple destination symbol — e.g. a concentric target/goal ring
+rendered flat, no glow, no idle bloom. Extremely subtle idle motion (a slow,
+small scale breathing) is enough. Completion reads through scale/fade/shape
+response, not an energy burst.
 
-### Hazards
-Red/magenta family, exact lethal area, deterministic warning where needed.
+### Hazards (TimedLaser / timed barrier)
+Visually reinterpreted as a clean timing barrier, not a sci-fi weapon:
+- SAFE: faint thin reference line
+- WARNING: increased weight or a restrained pulse (no glow)
+- ACTIVE: solid coral-red barrier, flat, exact lethal region
+No large glow, no decorative emitter caps.
 
 ## Temporal Feedback
 ### Loop reset
@@ -75,7 +103,7 @@ Aim roughly 0.15–0.25 s:
 Never make rewind a long cinematic.
 
 ### Death
-Compact burst + micro shake/haptic/audio; retry immediately.
+Compact break/fade + micro shake/haptic/audio; retry immediately.
 
 ### Completion
 Short satisfying resolve; do not slow level-to-level flow.
@@ -85,23 +113,26 @@ Short satisfying resolve; do not slow level-to-level flow.
 - causal feedback almost immediate;
 - use easing for presentation, never to delay gameplay truth;
 - no bounce on everything;
-- no constant camera shake.
+- no constant camera shake;
+- no constant glow/pulse animation — motion, not light, carries personality.
 
 ## Trails
 Player: short, readable, quick fade.
-Echo: weaker/shorter.
+Echo: weaker/shorter, or omitted if it competes with Player's trail.
 Do not permanently draw full historical paths in normal play.
 
 ## Mobile UI
-Portrait-first, safe-area aware.
+Portrait-first, safe-area aware. The HUD should visually disappear until needed.
 
 MVP HUD only:
 - loop time/progress;
 - Echo/loop count only if useful;
-- restart;
+- restart (small, secondary, never competing with gameplay);
 - pause when needed.
 
-No currencies, missions, store banners or meta clutter during core prototype.
+No container chrome beyond what legibility requires — avoid decorating every
+label with a rounded panel. No futuristic panel outlines. No currencies,
+missions, store banners or meta clutter during core prototype.
 
 UI must scale across phone aspect ratios. Avoid tiny text and edge-hugging controls.
 
@@ -145,7 +176,9 @@ In ~0.5 s, can someone identify:
 - interactives;
 - Exit?
 
-If not, reduce visual competition.
+And a second test specific to this direction: does the screen read as a
+calm, minimal abstract puzzle board, or does it still read as sci-fi/space/
+neon/arcade? If the latter, reduce further before adding anything else.
 
 ## Feel Fix Order
 When the game feels cheap, inspect:

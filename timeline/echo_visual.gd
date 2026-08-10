@@ -1,24 +1,55 @@
 extends Node2D
 
-## Same silhouette/color family as the Player (DESIGN.md: never a rainbow
-## of distinct Echo colors), clearly secondary: weaker core, lower
-## opacity, no halo, and a slow subtle alpha pulse standing in for
-## "temporal distortion" — the Player's brighter halo/trail/solid core
-## keep it unmistakably dominant even with several Echoes on screen.
+## Same silhouette/family as the Player (DESIGN.md: never a rainbow of
+## distinct Echo colors), clearly secondary through treatment rather than
+## glow: an OUTLINE of the Player's token shape (not a solid fill) at
+## reduced opacity, with a slow, subtle opacity breathing standing in for
+## "temporal" — no rings, no halo, no pulse animation beyond that.
 
-@export var radius: float = 32.0
-@export var color: Color = Color(0.384, 0.965, 1.0, 0.32) # #62F6FF at reduced opacity.
-@export var core_color: Color = Color(0.953, 0.996, 1.0, 0.18)
-@export var core_radius: float = 9.0
+@export var body_radius: float = 30.0
+@export var color: Color = Color(0.169, 0.149, 0.133, 0.35) # Player charcoal, reduced opacity.
+@export var outline_width: float = 2.5
+
+const TURN_SPEED := 8.0
 
 var _t: float = 0.0
+var _facing: float = 0.0
+var _prev_position: Vector2 = Vector2.ZERO
+var _has_prev: bool = false
 
 func _process(delta: float) -> void:
 	_t += delta
+	var current: Vector2 = global_position
+	if _has_prev:
+		var delta_pos: Vector2 = current - _prev_position
+		if delta_pos.length() > 1.0:
+			_facing = lerp_angle(_facing, delta_pos.angle(), clampf(TURN_SPEED * delta, 0.0, 1.0))
+	_prev_position = current
+	_has_prev = true
+	rotation = _facing
 	queue_redraw()
 
 func _draw() -> void:
-	var pulse := 0.82 + 0.18 * sin(_t * 2.2)
-	draw_circle(Vector2.ZERO, radius, Color(color.r, color.g, color.b, color.a * pulse))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(color.r, color.g, color.b, color.a * 1.4 * pulse), 1.5)
-	draw_circle(Vector2.ZERO, core_radius, Color(core_color.r, core_color.g, core_color.b, core_color.a * pulse))
+	var breathe := 0.85 + 0.15 * sin(_t * 1.6)
+	var pts := _body_points()
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe), outline_width, true)
+
+## Identical construction to PlayerVisual's token silhouette — kept as a
+## short local copy rather than a shared dependency, since the two draw
+## calls differ (fill vs. outline) and the shape is only ~15 lines.
+func _body_points() -> PackedVector2Array:
+	var r := body_radius
+	var pts: PackedVector2Array = []
+	pts.append(Vector2(r * 1.2, 0.0))
+	pts.append(Vector2(r * 0.3, r * 0.92))
+	var back_center := Vector2(-r * 0.22, 0.0)
+	var back_r := r * 0.8
+	var steps := 10
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var angle: float = lerp(PI * 0.62, PI * 1.38, t)
+		pts.append(back_center + back_r * Vector2(cos(angle), sin(angle)))
+	pts.append(Vector2(r * 0.3, -r * 0.92))
+	return pts

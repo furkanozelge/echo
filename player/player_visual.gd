@@ -1,51 +1,71 @@
 extends Node2D
 
-## Player must be the unambiguous visual hero (DESIGN.md hierarchy #1):
-## restrained soft halo, a defined body, a bright core, and a short trail
-## that only appears while actually moving — "no ambiguous idle movement"
-## means the Player itself never animates when still; the trail is the
-## only motion cue, and it disappears at rest.
+## Player must be the unambiguous visual hero (DESIGN.md hierarchy #1), but
+## identity now comes from silhouette, not glow: a small solid rounded
+## chevron/teardrop token, a tiny grounding shadow, and a short trail that
+## only appears while moving. No rings, no halo, no idle animation — "no
+## ambiguous idle movement" means the Player itself never animates when
+## still.
 ##
-## Colors are DESIGN.md's exact Player palette: #62F6FF base, #F3FEFF core.
+## Colors are DESIGN.md's revised palette: Player #2B2622 (warm charcoal).
 
-@export var radius: float = 32.0
-@export var color: Color = Color(0.384, 0.965, 1.0) # #62F6FF
-@export var core_color: Color = Color(0.953, 0.996, 1.0) # #F3FEFF
-@export var core_radius: float = 13.0
+@export var body_radius: float = 30.0
+@export var color: Color = Color(0.169, 0.149, 0.133) # #2B2622
 
-const TRAIL_LENGTH := 7
+const TRAIL_LENGTH := 5
 const TRAIL_MIN_SPEED := 60.0
+const TURN_SPEED := 12.0 # rad/s smoothing toward facing direction.
+const SHADOW_OFFSET := Vector2(3.0, 5.0) # fixed world-space offset, never rotates with the token.
 
 var _trail: Array[Vector2] = [] # global positions, oldest first.
+var _facing: float = 0.0 # radians; retained at rest, never spins decoratively.
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var body := get_parent() as CharacterBody2D
 	var moving := body != null and body.velocity.length() > TRAIL_MIN_SPEED
 	if moving:
+		var target_facing: float = body.velocity.angle()
+		_facing = lerp_angle(_facing, target_facing, clampf(TURN_SPEED * delta, 0.0, 1.0))
 		_trail.append(body.global_position)
 		if _trail.size() > TRAIL_LENGTH:
 			_trail.pop_front()
 	elif not _trail.is_empty():
 		_trail.pop_front() # fades out quickly once stopped, never lingers idle.
+	rotation = _facing
 	queue_redraw()
 
 func _draw() -> void:
 	_draw_trail()
-	# Restrained halo — two soft layers, not a heavy bloom.
-	draw_circle(Vector2.ZERO, radius * 1.7, Color(color.r, color.g, color.b, 0.05))
-	draw_circle(Vector2.ZERO, radius * 1.3, Color(color.r, color.g, color.b, 0.09))
-	# Body.
-	draw_circle(Vector2.ZERO, radius, color)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(core_color.r, core_color.g, core_color.b, 0.45), 2.0)
-	# Bright core.
-	draw_circle(Vector2.ZERO, core_radius, core_color)
+	_draw_shadow()
+	draw_colored_polygon(_body_points(), color)
+
+func _draw_shadow() -> void:
+	var local_offset := SHADOW_OFFSET.rotated(-rotation)
+	draw_circle(local_offset, body_radius * 0.82, Color(0.0, 0.0, 0.0, 0.08))
 
 func _draw_trail() -> void:
 	var origin := global_position
 	var count := _trail.size()
 	for i in range(count):
 		var t := float(i + 1) / float(count + 1) # 0 (oldest) .. ~1 (newest)
-		var offset: Vector2 = _trail[i] - origin
-		var r := radius * lerpf(0.25, 0.75, t)
-		var a := lerpf(0.0, 0.22, t)
+		var offset: Vector2 = (_trail[i] - origin).rotated(-rotation)
+		var r := body_radius * lerpf(0.2, 0.55, t)
+		var a := lerpf(0.0, 0.16, t)
 		draw_circle(offset, r, Color(color.r, color.g, color.b, a))
+
+## Rounded chevron/teardrop pointing along local +X (the facing direction):
+## a pointed front tip, rounded back — identifiable by silhouette alone.
+func _body_points() -> PackedVector2Array:
+	var r := body_radius
+	var pts: PackedVector2Array = []
+	pts.append(Vector2(r * 1.2, 0.0))
+	pts.append(Vector2(r * 0.3, r * 0.92))
+	var back_center := Vector2(-r * 0.22, 0.0)
+	var back_r := r * 0.8
+	var steps := 10
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var angle: float = lerp(PI * 0.62, PI * 1.38, t)
+		pts.append(back_center + back_r * Vector2(cos(angle), sin(angle)))
+	pts.append(Vector2(r * 0.3, -r * 0.92))
+	return pts

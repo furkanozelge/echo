@@ -20,10 +20,9 @@ const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
 const UI_ROOT_SCENE: PackedScene = preload("res://ui/ui_root.tscn")
 
-const WALL_THICKNESS := 40.0
-const WALL_COLOR := Color(0.149, 0.196, 0.282) # DESIGN.md walls #263248.
-const WALL_HIGHLIGHT_COLOR := Color(0.2, 0.259, 0.353, 0.5) # subtle inset bevel, same hue.
-const ROOM_FILL_COLOR := Color(0.051, 0.075, 0.125) # DESIGN.md secondary background #0D1320.
+const WALL_THICKNESS := 28.0
+const WALL_COLOR := Color(0.788, 0.753, 0.682) # DESIGN.md boundary #C9C0AE.
+const ROOM_FILL_COLOR := Color(0.969, 0.953, 0.918) # DESIGN.md surface #F7F3EA.
 
 ## Set inside _build_level() overrides before this reads it.
 @export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
@@ -169,23 +168,6 @@ func _add_wall(rect: Rect2) -> StaticBody2D:
 		Vector2(-half.x, half.y),
 	])
 	body.add_child(visual)
-
-	# Inset bevel: a slightly brighter, slightly smaller panel on top gives
-	# the slab a constructed/panelled feel instead of one flat rectangle.
-	# Skipped on slivers too thin for an inset to read cleanly.
-	const BEVEL_INSET := 6.0
-	if half.x > BEVEL_INSET * 2.0 and half.y > BEVEL_INSET * 2.0:
-		var inner := Vector2(half.x - BEVEL_INSET, half.y - BEVEL_INSET)
-		var bevel := Polygon2D.new()
-		bevel.color = WALL_HIGHLIGHT_COLOR
-		bevel.polygon = PackedVector2Array([
-			Vector2(-inner.x, -inner.y),
-			Vector2(inner.x, -inner.y),
-			Vector2(inner.x, inner.y),
-			Vector2(-inner.x, inner.y),
-		])
-		body.add_child(bevel)
-
 	return body
 
 ## Fills the room's interior with the secondary-background tone so the

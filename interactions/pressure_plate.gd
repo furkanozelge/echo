@@ -6,23 +6,23 @@ extends Area2D
 ## body_entered/exited and Area2D actors (Echo) via area_entered/exited —
 ## no string/tag checks, just the PlayerBody/EchoSensor collision layers.
 ##
-## Inactive state stays genuinely visible (a dim energy fill, not just a
-## thin outline that disappears against a dark background) so it never
-## fails DESIGN.md's screenshot test. Activation reads as "energized", not
-## a recolor: a bright pulsing fill plus a one-shot expanding energy ring.
+## A simple functional puzzle object, not an "energy reactor": inactive is
+## a quiet outlined pad, active is a clean flat fill plus a small one-shot
+## depress/scale response — no glow, no expanding energy ring.
 
 signal activated
 signal deactivated
 
 @export var radius: float = 40.0
 
-const INTERACTIVE_COLOR := Color(1.0, 0.784, 0.341) # DESIGN.md interactive amber #FFC857.
-const INACTIVE_RING_COLOR := Color(0.529, 0.588, 0.678) # muted text family.
+const INTERACTIVE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
+const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443) # muted text family.
+const PRESS_DURATION := 0.12
 
 var is_active: bool = false
 var _occupant_count: int = 0
 var _t: float = 0.0
-var _energize_ring: float = -1.0 # -1 = idle; 0..1 progress while animating.
+var _press_scale: float = 1.0 # briefly dips below 1.0 on activation, like a physical depress.
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -54,6 +54,7 @@ func force_reset() -> void:
 	_occupant_count = 0
 	if is_active:
 		is_active = false
+		_press_scale = 1.0
 		queue_redraw()
 		deactivated.emit()
 
@@ -65,28 +66,22 @@ func _change_occupants(delta: int) -> void:
 	is_active = should_be_active
 	queue_redraw()
 	if is_active:
-		_play_energize_ring()
+		_play_press_response()
 		activated.emit()
 	else:
 		deactivated.emit()
 
-func _play_energize_ring() -> void:
+func _play_press_response() -> void:
 	if not is_inside_tree(): # guards direct/unit-test calls before the node ever entered a tree.
 		return
-	_energize_ring = 0.0
+	_press_scale = 0.85
 	var tween := create_tween()
-	tween.tween_property(self, "_energize_ring", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
-	tween.tween_callback(func() -> void: _energize_ring = -1.0)
+	tween.tween_property(self, "_press_scale", 1.0, PRESS_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _draw() -> void:
 	if is_active:
-		var pulse := 0.85 + 0.15 * sin(_t * 5.0)
-		draw_circle(Vector2.ZERO, radius, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.75 * pulse))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, INTERACTIVE_COLOR, 3.0)
-		if _energize_ring >= 0.0:
-			var ring_r := radius * (1.0 + _energize_ring * 0.9)
-			var ring_a := 0.8 * (1.0 - _energize_ring)
-			draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 32, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, ring_a), 3.0)
+		draw_circle(Vector2.ZERO, radius * _press_scale, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.9))
+		draw_arc(Vector2.ZERO, radius * _press_scale, 0.0, TAU, 32, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 1.0), 2.0)
 	else:
-		draw_circle(Vector2.ZERO, radius, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.1))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, INACTIVE_RING_COLOR, 4.0)
+		draw_circle(Vector2.ZERO, radius * 0.86, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.12))
+		draw_arc(Vector2.ZERO, radius * 0.86, 0.0, TAU, 32, INACTIVE_RING_COLOR, 2.5)
