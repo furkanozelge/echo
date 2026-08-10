@@ -16,6 +16,7 @@ extends RefCounted
 
 const MAIN_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
 const SPAWN_POSITION := Vector2(300, 650) # must match levels/scenes/main.gd's SPAWN_POSITION
+const EXIT_POSITION := Vector2(540, 1500) # must match levels/scenes/main.gd's EXIT_POSITION
 
 func _press_and_hold_drag(input_node: Object, from: Vector2, to: Vector2) -> void:
 	var press := InputEventScreenTouch.new()
@@ -135,3 +136,35 @@ func test_stepping_on_plate_opens_the_real_door() -> bool:
 	await tree.physics_frame
 
 	return closed_before and open_while_occupied and closed_after_leaving
+
+## Full path: spawn -> (door held open) -> Exit. Confirms reaching Exit
+## through real physics actually completes the level (not just "stops
+## responding" with no signal fired) and that the HUD shows it — the
+## originally reported "freeze" was real behavior (input frozen on purpose)
+## with zero feedback, which read exactly like a hang.
+func test_reaching_exit_completes_level_and_shows_hud_feedback() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := await _instantiate_main(tree)
+
+	var session: GameSession = main.get("_session")
+	var player: CharacterBody2D = main.get("_player")
+	var door: Node2D = main.get("_door")
+	var movement_input: Object = player.get_node("MovementInput")
+	var complete_label: Label = main.get_node("UIRoot/SafeAreaRoot/HUD/CompleteLabel")
+
+	door.call("set_open", true)
+	await tree.physics_frame
+
+	player.global_position = SPAWN_POSITION
+	player.velocity = Vector2.ZERO
+	var toward_exit: Vector2 = (EXIT_POSITION - SPAWN_POSITION).normalized() * 600.0
+	await _drive_through_real_input(movement_input, toward_exit, 220)
+
+	var completed: bool = session.state == GameSession.State.LEVEL_COMPLETE
+	var hud_shows_it: bool = complete_label.visible
+	var input_frozen: bool = not player.get("_input_enabled")
+
+	main.queue_free()
+	await tree.physics_frame
+
+	return completed and hud_shows_it and input_frozen
