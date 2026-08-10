@@ -149,16 +149,18 @@ Exit: typical new level is data/layout work, not programming. **Met** — L11-L1
 ## M8 — Campaign Alpha
 Goal: real progression, not level count vanity.
 
-- [x] early bounded batch: L11-L15, each with one new structural combination of the existing grammar (not a new mechanic) — see STATUS.md for the five central ideas
-- [ ] define mechanic introduction order (beyond this batch)
-- [ ] build a meaningful campaign batch (beyond this batch)
-- [ ] local level progression/save
-- [ ] lightweight level select
+- [x] early bounded batch: L11-L15, each with one new structural combination of the existing grammar (not a new mechanic)
+- [x] define mechanic introduction order — `docs/CAMPAIGN.md` has the full campaign ORDER (`levels/campaign_registry.gd`), separate from stable level IDs
+- [x] build a meaningful campaign batch — 20 levels total (L1-L20); see `docs/CAMPAIGN.md` for the L1-L15 audit (15 kept, 0 cut, 1 reordered) and L16-L20's central ideas
+- [x] local level progression/save — `core/campaign_progress.gd`, versioned local JSON, corrupt/missing-safe, dev-only reset
+- [x] lightweight level select — `ui/level_select.gd`/`.tscn`, minimal generated grid, no world map/currencies
 - [ ] structured playtesting
-- [ ] cut weak/redundant levels
-- [H] introduce new mechanics only when temporal value is proven — flagged this session: the current grammar (Plate/Door/Echo/TimedLaser) is close to its combinatorial limit; a real decision on whether to add a new primitive needs human input, not autonomous judgment.
+- [ ] cut weak/redundant levels — L15 reordered to the end as a candidate rather than cut this session; a real cut needs playtest evidence
+- [x] introduce new mechanics only when temporal value is proven — explicitly authorized this session; `docs/CAMPAIGN.md` documents the GAME.md content-test evaluation. Justified: actor-restricted Pressure Plate (`PressurePlate.actor_filter`).
 
-No arbitrary 100-level commitment yet.
+No arbitrary 100-level commitment yet. Design-depth note: the grammar has produced 20 levels
+across two mechanic generations; further expansion without playtest evidence would very likely
+repeat an already-taught lesson — flagged as an `[H]` item, not decided autonomously.
 
 ## M9 — Mastery / Retention
 Only after first completion is strong.

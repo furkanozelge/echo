@@ -3,53 +3,60 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5/M6 technically complete. This session: (1) a full visual-direction reset away from the
-rejected neon/sci-fi look toward a minimal/abstract/calm language (explicit human feedback);
-(2) M7 level pipeline built and L1-L10 migrated to it; (3) early M8 batch, L11-L15, authored
-purely as pipeline data. M9+ not started.
+M5/M6/M7 technically complete. M8 (Campaign Alpha) technically complete this session: campaign
+structure, local progression/save, level select, an L1-L15 audit, one new justified mechanic
+(actor-restricted Plate), and L16-L20. See `docs/CAMPAIGN.md` for the full campaign write-up.
+M9+ not started.
 
 ## This Session
-- **Visual direction reset**: DESIGN.md rewritten (warm off-white palette, no glow/bloom
-  anywhere). Player is now a solid flat token (not a glowing orb), Echo an outline at reduced
-  opacity, Exit a flat concentric target (not a portal ring), Plate/Door/TimedLaser all flat/
-  quiet, HUD stripped of panel chrome. Self-reviewed via screenshots on L1/L4/L8/L9/L10 against
-  the rejection criteria (no longer reads as sci-fi/space/neon).
-- **M7 level pipeline**: `levels/data/level_definition.gd` (+ divider/plate/laser sub-resources)
-  is typed level data derived only from L1-L10's real repeated patterns; `LevelDefinition.
-  validate()` does small targeted checks (bad indices, non-positive durations, degenerate hazard
-  timing). `levels/data_level_runner.gd` (DataLevelRunner) builds a level entirely from that data
-  — walls/dividers/Doors, Plates gating Doors via AND, TimedLasers, Exit. L1-L10 migrated: each
-  is now a `.tres` + the shared runner scene, zero per-level GDScript. Core systems (GameSession,
-  LoopClock, exact Echo playback, hazard determinism, retry/restart) untouched.
-- **Early M8 (L11-L15)**: authored purely as data on the pipeline — proves the pipeline (Phase 2
-  goal). Each has one new *structural* combination of Plate/Door/Echo/TimedLaser, not a new
-  mechanic: L11 chains two Plate/Door pairs in sequence; L12 forces a route choice that feeds a
-  two-Plate AND gate; L13 converges an L7-style dual-plate gate with an immediate hazard
-  crossing; L14/L15 are honest capstones (L11/L12 + a trailing hazard). Flagged in the L11-L15
-  commit: the mechanic set is close to its combinatorial limit — further levels will likely need
-  either a new primitive or start repeating an already-taught idea.
+- **Campaign structure**: `levels/campaign_registry.gd` owns the teaching-order ORDER array,
+  kept separate from each level's stable `LevelDefinition.id`.
+- **Progression/save**: `core/campaign_progress.gd` — unlocked/completed/current, versioned
+  local JSON (`user://campaign_progress.json`), corrupt/missing-safe fallback, dev-only
+  `reset_campaign()` (F9). Fully isolated from `GameSession`; a full in-level restart cannot
+  touch it.
+- **Level select**: `ui/level_select.gd`/`.tscn` — minimal generated grid, locked/unlocked/
+  completed states, no world map/currencies/decorative art (visual-restraint instruction this
+  session).
+- **Campaign flow**: `levels/scenes/main.gd` rewritten as the flow controller — select → play →
+  complete → short pause → next unlocked level, looping back to select once the campaign closes.
+  Each level is freed and reinstantiated, so nothing leaks between plays.
+- **L1-L15 audit**: 15 kept, 0 cut, 1 reordered (L15 moved to the very end — flagged as the
+  weakest/most-similar-to-L14, kept as an optional finale rather than deleted). Full reasoning
+  in `docs/CAMPAIGN.md`.
+- **One new mechanic, explicitly authorized this session**: `PressurePlate.actor_filter`
+  (ANY/PLAYER_ONLY/ECHO_ONLY) — the new temporal decision is that occupancy is no longer
+  enough, WHO stands on a Plate can matter. Smallest possible primitive (a filter on Player/Echo's
+  already-distinct signals, no new node type). L16-L20 introduce and deepen it; capstone at L20.
+- **Visual policy honored**: no new visual language — the actor-filter indicator reuses the
+  Player's solid-fill mark and the Echo's outline mark. M6 visual/readability gate stays open;
+  current direction is still explicitly "temporary working," not approved.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean throughout.
-- `godot --headless --path . --script tests/run_tests.gd`: **120/120 pass**, zero stderr (was
-  111 at session start; +5 safe-area tests, +4 level-definition validation tests).
-- Entry-point smoke (`--quit-after 1000`) clean after every checkpoint.
-- All 15 levels screenshotted and visually reviewed; L11-L15 compose cleanly within the portrait
-  viewport with no dead space or off-screen geometry.
+- `godot --headless --path . --script tests/run_tests.gd`: **133/133 pass**, zero unexpected
+  stderr (was 120 at session start; +13 for campaign progress/controller/actor-filter/L16-L20
+  validation tests). One expected JSON parse warning appears from the intentional corrupt-save
+  test — caught and handled, not a failure.
+- Campaign-boot smoke (`--quit-after 1000`) and a direct L20 smoke (700 frames) both clean.
+- Real bug found and fixed by the new tests: `CampaignProgress.mark_completed()` didn't update
+  `current` when completing the campaign's last level (only updated inside the "there's a next
+  level" branch).
 
 ## Current Blockers
 None.
 
 ## Human Validation Pending
-- [H] **Visual direction approval** — the reset is technically finished and self-reviewed, but
-  the developer has not yet looked at and approved the new minimalist result.
-- [H] M1 real-phone feel/thumb-occlusion; M4/L4 first-time comprehension (fresh tester); M5/M6
-  playtest and real-device readability/feel — all still genuinely unchecked.
+- [H] Visual direction approval — explicitly still "temporary working art direction," not final.
+- [H] M1 real-phone feel; M4/L4 first-time comprehension; M5/M6/M8 real playtest and structured
+  human testing — all still genuinely unchecked.
+- [H] Whether the mechanic grammar needs a THIRD generation beyond actor-filter — flagged as a
+  real product decision, not something to decide autonomously without playtest evidence.
 
 ## Next Recommended Step
-Get the developer's approval on the new visual direction — freshest feedback loop. Otherwise,
-M1/M4/M5/M6 human validation remain the blockers before further product-scope work; do not start
-M9 casually.
+Real human playtesting of the full L1-L20 campaign is now the most valuable next step — the
+technical/structural work is caught up with what playtesting would actually exercise. Otherwise,
+visual direction approval remains open whenever that pass is prioritized.
 
 ## Notes
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
