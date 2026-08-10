@@ -7,16 +7,16 @@ Legend: `[ ]` pending · `[~]` active · `[x]` verified · `[H]` human validatio
 ## M0 — Godot Foundation
 Goal: clean project Claude can run/test.
 
-- [ ] create/inspect Godot 4.7.x project
-- [ ] standard Godot + GDScript, not .NET
-- [ ] portrait-first mobile project settings
-- [ ] Mobile renderer
-- [ ] basic folder structure
-- [ ] minimal gameplay scene
-- [ ] safe-area-ready UI root
-- [ ] lightweight headless test runner
-- [ ] CLI parse/import smoke check if Godot executable is available
-- [ ] Git ignore for `.godot/` and build outputs if repo uses Git
+- [x] create/inspect Godot 4.7.x project
+- [x] standard Godot + GDScript, not .NET
+- [x] portrait-first mobile project settings
+- [x] Mobile renderer
+- [x] basic folder structure
+- [x] minimal gameplay scene
+- [x] safe-area-ready UI root
+- [x] lightweight headless test runner
+- [x] CLI parse/import smoke check if Godot executable is available
+- [x] Git ignore for `.godot/` and build outputs if repo uses Git
 
 Exit:
 - project opens/runs or passes available headless smoke check;
@@ -27,13 +27,13 @@ Do not add gameplay systems beyond what foundation needs.
 ## M1 — Player Feel
 Goal: one-finger movement worth building on.
 
-- [ ] input abstraction
-- [ ] relative-drag/floating touch movement
-- [ ] desktop test fallback
-- [ ] simple wall collision
-- [ ] simple Player visual
-- [ ] tunable speed/deadzone/radius
-- [ ] no obvious corner jitter/sticking
+- [x] input abstraction
+- [x] relative-drag/floating touch movement
+- [x] desktop test fallback
+- [x] simple wall collision
+- [x] simple Player visual
+- [x] tunable speed/deadzone/radius
+- [ ] no obvious corner jitter/sticking (needs eyes-on/play testing, not just headless run)
 - [H] real-phone thumb occlusion/feel validation
 
 Safe autonomous work may continue if implementation is reversible, but final control choice remains human-validated.
@@ -41,14 +41,14 @@ Safe autonomous work may continue if implementation is reversible, but final con
 ## M2 — Loop / Retry
 Goal: reliable game rhythm.
 
-- [ ] fixed tick authoritative loop clock
-- [ ] explicit session states
-- [ ] loop-end reset
-- [ ] current-loop death/retry
-- [ ] full restart
-- [ ] minimal timer/progress
-- [ ] temporary fast loop-reset feedback
-- [ ] repeated-reset state-leak tests
+- [x] fixed tick authoritative loop clock
+- [x] explicit session states
+- [x] loop-end reset
+- [x] current-loop death/retry (retry mechanism implemented + dev-key triggered; no hazard exists yet to trigger it for real — that's M3)
+- [x] full restart
+- [x] minimal timer/progress
+- [x] temporary fast loop-reset feedback
+- [x] repeated-reset state-leak tests
 
 Exit: resets are fast and technically consistent.
 
