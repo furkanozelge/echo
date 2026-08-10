@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://bqxhqpbuoqsxe"]
 
-[ext_resource type="Script" path="res://levels/scenes/l3_observe_echo.gd" id="1_l3"]
+[ext_resource type="Script" path="res://levels/data_level_runner.gd" id="1_runner"]
+[ext_resource type="Resource" path="res://levels/data/l3.tres" id="2_def"]
 
 [node name="L3ObserveEcho" type="Node2D"]
-script = ExtResource("1_l3")
+script = ExtResource("1_runner")
+definition = ExtResource("2_def")

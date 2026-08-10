@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://b7p5j5rmla8os"]
 
-[ext_resource type="Script" path="res://levels/scenes/l6_route_variation.gd" id="1_l6"]
+[ext_resource type="Script" path="res://levels/data_level_runner.gd" id="1_runner"]
+[ext_resource type="Resource" path="res://levels/data/l6.tres" id="2_def"]
 
 [node name="L6RouteVariation" type="Node2D"]
-script = ExtResource("1_l6")
+script = ExtResource("1_runner")
+definition = ExtResource("2_def")

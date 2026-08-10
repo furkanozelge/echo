@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cpgjyga5hpj33"]
 
-[ext_resource type="Script" path="res://levels/scenes/l8_two_echo.gd" id="1_l8"]
+[ext_resource type="Script" path="res://levels/data_level_runner.gd" id="1_runner"]
+[ext_resource type="Resource" path="res://levels/data/l8.tres" id="2_def"]
 
 [node name="L8TwoEcho" type="Node2D"]
-script = ExtResource("1_l8")
+script = ExtResource("1_runner")
+definition = ExtResource("2_def")

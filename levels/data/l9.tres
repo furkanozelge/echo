@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_laser_def.gd" id="2"]
+
+[sub_resource type="Resource" id="Laser_1"]
+script = ExtResource("2")
+position = Vector2(540, 1050)
+beam_length = -1.0
+cycle_ticks = -1
+safe_ticks = -1
+warning_ticks = -1
+
+[resource]
+script = ExtResource("1")
+id = &"l9"
+loop_duration_ticks = 480
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+lasers = Array[LevelLaserDef]([SubResource("Laser_1")])
+spawn_position = Vector2(540, 450)
+exit_position = Vector2(540, 1650)
+exit_requires_loop = false

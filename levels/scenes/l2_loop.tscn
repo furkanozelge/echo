@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://c5e18cfmvygar"]
 
-[ext_resource type="Script" path="res://levels/scenes/l2_loop.gd" id="1_l2"]
+[ext_resource type="Script" path="res://levels/data_level_runner.gd" id="1_runner"]
+[ext_resource type="Resource" path="res://levels/data/l2.tres" id="2_def"]
 
 [node name="L2Loop" type="Node2D"]
-script = ExtResource("1_l2")
+script = ExtResource("1_runner")
+definition = ExtResource("2_def")
