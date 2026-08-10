@@ -105,7 +105,7 @@ Progression target:
 - [x] L5 plate-duration/timing
 - [x] L6 route variation
 - [x] L7 simultaneous intentions
-- [ ] L8 first 2-Echo concept
+- [x] L8 first 2-Echo concept
 - [ ] L9 first simple deterministic hazard
 - [ ] L10 combination
 

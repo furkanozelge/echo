@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://d2q6u0z3w7x4o1"]
+[gd_scene format=3 uid="uid://b7p5j5rmla8os"]
 
 [ext_resource type="Script" path="res://levels/scenes/l6_route_variation.gd" id="1_l6"]
 

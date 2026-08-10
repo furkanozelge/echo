@@ -3,23 +3,26 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-M5 — 10-Level Core Validation. L1-L7 implemented, tested, internally coherent. Do not start L8 yet (needs a real, deliberate design pass — two-Echo concept — not a continuation of this pass's pattern).
+M5 — 10-Level Core Validation. L1-L8 implemented, tested, internally coherent. Do not start L9/L10 (both need their own design pass — hazards and combination, genuinely new territory).
 
-## L5-L7 Contents (all reuse Plate/Door/Exit exactly as-is — zero new mechanics)
-- **L5 Plate Duration/Timing** (`l5_plate_timing.gd`): Plate close to spawn, Door considerably farther — a brief tag-and-leave visit provably leaves the Echo idle before the Player arrives; only a deliberate wait bridges the gap. Pure geometry, no new code in Door/PressurePlate.
-- **L6 Route Variation** (`l6_route_variation.gd`): one rectangular obstacle squarely blocks the direct spawn->Door line, forcing a real left/right detour choice (not a maze). The Plate sits only behind the left side; the right side is a fully valid but "wasted" path to the same Door.
-- **L7 Simultaneous Intentions** (`l7_simultaneous_intentions.gd`): Door requires TWO Plates active at once (AND, not either) — Plate1 is the Echo's job (off-path detour, same pattern as L5/L6), Plate2 is a wide plate covering the Door's approach, satisfied automatically by the live Player just walking there. The AND condition is a few lines of level-local glue (two bools + `_update_door()`), not a new interactable type.
+## L8 First 2-Echo Concept (`l8_two_echo.gd`)
+Two Plates (A left, B right, 680px apart) both ~488px/~70 ticks from the Door — neither overlaps the Door's approach (the opposite of L7's Plate2). Door opens only while both are active (same small AND-gate glue as L7: two bools + `_update_door()`). Intended solution: Loop 1 hold Plate A, Loop 2 hold Plate B (Echo 1 now holds A), Loop 3 both committed Echoes hold A and B while the Player walks straight to the Door.
 
-## Architecture: one small addition, no framework
-Extracted `tests/touch_input_helper.gd` (`class_name TouchInputSimulator`) after three separate test files ended up duplicating the identical press/hold/release touch-simulation pattern (L4 traversal, corner-movement, and now L5/L7). This is the "smallest helper justified by concrete repetition" the instructions asked to watch for — **not** LevelRunner or the level-construction pattern itself, which stayed exactly as before (no repetition observed there beyond what `_build_level()` + `register_resettable()` already absorb cleanly). No M7 pipeline work started.
+**Two Echoes are genuinely required, not gated by a flag:**
+- 0 Echoes: the Player is one body; neither Plate touches the Door, so nothing they do alone ever opens it.
+- 1 Echo + Player: the Echo holds one Plate; the Player would have to hold the other, but then isn't at the Door — leaving that Plate to walk the ~70 ticks to the Door drops the AND condition before they arrive (Door reacts within ~1 physics step of either Plate deactivating).
+- Can one Echo's single trajectory cover both Plates "at the necessary moment"? No — a trajectory is one position per tick; the Plates are 680px apart against a combined activation reach of ~112px (40+40+margin), so no single tick can overlap both. Verified directly (`test_plates_are_spatially_separated_enough...`).
+Full shortcut reasoning (all 6 questions from this pass's brief) is documented inline in `l8_two_echo.gd`.
+
+## Architecture
+No changes. L8 reuses `register_resettable()` and the same inline AND-gate pattern as L7 (now used twice). Evaluated extracting a shared "multi-plate AND gate" helper and declined — each occurrence is ~10 lines, not yet a real maintenance burden, and the instructions for this pass were explicit not to generalize on "used twice" alone. No M7 pipeline work.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **68/68 pass**, zero stderr output (treated as a failure condition per this pass's instructions, not just the pass/fail return values).
-- Each of L5/L6/L7 individually run 600 physics frames headless (past a full loop commit) with zero stderr.
-- Default entry point (`main.tscn`, boots into L1) runs 1000 physics frames clean.
-- New tests: `test_l5_plate_timing.gd` (brief tap provably fails to hold the Door open on arrival; holding it provably works; Plate confirmed off the direct spawn-Door line), `test_l6_route_variation.gd` (obstacle provably blocks the direct line; a right-only detour provably can't reach the Plate; a real left-detour walk, driven via real touch input, reaches it and activates it), `test_l7_simultaneous_intentions.gd` (Door stays closed with either Plate alone, opens only with both, closes the instant either releases; Plate2 activates automatically from real touch-driven movement; a loop reset clears both Plates' level-local tracking and closes the Door).
-- One real bug caught while writing L6/L7 tests: driving touch input for a fixed duration without stopping made the Player cruise straight through and out the far side of a Plate's radius before the assertion checked it — fixed by sizing the drive duration to arrive near the target instead of overshooting. Not a game bug, a test-harness one.
+- `godot --headless --path . --script tests/run_tests.gd`: **75/75 pass**, zero stderr.
+- `test_l8_two_echo.gd` (new, 7 tests, all against real Door/Plate physics and real touch-driven Player movement, not `loop_index` alone): (A) fresh level has zero Echoes and a direct drive at the Door is blocked; (B) one Plate held is provably insufficient — Door stays closed, real drive still blocked; (C) both Plates held lets a real touch-driven Player cross and clear the Door; (D) a loop reset clears both Plates' tracking and closes the Door; (E) full restart clears both committed recordings, both Echo nodes, and restores baseline (Player at spawn, Plates inactive, Door closed); (F) a second, independently-instantiated L8 starts completely clean even after a first instance built up real multi-loop state — rules out shared/static state, not just LevelSequence's own reference handling.
+- Direct L8 smoke check: 1550 physics frames (past three 480-tick loop commits) — 3 committed recordings, 3 Echo nodes, no errors.
+- Default entry point (`main.tscn`): 1000 physics frames clean.
 
 ## Current Blockers
 None.
@@ -29,9 +32,9 @@ None.
 - [H] M1 real-phone feel/thumb-occlusion.
 
 ## Next Smallest M5 Step
-L8 — first 2-Echo concept, once ready to reason it through properly (it's explicitly excluded from this pass). Continue treating M1/M4 human gates as open.
+L9 — first simple deterministic hazard, once ready for its own design pass (first new interactable *type* in the whole M5 slice — genuinely different from L1-L8's reuse-only pattern). Continue treating M1/M4 human gates as open; do not start L9 casually.
 
 ## Notes
-- 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
+- 2D physics layers in `project.godot`: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor (layer 4 still unused — first claimant is L9).
 - `interactions/door.gd`: always `set_deferred("disabled", ...)`, never set synchronously from a signal-callback chain.
 - Local git repo initialized; not pushed anywhere (per instructions).

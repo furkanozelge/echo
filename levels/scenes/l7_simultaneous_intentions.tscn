@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://e3r7v1a4x8y5p2"]
+[gd_scene format=3 uid="uid://cg3c8wjejievx"]
 
 [ext_resource type="Script" path="res://levels/scenes/l7_simultaneous_intentions.gd" id="1_l7"]
 

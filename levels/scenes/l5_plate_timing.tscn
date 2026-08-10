@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://c1p5t9y2v6w3n0"]
+[gd_scene format=3 uid="uid://bydx4m0um23hn"]
 
 [ext_resource type="Script" path="res://levels/scenes/l5_plate_timing.gd" id="1_l5"]
 
