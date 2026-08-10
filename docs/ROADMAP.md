@@ -123,11 +123,11 @@ Goal: make validated core feel intentional/premium.
 - [x] death feedback
 - [x] interaction feedback
 - [x] completion feedback
-- [ ] basic audio identity
-- [ ] light haptics where available
+- [x] basic audio identity
+- [x] light haptics where available
 - [x] HUD cleanup
-- [ ] aspect-ratio/safe-area pass
-- [ ] mobile performance pass
+- [x] aspect-ratio/safe-area pass
+- [x] mobile performance pass
 - [H] readability/feel validation on real devices
 
 ## M7 — Level Pipeline

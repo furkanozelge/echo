@@ -33,6 +33,7 @@ var _player: CharacterBody2D
 var _echoes: Array[EchoPlayback] = []
 var _hazards: Array[TimedLaser] = []
 var _resettables: Array[Callable] = []
+var _audio_player: AudioStreamPlayer
 
 func _ready() -> void:
 	_session = GameSession.new()
@@ -42,6 +43,9 @@ func _ready() -> void:
 	_session.loop_duration_ticks = loop_duration_ticks
 	add_child(_session)
 	_spawn_player()
+
+	_audio_player = AudioStreamPlayer.new()
+	add_child(_audio_player)
 
 	_session.loop_committed.connect(_on_loop_committed)
 	_session.player_died.connect(_on_player_died)
@@ -93,6 +97,7 @@ func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void
 	add_child(echo)
 	echo.set_recording(recording)
 	_echoes.append(echo)
+	_play_tone(660.0, 0.12, 0.35) # Echo materializing.
 
 ## Fires before the Player is teleported back to baseline — this is the
 ## last moment _player.global_position is still the actual death spot.
@@ -100,6 +105,8 @@ func _on_player_died() -> void:
 	var burst := DeathBurst.new()
 	burst.global_position = _player.global_position
 	add_child(burst)
+	_play_tone(140.0, 0.18, 0.4) # compact, low — reads as "failure", not "success".
+	Input.vibrate_handheld(60) # single native call; no-op on platforms/devices without it.
 
 func _on_loop_reset() -> void:
 	_reset_world_baseline()
@@ -112,7 +119,19 @@ func _on_full_restarted() -> void:
 
 func _on_level_completed() -> void:
 	_player.set_input_enabled(false)
+	_play_tone(880.0, 0.25, 0.4) # resolve chime, higher/longer than the other two cues.
 	level_finished.emit()
+
+## Small causal sound family (loop pulse / Echo materialize / death /
+## completion from DESIGN.md), procedurally generated in code — no
+## external assets, no third-party dependency, no mixing/bus framework.
+## Plate/Door/laser audio cues are intentionally deferred rather than
+## added here "for completeness": these three are the highest-impact
+## events and adding all seven risked exactly the over-scoped audio pass
+## the brief warned against.
+func _play_tone(frequency_hz: float, duration_s: float, volume: float) -> void:
+	_audio_player.stream = ToneGenerator.make_tone(frequency_hz, duration_s, volume)
+	_audio_player.play()
 
 func _reset_world_baseline() -> void:
 	_player.global_position = spawn_position
