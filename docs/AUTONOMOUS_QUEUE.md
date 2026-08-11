@@ -7,29 +7,49 @@ P6 campaign structure > P7 UX/audio/haptics/a11y > P8 performance > P9 mobile
 production readiness.
 
 ## NOW
-- Sensor V5.1: finish the idle→crossing→delayed-consequence→activation→reset
-  state sequence readability (delay-charge arc exists; verify reset/idle
-  read clearly too, via screenshot at multiple ticks).
-- Echo Anchor: does it expose actor_filter? If genuinely by-design N/A
-  (anchor activates on *recording end position*, not a live actor crossing
-  it), document that and mark ActorMark rollout complete for it — don't
-  force a filter that doesn't fit the mechanic.
-
-## NEXT
-- Sync Node: add 1-2 more genuinely distinct candidate levels (Sync+Window,
-  or Sync+hazard) if a real new central thought exists — not filler.
-- Echo Anchor deepening: Anchor+OneWay or two-Anchor level.
-- Signal Inverter deepening: Inverter+Window.
-- CausalLink: confirm it already generalizes to Sync/Anchor/Inverter (it
-  does per `_add_causal_link` call sites) — verify visually via screenshot,
-  not just code read.
 - Door V5: confirm multi-condition slot readability holds with 3+ conditions
   (stress case) via screenshot.
+- CausalLink: confirm it renders correctly for Sync/Anchor/Inverter sources
+  (already visually confirmed in v5_sync1/ea4/si3/sync4/si4 screenshots —
+  faint line + pulse convention holds). Treat as verified, move on.
+
+## RESOLVED THIS PASS (no longer NOW/NEXT)
+- Sensor V5.1 idle-state readability: confirmed adequate via screenshot
+  (two-post threshold, dashed delay-charge circle at rest).
+- Echo Anchor actor_filter question: confirmed N/A by design — it
+  activates on a committed recording's *end position*, not a live actor
+  crossing it, so there's no live-actor-filter concept to apply. Its idle
+  cavity bracket + resolved faceted-contour fill already speak the
+  ActorMark visual language without using the ActorMark class directly
+  (bespoke shape needed for the resolve-progress animation).
+- Hazard family (TimedLaser/MovingLaser/RotatingHazard) visual coherence:
+  RE-VERIFIED via real screenshots this pass, not just code review —
+  see dev_tools/screenshots/hazard_*.png. All three share the coral hazard
+  hue, a "faint reference of the danger zone" element when not immediately
+  lethal (TimedLaser's thin SAFE line, MovingLaser's travel trail,
+  RotatingHazard's sweep-hint ring), and a solid/bold danger geometry when
+  actually lethal (bar / beam circle / arm). TimedLaser's SAFE->ACTIVE
+  transition confirmed across a loop boundary. This family does NOT need
+  redesign — the "largest remaining V5 visual gap" framing in earlier
+  STATUS.md entries was based on not having re-screenshotted it; now
+  re-screenshotted and it holds up.
+- Sync candidate pool: 4 levels now (intro, asymmetric routes, OneWay
+  route-commitment, Window-gated approach) — v5_sync1-4.
+- Echo Anchor pool: 5 levels now (v5_ea1-5), including OneWay
+  route-commitment (ea5).
+- Signal Inverter pool: 4 levels now (v5_si1-4), including Window-gated
+  corridor (si4).
+- V5 candidate pool total: 12 levels (was 9 at start of this pass).
+
+## NEXT
+- CyclingWall / MovingObstacle visual completion — NOT yet re-verified
+  this pass (only hazard family was). Read the scripts, screenshot
+  against real levels, judge.
+- Core 13-frame storyboard: still blocked on not having a scripted
+  movement driver.
+- V5 UI pass (Home/LevelSelect/Pause/Settings/CampaignComplete).
 
 ## LATER
-- Hazard family (TimedLaser/MovingLaser/RotatingHazard) coherent visual
-  family pass — largest remaining V5 visual gap, deferred twice now.
-- CyclingWall / MovingObstacle visual completion.
 - World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
 - UI V5 pass (Home/LevelSelect/Pause/Settings/CampaignComplete) — untouched
   since V4.x, largest remaining structural gap.

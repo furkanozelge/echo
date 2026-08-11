@@ -75,15 +75,26 @@ None technical.
 - [H] All prior V4/V4.1-4.3/V5/V5.1 gates — still open. No human
   playtest has happened yet across any V5 content.
 
+## Continuous autonomous pass (same V5.1 session, after the checkpoint above)
+V5 candidate pool grown 9->12 (v5_sync4, v5_si4, v5_ea5 — each a genuinely
+distinct temporal thought, not a layout variant; see docs/AUTONOMOUS_QUEUE.md
+for the one-sentence design thought on each). Hazard family
+(TimedLaser/MovingLaser/RotatingHazard) re-verified via real screenshots
+(not just code review) — confirmed already coherent, no redesign needed;
+see dev_tools/screenshots/hazard_*.png. Full suite re-confirmed 232/232
+clean after this batch (one earlier run showed 1 flaky failure in
+test_game_audio.gd's real-timer-dependent test under this sandbox's heavy
+throttling — reran clean twice, not a regression, no code changes made to
+audio).
+
 ## Next Recommended Step
-The honest next step per the V5.1 brief is human playtest of the 9 V5
-levels via F7, since a large fraction of remaining V5.1 scope (UI pass,
-storyboard, difficulty curve, campaign extension) is downstream of
-knowing whether Sync/Anchor/Inverter/Sensor actually read correctly to
-a first-time player — building more on top of ungated mechanics risks
-compounding rework. If continuing without a human gate: hazard
-family/CyclingWall/MovingObstacle visual work is the largest remaining
-V5 gap, followed by the UI V5 pass.
+CyclingWall/MovingObstacle visual re-verification (not yet re-screenshotted
+this pass) is next, then the V5 UI pass (Home/LevelSelect/Pause/Settings/
+CampaignComplete — still untouched since V4.x). Human playtest of the 12
+V5 levels via F7 remains the highest-value gate whenever a human is
+available, since it's upstream of a lot of remaining work (storyboard,
+difficulty curve, campaign extension) — but per this session's continuous-
+mode instruction, development continues without waiting for it.
 
 ## Notes
 - `presentation/palette.gd` / `presentation/visual_metrics.gd`: shared
