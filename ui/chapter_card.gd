@@ -12,7 +12,7 @@ signal finished
 const SHOW_DURATION := 1.0
 const FADE_DURATION := 0.25
 
-@onready var _label: Label = $Label
+@onready var _label: Label = $SafeAreaRoot/Label
 
 func show_chapter(chapter_name: String) -> void:
 	_label.text = chapter_name

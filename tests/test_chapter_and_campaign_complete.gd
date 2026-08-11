@@ -25,7 +25,7 @@ func test_chapter_card_shows_text_and_finishes() -> bool:
 	var finished := []
 	card.finished.connect(func() -> void: finished.append(true))
 	card.show_chapter("TEST CHAPTER")
-	var label: Label = card.get_node("Label")
+	var label: Label = card.get_node("SafeAreaRoot/Label")
 	var text_ok: bool = label.text == "TEST CHAPTER"
 
 	await card.finished

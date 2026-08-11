@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/chapter_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://ui/safe_area_root.gd" id="2_safearea"]
 
 [node name="ChapterCard" type="CanvasLayer"]
 script = ExtResource("1_card")
@@ -13,15 +14,22 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.965, 0.949, 0.902, 0.94)
 
-[node name="Label" type="Label" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
+[node name="SafeAreaRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safearea")
+
+[node name="Label" type="Label" parent="SafeAreaRoot"]
+anchors_preset = -1
 anchor_top = 0.5
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -300.0
+offset_left = 24.0
 offset_top = -40.0
-offset_right = 300.0
+offset_right = -24.0
 offset_bottom = 40.0
 grow_horizontal = 2
 grow_vertical = 2
