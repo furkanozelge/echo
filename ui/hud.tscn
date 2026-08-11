@@ -1,20 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://dp1x8j0v3q6y5o"]
+[gd_scene load_steps=3 format=3 uid="uid://dp1x8j0v3q6y5o"]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
-bg_color = Color(0.788, 0.753, 0.682, 0.5)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
-bg_color = Color(0.169, 0.149, 0.133, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[ext_resource type="Script" path="res://ui/progress_edge.gd" id="2_progress"]
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -26,6 +13,14 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
+[node name="ProgressEdge" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("2_progress")
+
 [node name="LoopLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 28.0
@@ -36,20 +31,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 0.82)
 theme_override_font_sizes/font_size = 22
 text = "Loop 1"
-
-[node name="ProgressBar" type="ProgressBar" parent="."]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 58.0
-offset_right = 188.0
-offset_bottom = 62.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
-min_value = 0.0
-max_value = 100.0
-value = 0.0
-show_percentage = false
 
 [node name="ResetFlash" type="ColorRect" parent="."]
 layout_mode = 0
