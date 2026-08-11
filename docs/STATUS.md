@@ -3,65 +3,59 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**Breadth-first prototype expansion, pass 2, complete.** Explicit human follow-up instruction:
-finish exploring the gameplay toolbox before campaign curation begins. Campaign v2 is untouched
-and remains the live default (`main.tscn`). Every remaining backlog-relevant idea now has an
-explicit verdict (accepted/rejected/deferred with reasoning) in `docs/BACKLOG.md` — nothing is
-left as "didn't get to it."
+**Campaign curation complete.** The 38-level Campaign v2 + v3 prototype pool has been curated
+into a 26-level candidate final campaign. `main.tscn` now boots into `CampaignRegistryFinal`
+(`levels/campaign_registry_final.gd`) instead of Campaign v2. Nothing was deleted — v1, v2, and
+the full v3 pool remain intact and dev-reachable (F7 Prototype Select, F8 Mechanic Lab).
 
 ## This Session
-- **Three more hazards, all ACCEPTED**: RotatingHazard (angle+position+time), CyclingWall (space
-  availability over time), MovingObstacle (solid, non-lethal). Re-evaluating the earlier Moving
-  Platform/Pushable Box rejection surfaced that `EchoPlayback` has NO solid collision at all —
-  making tick-pure moving/cycling solids provably safe for Echo trust, not just probably safe.
-- **Mastery**: Personal Bests (fewest Echoes, own save file) + level-specific challenges
-  (`challenge_max_echoes`/`challenge_no_death`), both informational, shown on HUD completion.
-- **Timeline readability**: 5 candidates evaluated, 1 kept — a faint final-position marker per
-  committed Echo (`timeline/echo_final_marker.gd`). The other 4 rejected with reasoning.
-- **Two experiments, both resolved**: persistent-Toggle sandbox (PROTOTYPED AND REJECTED — even
-  `full_restart()` doesn't clear it as implemented); Anomalous Echo dev sandbox (mechanism is
-  free/ACCEPTED, real-campaign usage DEFERRED to a later pacing decision).
-- **Daily/endless evaluated, not built**: `core/daily_challenge.gd` proves the architecture claim
-  only; procedural generation judged not worth building (authored levels still superior).
-- **14 more prototype levels** (v3_l13-v3_l26): rotating/closing-wall/moving-obstacle families,
-  deeper Sensor/One-Way/Sequence/OR coverage, a 3-Echo readability test. Pool is now 38 candidate
-  levels total (12 v2 + 26 v3).
-- **Dev tooling**: Debug Timeline Inspector (F6, read-only), Prototype Select now groups by
-  mechanic family (F7), Mechanic Lab expanded with the new hazards + a persistent-toggle pocket
-  (F8), Anomalous Echo lab reachable only via F5 (deliberately excluded from Prototype Select).
+- **26 levels selected, 6 chapters** (THE ECHO / CHANGING THE WORLD / TIMING / ROUTES / THE WORLD
+  MOVES / MANY SELVES) from the 38-candidate pool, reusing existing already-tested scene files by
+  selection and reorder — no new level geometry authored.
+- **Mechanic roles assigned**: CORE (Plate/Toggle/Door/Exit/actor filter), SECONDARY (Window/
+  Sensor/One-Way/static laser), ADVANCED (sequence/OR/MovingLaser/RotatingHazard/CyclingWall/
+  MovingObstacle — each capped at exactly ONE main-campaign showing), MASTERY-ONLY (manual
+  commit/undo/par/no-death/personal best), EXPERIMENTAL (kept fully out: persistent state,
+  Anomalous Echo, Daily Challenge, procedural).
+- **12 levels moved to an optional/advanced bucket** (not cut — still playable via Prototype
+  Select), each with a specific written reason (redundant geometry, redundant thought, or simply
+  not essential-path).
+- **Spatial repetition caught and reduced**: the "notch pocket" archetype was reused 4× across
+  the full pool; the final campaign keeps exactly 2 of those 4 (different mechanics each).
+- **`CampaignProgress`/`ui/level_select.gd` rewired** from `CampaignRegistryV2` to
+  `CampaignRegistryFinal` — safe via the registry's existing unknown-id sanitization, no bespoke
+  migration code needed.
 
 ## Last Verified
-- `godot --headless --path . --import --quit`: clean (registers all new `class_name` scripts).
-- `godot --headless --path . --script tests/run_tests.gd`: **177/177 pass** (was 163 at the start
-  of this session; +14 — real-physics tests for the 3 new hazards, PersonalBests persistence,
-  DailyChallenge determinism).
-- Real (non-headless) screenshots of the expanded Mechanic Lab, two new v3 levels (`v3_l20`,
-  `v3_l26`), and the Anomalous Echo sandbox via their actual scene entry points — all render
-  correctly, no stderr.
+- `godot --headless --path . --import --quit`: clean.
+- `godot --headless --path . --script tests/run_tests.gd`: **177/177 pass**, unchanged count (this
+  pass was selection/reorder/wiring, not new gameplay contracts — the existing campaign-controller
+  integration test now exercises the real level1->completion->level2 transition through the new
+  registry and passed).
+- Real (non-headless) screenshot of `main.tscn` booting into Level Select: shows all 26 levels,
+  only level 1 unlocked, no stderr.
 
 ## Current Blockers
-None technical. As before, the v3 prototype pool (now 26 levels) has NOT been played end-to-end
-by a human — exact solvability/timing for the new batch is equally unverified by design (breadth
-over polish, per explicit instruction).
+None technical. As flagged in `docs/CAMPAIGN.md`, three specific levels/areas are marked for a
+human second look before a second cut pass: `v3_l17` (weakest thought in the main campaign),
+`v3_l12` (routing capstone density), and Chapter 4's overall size (5 levels).
 
 ## Human Validation Pending
-- [H] Campaign v2 fun/variety, visual approval, M1 phone feel — all unchanged, still open.
-- [H] Does anything in the (now much larger) v3 pool suggest a mechanic worth promoting? This
-  session built and verified the mechanism, not the fun.
+- [H] **Play the 26-level candidate campaign start to finish** — this is the actual test of
+  whether curation worked; nothing here has been played by a human yet.
+- [H] Visual approval, M1 phone feel — unchanged, still open.
+- [H] Does the optional/advanced bucket contain anything that should actually be promoted back in?
 
 ## Next Recommended Step
-**Campaign curation, finally**: play Campaign v2 AND the full v3/lab pool, decide what graduates,
-cut/merge/reorder, then difficulty and visual passes. Do not start a third breadth expansion pass
-— the toolbox is now genuinely broad (11 interaction/hazard primitives, manual commit, undo,
-mastery, 38 candidate levels); the next job is judging it, per the session brief's own explicit
-instruction.
+Play `CampaignRegistryFinal` L1 -> L26 as one continuous experience. Specifically judge: does L4
+still land as the first aha, does the Chapter 3 Sensor pair (L9-10) read as sensible delayed
+timing or confusing, does the Chapter 4 Routes capstone (L15) feel dense or rich, and does L26
+(the final capstone) feel like a satisfying close. Only after that should a second cut pass or
+visual redesign begin.
 
 ## Notes
-- `EchoPlayback` has NO solid collision at all (Area2D, monitoring only) — this is why
-  tick-pure moving/cycling SOLID obstacles are safe for Echo trust; only a Player-affecting
-  moving obstacle whose schedule ever varies between loops (never the case here) would be unsafe.
-- `LevelToggleDef.persistent = true` skips ALL reset registration, including on full_restart —
-  confirmed experimentally, this is exactly why the persistent-state experiment was rejected.
+- `CampaignRegistryFinal.ORDER`/`SCENES` reuse the ORIGINAL v2_*/v3_* level ids and scene paths
+  directly — no renamed files, no duplicated content.
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
 - A `Control` needs a `Control`/`CanvasLayer` ancestor to size itself against the viewport.
 - Local git repo; not pushed anywhere (per instructions).

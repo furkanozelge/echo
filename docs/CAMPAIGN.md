@@ -1,3 +1,178 @@
+# ECHO LOOP — Campaign v2/v3 (Prototype History) + Final Candidate Campaign
+
+## Campaign Curation (current — this is now the live player path)
+
+The breadth-first sessions produced 38 candidate levels (12 Campaign v2 +
+26 Campaign v3) and a broad mechanic toolbox. This section is the
+curation pass: turning that raw material into `CampaignRegistryFinal`
+(`levels/campaign_registry_final.gd`), now what `main.tscn` actually
+boots into. **Campaign v1/v2 and the full v3 pool are untouched** — every
+scene file the final campaign uses is one of the existing, already-tested
+files, just re-selected and re-ordered; nothing was deleted or renamed.
+
+### Mechanic Roles
+- **CORE** (used constantly, foundational): Player movement/Loop/Echo,
+  PressurePlate (occupancy), Door, Exit, ToggleSwitch (state/order),
+  actor filter (Player-only/Echo-only).
+- **SECONDARY** (one clear family, each earns 2-3 main-campaign levels):
+  TimedWindowGate (opportunity), Sensor Gate (event time), One-Way Gate
+  (route commitment), static TimedLaser.
+- **ADVANCED** (deliberately rare — exactly one main-campaign showing
+  each, per the Phase 13/14 "too many world-time mechanics" concern):
+  `requires_before` sequence/order, `door_logic` OR-choice, MovingLaser,
+  RotatingHazard, CyclingWall, MovingObstacle.
+- **MASTERY-ONLY** (informational, never required to solve a puzzle):
+  manual End Loop, Undo Echo, Echo par, no-death, Personal Best,
+  challenges.
+- **EXPERIMENTAL / kept OUT of the campaign entirely**: persistent Toggle
+  state (rejected — see BACKLOG.md), Anomalous Echo, Daily Challenge,
+  procedural/endless.
+- **Demoted despite being technically valid**: One-Way stays SECONDARY,
+  not promoted further — several prototype One-Way levels (`v3_l3`) read
+  as "a normal wall puzzle with an arrow" once actually reviewed side by
+  side, exactly the risk the breadth-pass-2 brief itself flagged.
+  RotatingHazard/CyclingWall/MovingObstacle/MovingLaser were each capped
+  at ONE main-campaign appearance despite all being individually sound,
+  specifically to avoid a fourth "hazard family" chapter dragging on.
+
+### Cuts and Why
+Of 38 candidates, 26 were selected for the main campaign, 12 moved to an
+explicit **optional/advanced bucket** (still fully playable — reachable
+via the dev-only Prototype Select, F7 — just not mandatory progression):
+
+| Cut/optional level | Reason |
+|---|---|
+| `v3_l3` (One-Way Intro) | Trivial alone (walk through once); superseded by `v3_l4`, which teaches the same idea AND is an actual puzzle. |
+| `v3_l6` (Moving Laser + Job) | Near-identical twin-chamber template to `v3_l14` (Rotating + Job) — same geometry, different hazard swapped in. Kept the Rotating version (newer, more novel decision), cut this one. |
+| `v3_l7` (Sequence Order) | Redundant with `v2_l6` (Order) — both are a clean 2-toggle order intro; `v2_l6` was built first and already occupies that campaign slot. |
+| `v3_l8` (Sequence + Echo) | Same 2-step order idea as `v3_l7`/`v2_l6`, just spread across a bigger arena to bias toward multi-loop. `v3_l23` (three-step) is a genuinely deeper follow-up; this one added execution distance, not a new thought. |
+| `v3_l13` (Rotating Intro) | `v3_l14` (Rotating + Job) already teaches the mechanic solo-readable within a combo level; a separate bare intro wasn't earning its slot. |
+| `v3_l16` (Closing Wall + Job) | Same twin-chamber template redundancy as `v3_l6`. `v3_l15` (Closing Wall Intro) alone is enough — the "space availability" idea doesn't need a combo level to land. |
+| `v3_l18` (Sensor + Window Combo) | Good level, but "combine the two things I just learned" isn't a new thought on its own — moved to optional/advanced rather than cut outright. |
+| `v3_l19` (Sensor, Echo-Only) | 4th level to reuse the exact same "notch pocket" spatial template (after `v2_l4`, `v3_l2`, `v3_l21`) — the WHO-restriction idea it teaches is already covered by `v2_l11` (Roles). |
+| `v3_l20` (One-Way Loop) | Genuinely distinct mechanically (pass-through, not dead-end), but the main campaign's One-Way slots (`v3_l4`, `v3_l12`) already cover the concept adequately; kept as optional deeper content. |
+| `v3_l21` (One-Way + Sensor) | Another notch-pocket repeat; `v3_l12`'s capstone already combines One-Way + Sensor (+ Sequence) more richly. |
+| `v3_l25` (OR, Real Tradeoff) | Strong level, but the main campaign's Routes chapter already has 5 levels; this is genuinely the "deeper OR" follow-up and belongs in optional/advanced rather than bloating the mandatory path further. |
+| `v3_l26` (Advanced 3-Echo) | Exactly the kind of content Phase 39 asks to bucket separately — a real mastery/advanced test (3 simultaneous Echo-driven Toggles), not essential-path content. |
+
+No levels were rebuilt/merged into new geometry this pass — the existing
+26 selected levels were judged strong enough as-is; "rebuild" was not
+needed to reach a coherent campaign. This is a real finding, not a
+shortcut: the prototype pool's overall geometric variety (established
+across both breadth sessions) was already good enough to assemble a
+non-repetitive campaign by SELECTION alone.
+
+### Spatial Archetype Repetition Found and Handled
+The "notch pocket" dead-end archetype (`v2_l4`'s pattern) was reused four
+times across the full pool (`v2_l4`, `v3_l2`, `v3_l19`, `v3_l21`). The
+final campaign keeps exactly TWO of them (`v2_l4` — Toggle, `v3_l2` —
+Sensor+Echo), each teaching a different mechanic; the other two are cut/
+optional specifically for this reason, addressed directly by Phase 28.
+
+### Final Candidate Campaign — 26 Levels, 6 Chapters
+
+**Chapter 1 — THE ECHO** (foundation)
+1. `v2_l1` Move — I can move, and reach the Exit.
+2. `v2_l2` Loop — time resets, and that's safe.
+3. `v2_l3` Echo — that is my own past movement, replaying exactly.
+4. `v2_l4` Cooperation — my past self can hold something open while I go elsewhere.
+
+**Chapter 2 — CHANGING THE WORLD** (state)
+5. `v2_l5` Latch — a brief touch is enough; my past self doesn't have to stay.
+6. `v2_l6` Order — I need to flip this before that: sequence, not just occupancy.
+7. `v2_l8` Two Jobs — two different past selves, two different jobs, open at once.
+
+**Chapter 3 — TIMING** (event time / opportunity)
+8. `v2_l7` Window — my Echo creates a window I must arrive within.
+9. `v3_l1` Sensor Intro — the reaction is detached in time from the trigger.
+10. `v3_l2` Sensor + Echo — a past self's crossing pre-opens the gate; I skip the detour.
+
+**Chapter 4 — ROUTES** (commitment / choice / roles)
+11. `v3_l4` One-Way + Echo — a route my past self can't undo, that frees my present route.
+12. `v3_l11` OR Gate — either of two switches works: a real choice.
+13. `v2_l10` Who — this spot does nothing for me live, but works for my Echo.
+14. `v2_l11` Roles — one job can only ever be mine, live; another only ever a past self's.
+15. `v3_l12` Capstone — Sequence + One-Way + Sensor combined; do the routing ideas compose?
+
+**Chapter 5 — THE WORLD MOVES** (deterministic hazards, one per family)
+16. `v2_l9` Hazard — the world has its own rhythm; cross when it's safe.
+17. `v3_l5` Moving Laser — the safe spot changes with time, not just a fixed phase.
+18. `v3_l15` Closing Wall — space itself is only sometimes available.
+19. `v3_l17` Moving Obstacle — a solid route occupancy that changes with time.
+20. `v3_l14` Rotating + Job — angle+position+time, plus an unrelated Echo job at once.
+
+**Chapter 6 — MANY SELVES** (mastery QoL + multi-Echo synthesis)
+21. `v2_l12` Capstone — Toggle + Window together, once.
+22. `v3_l9` Manual Commit — I don't have to wait out a loop I've already finished using.
+23. `v3_l10` Undo Echo — I can recover from one bad committed route without restarting everything.
+24. `v3_l22` One-Way, Two Echoes — two independent irreversible commitments, one shared door.
+25. `v3_l23` Order, Three Steps — A before B before C: order chains beyond a single pair.
+26. `v3_l24` Order + Echo Split — **FINAL CAPSTONE**: my past selves, in strict order, are what let my current self finish.
+
+### Optional / Advanced Bucket (12 levels, not in mandatory progression)
+Reachable via Prototype Select (F7): `v3_l3`, `v3_l6`, `v3_l7`, `v3_l8`,
+`v3_l13`, `v3_l16`, `v3_l18`, `v3_l19`, `v3_l20`, `v3_l21`, `v3_l25`,
+`v3_l26`. Candidate future bonus/mastery content — none were judged bad,
+only non-essential to the main progression.
+
+### Echo Count / Difficulty Curve (design estimate, not measured)
+- Ch1-2 (L1-7): 0-1 Echo, low everything.
+- Ch3-4 (L8-15): 1 Echo standard, occasional 2 (`v2_l8`, `v2_l11`);
+  temporal/spatial reasoning becomes the primary difficulty axis, not
+  execution.
+- Ch5 (L16-20): 1 Echo typical, hazard TIMING becomes the primary axis
+  (deliberately still not execution-heavy — all hazards are slow/linear).
+- Ch6 (L21-26): 2 Echoes standard, `v3_l24` (final capstone) is the only
+  level intentionally forcing exactly 3 committed loops via its
+  order-chain structure.
+- No level in the main campaign requires 4+ Echoes. 3-Echo content
+  (`v3_l26`) lives in the optional bucket only.
+
+### Campaign Duration Estimate (rough, flagged as uncertain)
+Each level's own `loop_duration_ticks` gives a per-loop time floor (8-12s
+typical, up to 20s for `v3_l9`'s deliberate-wait teaching moment); most
+levels plausibly solve within 1-3 loops once understood. Rough estimate:
+**20-35 minutes** for a first-time playthrough of all 26 levels, including
+retries and the two "learn a new mechanic" pauses per chapter. This is a
+design estimate only — not measured, not a real playtest — flagged per
+Phase 40's explicit instruction not to fabricate numbers.
+
+### Strongest 5 Levels (and why)
+1. **`v3_l24`** (final capstone) — the clearest "my past selves in order
+   enable my present self" statement in the whole pool; ties Order+Echo+
+   multi-loop into one honest sentence.
+2. **`v2_l4`** — still the cleanest single "aha," unchanged since the
+   product reboot; the spatial-diversity pass already proved it reads well.
+3. **`v3_l2`** — the sharpest "I don't need to do this myself, my Echo can"
+   moment: a real detour becomes optional once an Echo exists to cover it.
+4. **`v3_l22`** — two genuinely independent commitments (mirrored one-way
+   pockets) resolving into one shared door; proves One-Way scales to
+   multi-Echo cleanly.
+5. **`v2_l11`** (Roles) — the actor-filter idea stated as cleanly as
+   possible: "this job can only ever be mine, that one only ever a past
+   self's."
+
+### Weakest Remaining Levels / Risks
+1. **`v3_l17`** (Moving Obstacle) — the least distinct temporal thought
+   in the main campaign (a slow block you route around); kept because
+   the mechanic itself was accepted and deserves at least one showing,
+   but it is the single most cuttable level if the campaign needs to
+   shrink further after real playtesting.
+2. **`v3_l12`** (Routes capstone) — three mechanics in one board is right
+   at the "test understanding vs. cognitive endurance" line per Phase 23;
+   worth a human eyes-on check specifically for this question.
+3. **Chapter 4 density** (5 levels) — the largest chapter; if playtesting
+   shows Routes drags, `v3_l11` (OR intro) is the most mergeable/cuttable
+   candidate since `v3_l12`'s capstone already re-teaches choice implicitly.
+
+### Human Playtest Priority
+Play in order starting from `v2_l1`. Pay specific attention at: L4 (does
+the first aha land), L9-10 (does Sensor's delayed reaction read as
+sensible or confusing), L15 (does the routing capstone feel dense or
+rich), L26 (does the final capstone feel like a worthy close).
+
+---
+
 # ECHO LOOP — Campaign v2 (Product Reboot) + Campaign v3 (Prototype Pool)
 
 Campaign v1 (L1-L20, still present under `levels/data/` and playable via

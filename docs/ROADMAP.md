@@ -4,6 +4,32 @@ Only the current milestone, an earlier blocker, or a tiny prerequisite is active
 
 Legend: `[ ]` pending · `[~]` active · `[x]` verified · `[H]` human validation needed
 
+## Campaign Curation / Validation (current — supersedes the breadth-expansion milestone below)
+The gameplay toolbox is broad enough — this is explicitly NOT the current job anymore. The
+38-level Campaign v2 + v3 prototype pool has been curated into a 26-level candidate final
+campaign: `CampaignRegistryFinal` (`levels/campaign_registry_final.gd`), now what `main.tscn`
+boots into. See `docs/CAMPAIGN.md`'s "Campaign Curation" section for the full evaluation,
+mechanic-role decisions, chapter structure, and cut list.
+
+- [x] all 38 candidates evaluated, mechanic roles assigned (CORE/SECONDARY/ADVANCED/MASTERY-ONLY/
+  EXPERIMENTAL/CUT — see CAMPAIGN.md)
+- [x] candidate campaign assembled: 26 levels, 6 chapters, reusing existing (already-tested) scene
+  files by selection/reorder — no new geometry authored this pass
+- [x] repetitive/weak content identified and excluded (12-level optional/advanced bucket, still
+  reachable via dev Prototype Select — not deleted)
+- [x] progression links verified: every mechanic still has an introduction + exploration +
+  combination within the selected 26
+- [x] difficulty/Echo-count curve structured (design estimate, not measured — see CAMPAIGN.md)
+- [x] technical smoke: clean import, full suite, real campaign boot, dev shortcuts (F5-F9) unaffected
+- [ ] **second cut/review pass** — CAMPAIGN.md already flags 3 specific risk levels
+  (`v3_l17`, `v3_l12`, Chapter 4 density) for a human eyes-on second look; not yet re-cut
+  autonomously since that requires actually playing them, which is a human gate
+- [H] fun / visual approval / real-device feel — all still open, unchanged
+
+Campaign v1, Campaign v2 (`CampaignRegistryV2`), and the full v3 prototype pool
+(`CampaignRegistryV3`) all remain completely intact for reference and dev access (F7 Prototype
+Select, F8 Mechanic Lab) — nothing was deleted, only re-sequenced for the live player path.
+
 ## Product Reboot (supersedes the M8-forward milestone order below)
 Explicit human product verdict: Campaign v1 (L1-L20) was boring, repetitive, and visually
 uncompelling — "twenty levels amplified repetition instead of proving depth." This triggered a
