@@ -16,5 +16,10 @@ const RADIUS := 10.0
 func _ready() -> void:
 	queue_redraw()
 
+## V4.2 Phase 13: a full closed ring read too much like a debug gizmo/
+## waypoint marker. Two short opposing arcs (a "footprint bracket," not a
+## circle) keep the same faint weight/color but a silhouette that reads as
+## an imprint rather than an editor tool.
 func _draw() -> void:
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 16, MARK_COLOR, 2.0)
+	draw_arc(Vector2.ZERO, RADIUS, -0.35, 0.35, 8, MARK_COLOR, 2.0)
+	draw_arc(Vector2.ZERO, RADIUS, PI - 0.35, PI + 0.35, 8, MARK_COLOR, 2.0)

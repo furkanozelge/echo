@@ -2,6 +2,80 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## Global Experience V4.2 (candidate — audio/haptics/contextual controls/chapter+campaign states)
+
+**Also a candidate, not approved.** Continues V4.1's shell with the systems its
+own report left unbuilt: an audio architecture (not just three inline tones), a
+haptic architecture, contextual End Loop, a chapter-boundary moment, and an
+intentional campaign-complete state.
+
+**Audio architecture** (`core/game_audio.gd`, autoload): gameplay nodes never
+own `AudioStreamPlayer` lifecycle — they call `GameAudio.play(event, source)`.
+A small event→(frequency, duration, volume) table covers the TEMPORAL/
+MECHANICAL/EVENT/DANGER/SUCCESS/UI families from the brief; not every event has
+a sound (Plate *release* is deliberately silent). A 4-player round-robin pool
+avoids one long tone cutting off another. `source` is `&"player"` or `&"echo"`
+— Echo-triggered events play at 55% volume, reinforcing current-self vs
+past-self without color. A per-event ~80ms dedup window collapses the
+multi-Echo cacophony case (three Echoes hitting one Plate in the same tick)
+down to one audible cue. Respects `AppSettings.settings.sound_enabled` live.
+Migrated the three tones that already existed inline in `LevelRunner` (Echo
+materialize/death/completion) onto this architecture rather than leaving them
+as a separate legacy path.
+
+**Haptic architecture** (`core/game_haptics.gd`, autoload): `GameHaptics.pulse
+(event, source)`, four restrained intensity tiers (very light/light/medium/
+strong) mapped from a small event table — not every event haptics (Sensor/
+Window have none). **Echo-sourced events never haptic, unconditionally** —
+`pulse()` early-returns before even checking the event table — because haptics
+represent what the device holder feels *right now*; a replaying Echo
+re-triggering something it already triggered once is historical, and vibrating
+for it would mean a buzz every single loop for the same original action.
+Respects `AppSettings.settings.haptics_enabled` live; `Input.vibrate_handheld()`
+already no-ops safely on unsupported platforms, so no extra branching needed.
+
+**Contextual End Loop** (Phase 14): `LevelDefinition.loop_control_relevant`
+(default `true`) → `LevelRunner.loop_control_relevant` → `HUD.
+set_loop_control_relevant()`, which hides the End Loop control entirely
+(not disabled — a dead-looking-but-present button invites exactly the
+"press it to learn nothing happens" experience already avoided for Undo).
+Only `l1` (the movement tutorial, no cooperation) sets this `false`; every
+other level is unaffected by default.
+
+**Chapter transitions** (`ui/chapter_card.tscn`): a ~1s title card shown by
+`main.gd` only when `CampaignRegistryFinal.chapter_for()` actually changes
+between two consecutive levels — not on every transition. Reduced Motion
+drops the fade tweening but still shows the title at a flat, shorter duration;
+a chapter boundary is a real state the player should register, not purely
+decorative motion to cut.
+
+**Campaign complete** (`ui/campaign_complete.tscn`): reaching the end of
+`CampaignRegistryFinal.ORDER` now shows a restrained "ECHO LOOP / Complete"
+screen (Levels/Home) instead of silently dropping back to Level Select with
+zero acknowledgement. No stats dashboard, no story, no monetization prompt.
+`CampaignProgress.mark_completed()` already leaves `current` pointed at the
+final level when there's no "next" — so Home's Continue after finishing the
+campaign naturally routes back into the final level (replayable), not a crash
+or a load of a nonexistent level.
+
+**Final-position marker** (Phase 13): the full closed ring read too much like
+a debug gizmo/waypoint marker once actually compared against real UI
+language. Now two short opposing arcs — a "footprint bracket" — at the same
+faint weight/color; reads as an imprint rather than an editor tool.
+
+**Mechanic visual-state spot-check** (Phase 9/17-27): reviewed Plate/Toggle/
+Sensor/Door/Window/Laser against the "no color-only distinction" rule.
+Found already adequate from prior sessions, not touched this pass: TimedLaser
+SAFE/WARNING/ACTIVE differ by line thickness (thin line → half-width pulsing
+rect → full rect), not just opacity; ToggleSwitch state is a bar rotation
+(off/on) with a diagonal slash for locked, not a color swap; Sensor uses an
+X-mark + one-shot pulse (event, not occupancy) distinct from Plate's circle;
+Door/Window/Sensor-gate all physically slide open. RotatingHazard/CyclingWall/
+MovingObstacle/OneWay-specific redesigns were **not** attempted this pass —
+real gap, not a judgment call — the effort budget went to audio/haptics/
+contextual-controls/campaign-states instead. See STATUS.md for the full
+deliberately-not-done list.
+
 ## Product Shell V4.1 (candidate — Home/Pause/Settings/HUD hierarchy/Reduced Motion)
 
 **Also a candidate for human review, not approved** — same open gates as V4 below

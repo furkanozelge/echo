@@ -57,6 +57,31 @@ Rules:
 
 A 12 s loop at 60 Hz = 720 frames per recording, small enough for a handful of Echoes.
 
+## Audio / Haptic Architecture (V4.2)
+Two small autoloads — `GameAudio` (`core/game_audio.gd`) and `GameHaptics`
+(`core/game_haptics.gd`) — alongside `AppSettings` as the project's only three
+autoloads, all justified the same way: dozens of small interactable scripts
+(`PressurePlate`, `Door`, `ToggleSwitch`, `TimedSensorGate`, `TimedWindowGate`,
+`HUD`, `LevelRunner`) need to trigger causal feedback without owning
+`AudioStreamPlayer`/vibration lifecycle themselves, and threading a reference
+through every scene constructor would be worse coupling than one small global.
+
+- `GameAudio.play(event: StringName, source: StringName = &"player")` — looks
+  up `event` in a small Dictionary (frequency/duration/volume), respects
+  `AppSettings.settings.sound_enabled`, scales volume down for `source ==
+  &"echo"`, and dedups identical events fired within ~80ms (the multi-Echo
+  cacophony case). Plays via `ToneGenerator` (`audio/tone_generator.gd`,
+  pre-existing) through a 4-player round-robin pool it owns — gameplay nodes
+  never touch `AudioStreamPlayer` directly.
+- `GameHaptics.pulse(event: StringName, source: StringName = &"player")` —
+  same event-table shape, mapped to one of four `Input.vibrate_handheld()`
+  duration tiers. `source == &"echo"` is an unconditional early return before
+  any other check: a replaying Echo must never buzz the device for something
+  it already did once.
+- Both autoloads read `AppSettings.settings` live (no caching), so toggling
+  Sound/Haptics in `ui/settings_overlay.tscn` takes effect on the very next
+  event, including mid-level.
+
 ## Suggested Runtime Ownership
 
 ### `GameSession`
