@@ -6,7 +6,11 @@ extends RefCounted
 ## instantiates, validates, and reaches a real playable state — not deep
 ## per-level tuning, just "does this exist and not crash."
 
-const V5_IDS: Array[StringName] = [&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_si1", &"v5_si2"]
+const V5_IDS: Array[StringName] = [
+	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_ea4",
+	&"v5_si1", &"v5_si2", &"v5_si3",
+	&"v5_sync1", &"v5_sync2", &"v5_sync3",
+]
 
 func test_all_v5_levels_are_registered() -> bool:
 	for id in V5_IDS:

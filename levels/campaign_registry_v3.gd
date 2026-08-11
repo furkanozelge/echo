@@ -38,8 +38,9 @@ const GROUPS: Dictionary = {
 	# (F7) rather than building new UI for a 5-level batch — these are
 	# NOT part of CampaignRegistryFinal and never will be without an
 	# explicit curation pass, same as every other v3_* prototype here.
-	&"v5_ea1": "ECHO ANCHOR", &"v5_ea2": "ECHO ANCHOR", &"v5_ea3": "ECHO ANCHOR",
-	&"v5_si1": "SIGNAL INVERTER", &"v5_si2": "SIGNAL INVERTER",
+	&"v5_ea1": "ECHO ANCHOR", &"v5_ea2": "ECHO ANCHOR", &"v5_ea3": "ECHO ANCHOR", &"v5_ea4": "ECHO ANCHOR",
+	&"v5_si1": "SIGNAL INVERTER", &"v5_si2": "SIGNAL INVERTER", &"v5_si3": "SIGNAL INVERTER",
+	&"v5_sync1": "SYNC", &"v5_sync2": "SYNC", &"v5_sync3": "SYNC",
 }
 
 const ORDER: Array[StringName] = [
@@ -48,7 +49,9 @@ const ORDER: Array[StringName] = [
 	&"v3_l13", &"v3_l14", &"v3_l15", &"v3_l16", &"v3_l17", &"v3_l18",
 	&"v3_l19", &"v3_l20", &"v3_l21", &"v3_l22", &"v3_l23", &"v3_l24",
 	&"v3_l25", &"v3_l26",
-	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_si1", &"v5_si2",
+	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_ea4",
+	&"v5_si1", &"v5_si2", &"v5_si3",
+	&"v5_sync1", &"v5_sync2", &"v5_sync3",
 ]
 
 const SCENES: Dictionary = {
@@ -81,8 +84,13 @@ const SCENES: Dictionary = {
 	&"v5_ea1": "res://levels/scenes_v5/v5_ea1_intro.tscn",
 	&"v5_ea2": "res://levels/scenes_v5/v5_ea2_manual_commit.tscn",
 	&"v5_ea3": "res://levels/scenes_v5/v5_ea3_anchor_and_plate.tscn",
+	&"v5_ea4": "res://levels/scenes_v5/v5_ea4_anchor_and_window.tscn",
 	&"v5_si1": "res://levels/scenes_v5/v5_si1_intro.tscn",
 	&"v5_si2": "res://levels/scenes_v5/v5_si2_echo_timing.tscn",
+	&"v5_si3": "res://levels/scenes_v5/v5_si3_inverter_and_sensor.tscn",
+	&"v5_sync1": "res://levels/scenes_v5/v5_sync1_intro.tscn",
+	&"v5_sync2": "res://levels/scenes_v5/v5_sync2_routes.tscn",
+	&"v5_sync3": "res://levels/scenes_v5/v5_sync3_oneway.tscn",
 }
 
 static func scene_path_for(id: StringName) -> String:

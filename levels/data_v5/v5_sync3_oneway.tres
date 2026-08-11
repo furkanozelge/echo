@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_sync_node_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_one_way_def.gd" id="4"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 1050.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Sync_1"]
+script = ExtResource("3")
+position = Vector2(540, 850)
+radius = -1.0
+tolerance_ticks = 100
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="OneWay_1"]
+script = ExtResource("4")
+position = Vector2(540, 550)
+size = Vector2(220, 26)
+passable_direction = Vector2(0, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"v5_sync3"
+loop_duration_ticks = 480
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+sync_nodes = Array[LevelSyncNodeDef]([SubResource("Sync_1")])
+one_ways = Array[LevelOneWayDef]([SubResource("OneWay_1")])
+lasers = Array[LevelLaserDef]([])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 1500)
+exit_requires_loop = true
+loop_control_relevant = true
+reasoning_difficulty = 4
+execution_difficulty = 3
+temporal_depth = 3

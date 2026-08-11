@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_echo_anchor_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="4"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 900.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Anchor_1"]
+script = ExtResource("3")
+position = Vector2(400, 600)
+radius = -1.0
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("4")
+position = Vector2(540, 1400)
+pad_offset = Vector2(-200, 0)
+gate_size = Vector2(280, 28)
+window_ticks = 240
+
+[resource]
+script = ExtResource("1")
+id = &"v5_ea4"
+loop_duration_ticks = 600
+arena_rect = Rect2(90, 300, 900, 1900)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+echo_anchors = Array[LevelEchoAnchorDef]([SubResource("Anchor_1")])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+lasers = Array[LevelLaserDef]([])
+spawn_position = Vector2(300, 450)
+exit_position = Vector2(540, 1900)
+exit_requires_loop = true
+loop_control_relevant = true
+reasoning_difficulty = 4
+execution_difficulty = 3
+temporal_depth = 3
