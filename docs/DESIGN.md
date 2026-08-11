@@ -2,6 +2,73 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## V5 — Causal Language + Actor Feedback (candidate, first slice)
+
+**Also a candidate, not approved.** This is the first slice of a much
+larger V5 ask (a full visual-language redesign across every mechanic,
+new gameplay features, difficulty progression, and new campaign content
+— see the session transcript for the full 100-phase brief). Given the
+effort available in one pass, this slice targeted the two complaints
+stated most directly in the human feedback rather than attempting the
+whole redesign shallowly:
+
+> "Sometimes I walk onto a control and nothing happens... this can feel
+> arbitrary or broken." / "Relationships between a button and the thing
+> it controls are often not visually obvious."
+
+**Wrong-actor rejection feedback**: `PressurePlate` and `TimedSensorGate`
+now respond visibly to a wrong-actor touch instead of doing nothing. A
+brief weaker/quicker squeeze (never a full activation), the actor-mark
+motif (the small filled circle for PLAYER_ONLY, the outline arc for
+ECHO_ONLY) briefly reads stronger, and a new soft `blocked` GameAudio
+event plays — low pitch, short, quiet, deliberately reading as "not yet"
+rather than an error buzzer. Sensor's rejection cue is the visual
+*opposite* of its accepted-crossing pulse (contracts inward instead of
+expanding outward) so the two states can never be confused. No haptic on
+rejection anywhere — a device buzz on failure reads as punishment, not
+information.
+
+**CausalLink** (`presentation/causal_link.gd`): the minimal version of a
+trigger→target connector. A faint always-visible line between a Plate/
+Toggle and the Door it controls, with a short pulse traveling from
+trigger to target on activation. Derived entirely from data
+`DataLevelRunner` already has (`controls_door_indices`); never duplicates
+or influences the AND/OR gate logic it visualizes. Policy: faint always
+(a player can notice a relationship exists) + bright pulse on activation
+(reinforces cause→effect at the moment it matters) — chosen over "always
+bright" (clutter, and directly contradicts the minimalist direction) or
+"hidden until activation" (a player would never discover the relationship
+exists at all).
+
+**Player arrival settle**: a small squash/spring-back when the Player
+reaches Exit (skipped under Reduced Motion) — the smallest possible
+answer to "the world feels static," bounded to one clearly-motivated moment
+rather than adding idle animation everywhere.
+
+**New-mechanic evaluation**: the V5 brief's suggested advanced mechanics
+(Echo Anchor, Sync Node, Signal Inverter, Temporal Router, and five others)
+were evaluated on paper — see `docs/BACKLOG.md`'s new "V5 New Mechanic
+Candidates" section for the full reasoning. Three accepted for future
+prototyping (Echo Anchor, Signal Inverter, Sync Node cautiously), six
+rejected with stated reasoning. **None were implemented this pass** —
+paper evaluation only, given the effort budget.
+
+**Deliberately NOT done in this V5 slice** (the large majority of the
+100-phase brief — real gaps, stated plainly rather than claimed done):
+Player/Echo silhouette redesign beyond the settle animation; Door/Plate/
+Toggle/Sensor/Window/OneWay full visual-language overhaul (V5 Phases
+15-30); hazard family unification beyond V4.3's work; world material
+language system; UI redesign to match the new causal grammar (Home/
+LevelSelect/Pause/Settings/HUD); multi-condition Door requirement slots
+(Phase 17); OR-logic distinct connector language (Phase 18); any new
+mechanic implementation; any new campaign levels; difficulty metadata/
+dimensions system; Mechanic Lab reorganization; connector routing beyond
+one straight line per pair (no orthogonal bends, no multi-input
+convergence handling); before/during/after animation-sequence screenshot
+capture (only static frames were captured this pass). This is not a
+small residual list — it is most of the V5 brief, and is recorded here so
+the next session inherits an accurate picture, not an implied "V5 done."
+
 ## Stabilization + Mechanic Coherence V4.3 (candidate)
 
 **Also a candidate, not approved.** This pass is different in kind from
