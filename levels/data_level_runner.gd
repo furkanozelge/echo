@@ -16,6 +16,9 @@ const LASER_SCENE: PackedScene = preload("res://hazards/timed_laser.tscn")
 const MOVING_LASER_SCENE: PackedScene = preload("res://hazards/moving_laser.tscn")
 const WINDOW_SCENE: PackedScene = preload("res://hazards/timed_window_gate.tscn")
 const SENSOR_SCENE: PackedScene = preload("res://hazards/timed_sensor_gate.tscn")
+const ROTATING_HAZARD_SCENE: PackedScene = preload("res://hazards/rotating_hazard.tscn")
+const CYCLING_WALL_SCENE: PackedScene = preload("res://hazards/cycling_wall.tscn")
+const MOVING_OBSTACLE_SCENE: PackedScene = preload("res://hazards/moving_obstacle.tscn")
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 
 @export var definition: LevelDefinition
@@ -33,6 +36,9 @@ func _build_level() -> void:
 	loop_duration_ticks = definition.loop_duration_ticks
 	spawn_position = definition.spawn_position
 	echo_par = definition.echo_par
+	level_id = definition.id
+	challenge_max_echoes = definition.challenge_max_echoes
+	challenge_no_death = definition.challenge_no_death
 
 	_add_room_walls(definition.arena_rect)
 	for rect in definition.extra_walls:
@@ -46,6 +52,9 @@ func _build_level() -> void:
 	_build_windows()
 	_build_sensors()
 	_build_one_ways()
+	_build_rotating_hazards()
+	_build_cycling_walls()
+	_build_moving_obstacles()
 	_build_exit()
 
 func _build_dividers_and_doors() -> void:
@@ -94,7 +103,8 @@ func _build_toggles() -> void:
 		var toggle: ToggleSwitch = TOGGLE_SCENE.instantiate()
 		toggle.position = toggle_def.position
 		add_child(toggle)
-		register_resettable(toggle.force_reset)
+		if not toggle_def.persistent: # PERSISTENT STATE EXPERIMENT: skip loop-boundary reset entirely.
+			register_resettable(toggle.force_reset)
 		toggles.append(toggle)
 
 		for door_idx in toggle_def.controls_door_indices:
@@ -209,6 +219,39 @@ func _build_one_ways() -> void:
 		gate.size = one_way_def.size
 		gate.passable_direction = one_way_def.passable_direction
 		add_child(gate) # purely static geometry: no resettable, no hazard tick-driving.
+
+func _build_rotating_hazards() -> void:
+	for def in definition.rotating_hazards:
+		var hazard: RotatingHazard = ROTATING_HAZARD_SCENE.instantiate()
+		hazard.position = def.position
+		hazard.arm_length = def.arm_length
+		hazard.arm_width = def.arm_width
+		hazard.arm_count = def.arm_count
+		hazard.period_ticks = def.period_ticks
+		hazard.player_killed.connect(_session.die_and_retry)
+		add_child(hazard)
+		register_hazard(hazard) # angle is a pure function of tick; no force_reset needed.
+
+func _build_cycling_walls() -> void:
+	for def in definition.cycling_walls:
+		var wall: CyclingWall = CYCLING_WALL_SCENE.instantiate()
+		wall.position = def.position
+		wall.size = def.size
+		wall.cycle_ticks = def.cycle_ticks
+		wall.open_ticks = def.open_ticks
+		wall.phase_offset_ticks = def.phase_offset_ticks
+		add_child(wall)
+		register_hazard(wall) # open/closed state is a pure function of tick; no force_reset needed.
+
+func _build_moving_obstacles() -> void:
+	for def in definition.moving_obstacles:
+		var obstacle: MovingObstacle = MOVING_OBSTACLE_SCENE.instantiate()
+		obstacle.position = def.position
+		obstacle.travel_offset = def.travel_offset
+		obstacle.period_ticks = def.period_ticks
+		obstacle.size = def.size
+		add_child(obstacle)
+		register_hazard(obstacle) # position is a pure function of tick; no force_reset needed.
 
 func _build_exit() -> void:
 	var exit_node: Exit = EXIT_SCENE.instantiate()

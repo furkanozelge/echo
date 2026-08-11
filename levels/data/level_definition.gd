@@ -30,6 +30,14 @@ extends Resource
 @export var windows: Array[LevelWindowDef] = [] # self-contained pad+gate, no divider/Door wiring.
 @export var sensors: Array[LevelSensorDef] = [] # self-contained event-time gate, no divider/Door wiring.
 @export var one_ways: Array[LevelOneWayDef] = [] # static directional walls, no reset state.
+@export var rotating_hazards: Array[LevelRotatingHazardDef] = []
+@export var cycling_walls: Array[LevelCyclingWallDef] = []
+@export var moving_obstacles: Array[LevelMovingObstacleDef] = []
+
+## Optional level-specific challenges (Phase 5, breadth-pass-2): informational
+## and NEVER gate normal progression. -1 / false = not authored for this level.
+@export var challenge_max_echoes: int = -1
+@export var challenge_no_death: bool = false
 
 @export var spawn_position: Vector2 = Vector2.ZERO
 @export var exit_position: Vector2 = Vector2.ZERO
@@ -92,6 +100,25 @@ func validate() -> Array[String]:
 		var m: LevelMovingLaserDef = moving_lasers[i]
 		if m.period_ticks <= 0:
 			errors.append("moving_laser[%d] period_ticks must be positive, got %d" % [i, m.period_ticks])
+
+	for i in rotating_hazards.size():
+		var rh: LevelRotatingHazardDef = rotating_hazards[i]
+		if rh.period_ticks <= 0:
+			errors.append("rotating_hazard[%d] period_ticks must be positive, got %d" % [i, rh.period_ticks])
+		if rh.arm_count != 1 and rh.arm_count != 2:
+			errors.append("rotating_hazard[%d] arm_count must be 1 or 2, got %d" % [i, rh.arm_count])
+
+	for i in cycling_walls.size():
+		var cw: LevelCyclingWallDef = cycling_walls[i]
+		if cw.cycle_ticks <= 0:
+			errors.append("cycling_wall[%d] cycle_ticks must be positive, got %d" % [i, cw.cycle_ticks])
+		elif cw.open_ticks < 0 or cw.open_ticks > cw.cycle_ticks:
+			errors.append("cycling_wall[%d] open_ticks must be within [0, cycle_ticks]" % i)
+
+	for i in moving_obstacles.size():
+		var mo: LevelMovingObstacleDef = moving_obstacles[i]
+		if mo.period_ticks <= 0:
+			errors.append("moving_obstacle[%d] period_ticks must be positive, got %d" % [i, mo.period_ticks])
 
 	for i in windows.size():
 		var w: LevelWindowDef = windows[i]

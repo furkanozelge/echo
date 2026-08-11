@@ -14,3 +14,10 @@ extends Resource
 @export var position: Vector2 = Vector2.ZERO
 @export var controls_door_indices: Array[int] = []
 @export var requires_before: Array[int] = []
+## PERSISTENT STATE EXPERIMENT (Phase 13, breadth-pass-2): when true, this
+## Toggle is NOT reset at loop boundaries — it stays flipped across the
+## entire level attempt, breaking GAME.md's "world resets each loop"
+## contract on purpose, in an isolated sandbox only. See BACKLOG.md for
+## the verdict on whether this belongs in real levels. Default false so
+## every existing/normal Toggle is completely unaffected.
+@export var persistent: bool = false
