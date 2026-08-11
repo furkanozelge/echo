@@ -10,7 +10,7 @@ extends Node2D
 ## tick so its LOCAL offset cancels the parent's movement, keeping this
 ## marker's GLOBAL position fixed at the recording's last frame.
 
-const MARK_COLOR := Color(0.169, 0.149, 0.133, 0.22) # Player charcoal, very faint — secondary to everything.
+const MARK_COLOR := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.22) # very faint — secondary to everything.
 const RADIUS := 10.0
 
 func _ready() -> void:

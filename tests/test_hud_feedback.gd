@@ -17,7 +17,9 @@ func _bound_hud(tree: SceneTree) -> Dictionary:
 	hud.bind_session(session)
 	return {"hud": hud, "session": session}
 
-func test_loop_committed_flashes_cyan_family() -> bool:
+## V4: loop-commit now flashes Palette.PLAYER (was leftover neon cyan from
+## the rejected V1 direction — see docs/DESIGN.md's V4 section).
+func test_loop_committed_flashes_player_family() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig := await _bound_hud(tree)
 	var hud: Control = rig.hud
@@ -31,7 +33,10 @@ func test_loop_committed_flashes_cyan_family() -> bool:
 	session.free()
 	hud.queue_free()
 	await tree.process_frame
-	return is_equal_approx(color_after_commit.r, 0.384) and color_after_commit.b > 0.9 and color_after_commit.a > 0.0
+	return is_equal_approx(color_after_commit.r, Palette.PLAYER.r) \
+		and is_equal_approx(color_after_commit.g, Palette.PLAYER.g) \
+		and is_equal_approx(color_after_commit.b, Palette.PLAYER.b) \
+		and color_after_commit.a > 0.0
 
 func test_manual_retry_flashes_neutral_white() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -48,7 +53,9 @@ func test_manual_retry_flashes_neutral_white() -> bool:
 	await tree.process_frame
 	return is_equal_approx(color.r, 1.0) and is_equal_approx(color.g, 1.0) and is_equal_approx(color.b, 1.0)
 
-func test_hazard_death_flashes_red_not_neutral() -> bool:
+## V4: death now flashes Palette.HAZARD (the restrained coral-red hazard
+## family — was leftover neon magenta-red from the rejected V1 direction).
+func test_hazard_death_flashes_hazard_family_not_neutral() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig := await _bound_hud(tree)
 	var hud: Control = rig.hud
@@ -61,7 +68,10 @@ func test_hazard_death_flashes_red_not_neutral() -> bool:
 	session.free()
 	hud.queue_free()
 	await tree.process_frame
-	return is_equal_approx(color.r, 1.0) and color.g < 0.5 and color.b > 0.3 and color.b < 0.6
+	return is_equal_approx(color.r, Palette.HAZARD.r) \
+		and is_equal_approx(color.g, Palette.HAZARD.g) \
+		and is_equal_approx(color.b, Palette.HAZARD.b) \
+		and not is_equal_approx(color.r, 1.0) # must not equal NEUTRAL_COLOR (pure white).
 
 ## A death must never leave a stale "next reset is a death" flag lying
 ## around: the retry immediately following die_and_retry() consumes it,

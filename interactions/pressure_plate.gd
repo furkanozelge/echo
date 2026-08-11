@@ -29,8 +29,8 @@ enum ActorFilter { ANY, PLAYER_ONLY, ECHO_ONLY }
 
 const INTERACTIVE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
 const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443) # muted text family.
-const PLAYER_COLOR := Color(0.169, 0.149, 0.133) # matches PlayerVisual — reuses the Player's own solid-fill language.
-const ECHO_MARK_COLOR := Color(0.169, 0.149, 0.133, 0.5) # matches EchoVisual's outline language.
+const PLAYER_COLOR := Palette.PLAYER # matches PlayerVisual — reuses the Player's own solid-fill language.
+const ECHO_MARK_COLOR := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.5) # matches EchoVisual's outline language.
 const PRESS_DURATION := 0.12
 
 var is_active: bool = false

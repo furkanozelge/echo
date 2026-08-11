@@ -7,7 +7,7 @@ extends Node2D
 ## "temporal" — no rings, no halo, no pulse animation beyond that.
 
 @export var body_radius: float = 30.0
-@export var color: Color = Color(0.169, 0.149, 0.133, 0.35) # Player charcoal, reduced opacity.
+@export var color: Color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, Palette.ECHO_ALPHA)
 @export var outline_width: float = 2.5
 
 const TURN_SPEED := 8.0

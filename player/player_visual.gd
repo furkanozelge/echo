@@ -7,10 +7,13 @@ extends Node2D
 ## ambiguous idle movement" means the Player itself never animates when
 ## still.
 ##
-## Colors are DESIGN.md's revised palette: Player #2B2622 (warm charcoal).
+## V4: Player color is now Palette.PLAYER (a cool ink-indigo), not the old
+## warm charcoal — which was nearly the same hue/value as the wall color
+## (#2B2622 vs #282419), a real hierarchy problem once actually compared
+## side by side rather than in isolation. See presentation/palette.gd.
 
 @export var body_radius: float = 30.0
-@export var color: Color = Color(0.169, 0.149, 0.133) # #2B2622
+@export var color: Color = Palette.PLAYER
 
 const TRAIL_LENGTH := 5
 const TRAIL_MIN_SPEED := 60.0

@@ -9,12 +9,15 @@ extends Control
 signal back_to_select_requested ## Player-facing "Levels" button — never gameplay logic, just navigation intent.
 
 const FLASH_DURATION := 0.2
-const LOOP_COMMIT_COLOR := Color(0.384, 0.965, 1.0) # Player/Echo cyan family: "Echo materializing".
-const DEATH_COLOR := Color(1.0, 0.302, 0.427) # Hazard red/magenta family (#FF4D6D).
+## V4 fix: these were leftover neon (cyan/magenta) from the original V1
+## direction the human explicitly rejected as "childish/sci-fi" — never
+## updated when the palette moved to V2/V3/V4. Now Palette-derived.
+const LOOP_COMMIT_COLOR := Palette.PLAYER # "Echo materializing" — matches the Player/Echo family now.
+const DEATH_COLOR := Palette.HAZARD
 const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 
 @onready var _loop_label: Label = $LoopLabel
-@onready var _progress_bar: ProgressBar = $ProgressBar
+@onready var _progress_edge: Control = $ProgressEdge
 @onready var _reset_flash: ColorRect = $ResetFlash
 @onready var _complete_label: Label = $CompleteLabel
 @onready var _complete_panel: Panel = $CompletePanel
@@ -49,7 +52,8 @@ func bind_session(session: GameSession) -> void:
 func _process(_delta: float) -> void:
 	if _session == null:
 		return
-	_progress_bar.value = _session.clock.progress() * 100.0
+	_progress_edge.progress = _session.clock.progress()
+	_progress_edge.queue_redraw()
 
 func _on_loop_committed(_loop_index: int, _recording: PackedVector2Array) -> void:
 	_update_loop_label()
@@ -94,6 +98,20 @@ func _on_level_completed() -> void:
 	_undo_button.visible = false
 	_complete_label.text = _completion_text()
 
+	# V4 fix: this animation was accidentally stranded as dead code after a
+	# `return` inside _completion_text() (unreachable — never ran). Restored
+	# here, its actual intended home.
+	_complete_label.pivot_offset = _complete_label.size / 2.0
+	_complete_label.scale = Vector2(0.7, 0.7)
+	_complete_label.modulate.a = 0.0
+	_complete_panel.modulate.a = 0.0
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(_complete_label, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_complete_label, "modulate:a", 1.0, 0.2)
+	tween.tween_property(_complete_panel, "modulate:a", 1.0, 0.2)
+
 func _completion_text() -> String:
 	var lines: Array[String] = ["Complete"]
 	if _session:
@@ -114,16 +132,6 @@ func _completion_text() -> String:
 				met = false
 			lines.append("Challenge %s" % ("Met" if met else "Missed"))
 	return "\n".join(lines)
-	_complete_label.pivot_offset = _complete_label.size / 2.0
-	_complete_label.scale = Vector2(0.7, 0.7)
-	_complete_label.modulate.a = 0.0
-	_complete_panel.modulate.a = 0.0
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(_complete_label, "scale", Vector2.ONE, 0.25) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_complete_label, "modulate:a", 1.0, 0.2)
-	tween.tween_property(_complete_panel, "modulate:a", 1.0, 0.2)
 
 func _on_reset_feedback() -> void:
 	if _died_this_reset:
