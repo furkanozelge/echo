@@ -30,6 +30,7 @@ var _door_gates: Array[Dictionary] = [] # index-aligned with _doors; Dictionary[
 var _door: Door # convenience: first Door, for the common single-door case.
 var _plate: PressurePlate # convenience: first Plate, for the common single-plate case.
 var _plates: Array[PressurePlate] = [] # V5: index-aligned with definition.plates, for SignalInverter source lookup.
+var _sensors: Array[TimedSensorGate] = [] # V5.1: index-aligned with definition.sensors, for TemporalRouter source lookup.
 var _echo_anchors: Array[EchoAnchor] = [] # V5 new mechanic.
 
 func _build_level() -> void:
@@ -51,6 +52,7 @@ func _build_level() -> void:
 
 	_build_dividers_and_doors()
 	_build_plates()
+	_build_sensors() # before routers: a router may wrap a sensor as its source.
 	_build_toggles()
 	_build_echo_anchors()
 	_build_signal_inverters()
@@ -68,7 +70,6 @@ func _build_level() -> void:
 	_build_lasers()
 	_build_moving_lasers()
 	_build_windows()
-	_build_sensors()
 	_build_one_ways()
 	_build_rotating_hazards()
 	_build_cycling_walls()
@@ -242,7 +243,9 @@ func _build_sync_nodes() -> void:
 ## (branch_a/branch_b) instead of one.
 func _build_routers() -> void:
 	for router_def in definition.routers:
-		if router_def.source_plate_index < 0 or router_def.source_plate_index >= _plates.size():
+		var use_sensor := router_def.source_sensor_index >= 0 and router_def.source_sensor_index < _sensors.size()
+		var use_plate := router_def.source_plate_index >= 0 and router_def.source_plate_index < _plates.size()
+		if not use_sensor and not use_plate:
 			continue
 		var router: TemporalRouter = ROUTER_SCENE.instantiate()
 		router.position = router_def.position
@@ -253,8 +256,13 @@ func _build_routers() -> void:
 			router.get_node("CollisionShape2D").shape = shape
 		add_child(router)
 		register_resettable(router.force_reset)
-		_plates[router_def.source_plate_index].activated.connect(router.on_source_changed.bind(true))
-		_plates[router_def.source_plate_index].deactivated.connect(router.on_source_changed.bind(false))
+		if use_sensor:
+			var sensor := _sensors[router_def.source_sensor_index]
+			sensor.gate_opened.connect(router.on_source_changed.bind(true))
+			sensor.gate_closed.connect(router.on_source_changed.bind(false))
+		else:
+			_plates[router_def.source_plate_index].activated.connect(router.on_source_changed.bind(true))
+			_plates[router_def.source_plate_index].deactivated.connect(router.on_source_changed.bind(false))
 
 		for door_idx in router_def.branch_a_door_indices:
 			_door_gates[door_idx][router] = false
@@ -378,6 +386,7 @@ func _build_sensors() -> void:
 		add_child(sensor)
 		register_resettable(sensor.force_reset)
 		register_hazard(sensor)
+		_sensors.append(sensor)
 
 func _build_one_ways() -> void:
 	for one_way_def in definition.one_ways:

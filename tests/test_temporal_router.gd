@@ -95,3 +95,72 @@ func test_router1_level_builds_router_wired_to_both_branch_doors() -> bool:
 	level.queue_free()
 	await tree.physics_frame
 	return ok
+
+## V5.1: Router can also wrap a Sensor (event-time delayed source) instead
+## of a Plate (live-held source) — a genuinely different temporal thought.
+## Structural check only, same simplification as the Plate-sourced test.
+func test_router2_level_builds_router_wired_to_sensor_source() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var level: Node = load("res://levels/scenes_v5/v5_router2_sensor_source.tscn").instantiate()
+	tree.root.add_child(level)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var router: TemporalRouter = null
+	for child in level.get_children():
+		if child is TemporalRouter:
+			router = child
+	var sensor: TimedSensorGate = null
+	for child in level.get_children():
+		if child is TimedSensorGate:
+			sensor = child
+	var doors: Array[Door] = []
+	for child in level.get_children():
+		if child is Door:
+			doors.append(child)
+
+	var ok: bool = router != null and sensor != null and doors.size() == 1
+
+	level.queue_free()
+	await tree.physics_frame
+	return ok
+
+## The sensor's gate_opened/gate_closed must actually drive the router
+## exactly like a Plate's activated/deactivated would, through the real
+## DataLevelRunner wiring (not just the unit-level on_source_changed
+## calls above) — this is the part that could silently no-op if the
+## signal names or bind order were wrong.
+##
+## v5_router2's actual solution requires flipping the router to branch B
+## BEFORE the sensor's delayed gate opens (branch A intentionally routes
+## nowhere) — the test drives that same sequence, not just the sensor
+## signal in isolation.
+func test_router2_sensor_gate_open_routes_to_branch_b_door() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var level: Node = load("res://levels/scenes_v5/v5_router2_sensor_source.tscn").instantiate()
+	tree.root.add_child(level)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var router: TemporalRouter = null
+	for child in level.get_children():
+		if child is TemporalRouter:
+			router = child
+	var sensor: TimedSensorGate = null
+	for child in level.get_children():
+		if child is TimedSensorGate:
+			sensor = child
+	var door: Door = null
+	for child in level.get_children():
+		if child is Door:
+			door = child
+
+	var door_closed_before: bool = not door.is_open
+	router._flip() # branch A (default, routes nowhere) -> branch B (the door).
+	sensor.gate_opened.emit()
+	await tree.physics_frame
+	var door_open_after: bool = door.is_open
+
+	level.queue_free()
+	await tree.physics_frame
+	return door_closed_before and door_open_after
