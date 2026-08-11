@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 AppSettings="*res://core/app_settings.gd"
+GameAudio="*res://core/game_audio.gd"
+GameHaptics="*res://core/game_haptics.gd"
 
 [display]
 

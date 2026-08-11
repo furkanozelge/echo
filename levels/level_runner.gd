@@ -40,8 +40,14 @@ var _player: CharacterBody2D
 var _echoes: Array[EchoPlayback] = []
 var _hazards: Array[Node] = [] # anything tick-driven via set_tick(): TimedLaser, TimedWindowGate.
 var _resettables: Array[Callable] = []
-var _audio_player: AudioStreamPlayer
 var _hud: Control
+
+## V4.2 Phase 14: End Loop is meaningless on a level with no cooperation —
+## committing an Echo that gates nothing just teaches the wrong lesson.
+## Defaults true (no behavior change for any existing level); only the
+## movement tutorial (l1) sets this false via LevelDefinition. See
+## DataLevelRunner._build_level().
+var loop_control_relevant: bool = true
 
 func _ready() -> void:
 	_session = GameSession.new()
@@ -51,9 +57,6 @@ func _ready() -> void:
 	_session.loop_duration_ticks = loop_duration_ticks
 	add_child(_session)
 	_spawn_player()
-
-	_audio_player = AudioStreamPlayer.new()
-	add_child(_audio_player)
 
 	_session.loop_committed.connect(_on_loop_committed)
 	_session.player_died.connect(_on_player_died)
@@ -69,6 +72,7 @@ func _ready() -> void:
 	_hud.bind_session(_session)
 	_hud.set_echo_par(echo_par)
 	_hud.set_challenge(challenge_max_echoes, challenge_no_death)
+	_hud.set_loop_control_relevant(loop_control_relevant)
 	_hud.pause_requested.connect(func() -> void: pause_requested.emit())
 
 func _physics_process(_delta: float) -> void:
@@ -122,7 +126,8 @@ func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void
 	add_child(echo)
 	echo.set_recording(recording)
 	_echoes.append(echo)
-	_play_tone(660.0, 0.12, 0.35) # Echo materializing.
+	GameAudio.play(&"loop_commit")
+	GameHaptics.pulse(&"loop_commit")
 
 ## Fires before the Player is teleported back to baseline — this is the
 ## last moment _player.global_position is still the actual death spot.
@@ -130,8 +135,8 @@ func _on_player_died() -> void:
 	var burst := DeathBurst.new()
 	burst.global_position = _player.global_position
 	add_child(burst)
-	_play_tone(140.0, 0.18, 0.4) # compact, low — reads as "failure", not "success".
-	Input.vibrate_handheld(60) # single native call; no-op on platforms/devices without it.
+	GameAudio.play(&"hazard_death")
+	GameHaptics.pulse(&"hazard_death")
 
 func _on_loop_reset() -> void:
 	_reset_world_baseline()
@@ -154,7 +159,8 @@ func _on_full_restarted() -> void:
 
 func _on_level_completed() -> void:
 	_player.set_input_enabled(false)
-	_play_tone(880.0, 0.25, 0.4) # resolve chime, higher/longer than the other two cues.
+	GameAudio.play(&"level_complete")
+	GameHaptics.pulse(&"level_complete")
 	if level_id != &"":
 		var bests := PersonalBests.load_or_default()
 		var echo_count := _session.committed_recordings.size()
@@ -162,17 +168,6 @@ func _on_level_completed() -> void:
 		var is_new_best := bests.record_attempt(level_id, echo_count)
 		_hud.show_personal_best(previous_best, is_new_best)
 	level_finished.emit()
-
-## Small causal sound family (loop pulse / Echo materialize / death /
-## completion from DESIGN.md), procedurally generated in code — no
-## external assets, no third-party dependency, no mixing/bus framework.
-## Plate/Door/laser audio cues are intentionally deferred rather than
-## added here "for completeness": these three are the highest-impact
-## events and adding all seven risked exactly the over-scoped audio pass
-## the brief warned against.
-func _play_tone(frequency_hz: float, duration_s: float, volume: float) -> void:
-	_audio_player.stream = ToneGenerator.make_tone(frequency_hz, duration_s, volume)
-	_audio_player.play()
 
 func _reset_world_baseline() -> void:
 	_player.global_position = spawn_position

@@ -1,14 +1,22 @@
 extends RefCounted
 
-## Confirms the real wiring in a real level: each of the three cued
-## events actually assigns a freshly-generated tone to the level's
-## AudioStreamPlayer, not just that ToneGenerator works in isolation.
+## V4.2: audio playback moved from a per-level AudioStreamPlayer to the
+## global GameAudio autoload (core/game_audio.gd) — confirms the real
+## wiring in a real level still actually triggers GameAudio for each of
+## the three original cued events, not just that GameAudio works standalone
+## (see tests/test_game_audio.gd for that).
 
-func _audio_player(level: Node) -> AudioStreamPlayer:
-	for child in level.get_children():
-		if child is AudioStreamPlayer:
-			return child
-	return null
+func _any_pool_player_streaming(before_streams: Array) -> bool:
+	for i in GameAudio._pool.size():
+		if GameAudio._pool[i].stream != before_streams[i]:
+			return true
+	return false
+
+func _snapshot_streams() -> Array:
+	var streams := []
+	for p in GameAudio._pool:
+		streams.append(p.stream)
+	return streams
 
 func test_loop_committed_plays_a_tone() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -17,14 +25,11 @@ func test_loop_committed_plays_a_tone() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var player := _audio_player(level)
-	var before: AudioStream = player.stream
-
+	var before := _snapshot_streams()
 	for i in range(500): # past L1's 480-tick default loop -> commits.
 		await tree.physics_frame
 
-	var after: AudioStream = player.stream
-	var ok: bool = after != null and after != before
+	var ok: bool = _any_pool_player_streaming(before)
 
 	level.queue_free()
 	await tree.physics_frame
@@ -37,7 +42,6 @@ func test_player_died_plays_a_tone() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var player := _audio_player(level)
 	var laser: TimedLaser = null
 	for child in level.get_children():
 		if child is TimedLaser:
@@ -45,12 +49,13 @@ func test_player_died_plays_a_tone() -> bool:
 	var char_player: CharacterBody2D = level.get("_player")
 	char_player.global_position = laser.global_position
 
+	var before := _snapshot_streams()
+	var ok := false
 	for i in range(230): # into ACTIVE; dies in place.
 		await tree.physics_frame
-		if player.stream != null:
+		if _any_pool_player_streaming(before):
+			ok = true
 			break
-
-	var ok: bool = player.stream != null
 
 	level.queue_free()
 	await tree.physics_frame
@@ -63,13 +68,13 @@ func test_level_completed_plays_a_tone() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var player := _audio_player(level)
+	var before := _snapshot_streams()
 	var char_player: CharacterBody2D = level.get("_player")
 	char_player.global_position = Vector2(540, 1080) # L1's EXIT_POSITION.
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var ok: bool = player.stream != null
+	var ok: bool = _any_pool_player_streaming(before)
 
 	level.queue_free()
 	await tree.physics_frame
