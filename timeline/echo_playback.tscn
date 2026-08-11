@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://c1n8v3q6y6t5o"]
+[gd_scene load_steps=5 format=3 uid="uid://c1n8v3q6y6t5o"]
 
 [ext_resource type="Script" path="res://timeline/echo_playback.gd" id="1_playback"]
 [ext_resource type="Script" path="res://timeline/echo_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://timeline/echo_final_marker.gd" id="3_marker"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_echo"]
 radius = 32.0
@@ -19,3 +20,6 @@ shape = SubResource("CircleShape2D_echo")
 
 [node name="EchoVisual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
+
+[node name="FinalMarker" type="Node2D" parent="."]
+script = ExtResource("3_marker")

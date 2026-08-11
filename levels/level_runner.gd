@@ -30,6 +30,9 @@ const ROOM_FILL_COLOR := Color(0.988, 0.980, 0.965) # DESIGN.md V3 surface — n
 
 var spawn_position: Vector2 = Vector2.ZERO
 var echo_par: int = -1 # -1 = no par authored; set by subclasses/_build_level() before _ready() binds the HUD.
+var level_id: StringName = &"" # empty = no stable id (e.g. Mechanic Lab) -> personal bests skipped.
+var challenge_max_echoes: int = -1
+var challenge_no_death: bool = false
 
 var _session: GameSession
 var _player: CharacterBody2D
@@ -37,6 +40,7 @@ var _echoes: Array[EchoPlayback] = []
 var _hazards: Array[Node] = [] # anything tick-driven via set_tick(): TimedLaser, TimedWindowGate.
 var _resettables: Array[Callable] = []
 var _audio_player: AudioStreamPlayer
+var _hud: Control
 
 func _ready() -> void:
 	_session = GameSession.new()
@@ -60,10 +64,11 @@ func _ready() -> void:
 
 	var ui_root := UI_ROOT_SCENE.instantiate()
 	add_child(ui_root)
-	var hud: Control = ui_root.get_node("SafeAreaRoot/HUD")
-	hud.bind_session(_session)
-	hud.set_echo_par(echo_par)
-	hud.back_to_select_requested.connect(func() -> void: exit_requested.emit())
+	_hud = ui_root.get_node("SafeAreaRoot/HUD")
+	_hud.bind_session(_session)
+	_hud.set_echo_par(echo_par)
+	_hud.set_challenge(challenge_max_echoes, challenge_no_death)
+	_hud.back_to_select_requested.connect(func() -> void: exit_requested.emit())
 
 func _physics_process(_delta: float) -> void:
 	_session.advance_tick(_player.global_position)
@@ -98,6 +103,17 @@ func register_resettable(callable: Callable) -> void:
 ## expose set_tick(tick: int).
 func register_hazard(hazard: Node) -> void:
 	_hazards.append(hazard)
+
+## Read-only accessors for dev tooling (debug_timeline_inspector.gd) — kept
+## intentionally narrow rather than exposing _hazards/_session directly.
+func get_hazards() -> Array[Node]:
+	return _hazards
+
+func get_hazard_count() -> int:
+	return _hazards.size()
+
+func get_session() -> GameSession:
+	return _session
 
 func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:
 	_reset_world_baseline()
@@ -138,6 +154,12 @@ func _on_full_restarted() -> void:
 func _on_level_completed() -> void:
 	_player.set_input_enabled(false)
 	_play_tone(880.0, 0.25, 0.4) # resolve chime, higher/longer than the other two cues.
+	if level_id != &"":
+		var bests := PersonalBests.load_or_default()
+		var echo_count := _session.committed_recordings.size()
+		var previous_best := bests.get_best(level_id)
+		var is_new_best := bests.record_attempt(level_id, echo_count)
+		_hud.show_personal_best(previous_best, is_new_best)
 	level_finished.emit()
 
 ## Small causal sound family (loop pulse / Echo materialize / death /

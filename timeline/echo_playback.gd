@@ -6,6 +6,7 @@ extends Area2D
 ## GameSession's clock. No AI, no solid collision (Area2D by construction).
 
 @onready var _visual: Node2D = $EchoVisual
+@onready var _final_marker: Node2D = $FinalMarker
 
 var _frames: PackedVector2Array = PackedVector2Array()
 
@@ -27,6 +28,12 @@ func set_tick(tick: int) -> void:
 		return
 	var idx: int = clampi(tick, 0, _frames.size() - 1)
 	position = _frames[idx]
+	# Keep _final_marker's GLOBAL position pinned at the recording's last
+	# frame regardless of where this node (the current-tick position) is.
+	# Guarded: some tests instantiate EchoPlayback.new() directly without
+	# ever entering the tree, so @onready children never resolve.
+	if _final_marker:
+		_final_marker.position = _frames[_frames.size() - 1] - position
 
 func frame_count() -> int:
 	return _frames.size()

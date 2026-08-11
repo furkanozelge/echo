@@ -26,6 +26,10 @@ const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 var _session: GameSession
 var _died_this_reset: bool = false
 var _echo_par: int = -1 ## -1 = not authored for this level; see set_echo_par().
+var _previous_best: int = -1 ## -1 = no personal best existed before this attempt.
+var _is_new_best: bool = false
+var _challenge_max_echoes: int = -1 ## -1 = no challenge authored for this level.
+var _challenge_no_death: bool = false
 
 func bind_session(session: GameSession) -> void:
 	_session = session
@@ -68,6 +72,21 @@ func _on_full_restarted() -> void:
 func set_echo_par(par: int) -> void:
 	_echo_par = par
 
+## PHASE 5 — level-specific challenge (informational only, never gates
+## progression): a level may optionally author a max-Echo and/or no-death
+## target. Evaluated once at completion against the same session data the
+## mastery indicators already read.
+func set_challenge(max_echoes: int, no_death: bool) -> void:
+	_challenge_max_echoes = max_echoes
+	_challenge_no_death = no_death
+
+## PHASE 4 — called by LevelRunner right before level_completed's own
+## _on_level_completed runs, with the PersonalBests state from just before
+## this attempt was recorded.
+func show_personal_best(previous_best: int, is_new_best: bool) -> void:
+	_previous_best = previous_best
+	_is_new_best = is_new_best
+
 func _on_level_completed() -> void:
 	_complete_label.visible = true
 	_complete_panel.visible = true
@@ -78,11 +97,22 @@ func _on_level_completed() -> void:
 func _completion_text() -> String:
 	var lines: Array[String] = ["Complete"]
 	if _session:
+		var used: int = _session.committed_recordings.size()
 		if _echo_par >= 0:
-			var used: int = _session.committed_recordings.size()
 			lines.append("%d Echo%s (par %d)" % [used, "" if used == 1 else "es", _echo_par])
 		if not _session.had_death_this_attempt:
 			lines.append("No Death")
+		if _is_new_best:
+			lines.append("New Best: %d Echo%s" % [used, "" if used == 1 else "es"])
+		elif _previous_best >= 0:
+			lines.append("Best: %d Echo%s" % [_previous_best, "" if _previous_best == 1 else "es"])
+		if _challenge_max_echoes >= 0 or _challenge_no_death:
+			var met := true
+			if _challenge_max_echoes >= 0 and used > _challenge_max_echoes:
+				met = false
+			if _challenge_no_death and _session.had_death_this_attempt:
+				met = false
+			lines.append("Challenge %s" % ("Met" if met else "Missed"))
 	return "\n".join(lines)
 	_complete_label.pivot_offset = _complete_label.size / 2.0
 	_complete_label.scale = Vector2(0.7, 0.7)
