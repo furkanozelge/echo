@@ -16,6 +16,8 @@ extends Node2D
 const LEVEL_SELECT_SCENE: PackedScene = preload("res://ui/level_select.tscn")
 const MECHANIC_LAB_SCENE: PackedScene = preload("res://levels/scenes_lab/mechanic_lab.tscn")
 const PROTOTYPE_SELECT_SCENE: PackedScene = preload("res://ui/prototype_select.tscn")
+const DEBUG_INSPECTOR_SCENE: PackedScene = preload("res://ui/debug_timeline_inspector.tscn")
+const ANOMALOUS_ECHO_LAB_SCENE: PackedScene = preload("res://levels/experiments/anomalous_echo_lab.tscn")
 const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
 
 var _progress: CampaignProgress
@@ -37,6 +39,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_mechanic_lab() # dev-only: not part of the player-facing campaign flow.
 	elif event.keycode == KEY_F7:
 		_open_prototype_select() # dev-only jump list into Campaign v3's prototype pool.
+	elif event.keycode == KEY_F6:
+		_toggle_debug_inspector() # dev-only read-only timeline/mechanic-state overlay.
+	elif event.keycode == KEY_F5:
+		_open_experiment_scene(ANOMALOUS_ECHO_LAB_SCENE) # dev-only, deliberately not in Prototype Select — see BACKLOG.md.
 
 ## Mobile lifecycle policy: pause the whole tree on real backgrounding,
 ## unpause on return. This is deliberately the simplest safe option — it
@@ -108,11 +114,41 @@ func _open_mechanic_lab() -> void:
 	_current_level = lab
 	add_child(lab)
 
+## PHASE 26 — dev-only debug timeline inspector: one persistent overlay
+## instance, toggled by F6, re-attached to whatever level is currently
+## running each time it's shown. Never visible unless explicitly toggled.
+var _debug_inspector: CanvasLayer = null
+
+func _toggle_debug_inspector() -> void:
+	if _debug_inspector == null:
+		_debug_inspector = DEBUG_INSPECTOR_SCENE.instantiate()
+		add_child(_debug_inspector)
+	_debug_inspector.visible = not _debug_inspector.visible
+	if _debug_inspector.visible and _current_level is LevelRunner:
+		var runner: LevelRunner = _current_level
+		_debug_inspector.attach(runner, runner.get_session())
+
 func _close_mechanic_lab(lab: Node) -> void:
 	if _current_level == lab:
 		_current_level = null
 	lab.queue_free()
 	_show_select()
+
+## Generic dev-only sandbox opener shared by anything that (like the
+## Mechanic Lab) needs to bypass CampaignRegistry/CampaignProgress
+## entirely and just tear down cleanly back to select when finished/exited.
+func _open_experiment_scene(scene: PackedScene) -> void:
+	if _select:
+		_select.queue_free()
+		_select = null
+	if _current_level:
+		_current_level.queue_free()
+		_current_level = null
+	var experiment: Node = scene.instantiate()
+	experiment.level_finished.connect(func() -> void: _close_mechanic_lab(experiment))
+	experiment.exit_requested.connect(func() -> void: _close_mechanic_lab(experiment))
+	_current_level = experiment
+	add_child(experiment)
 
 ## Phase 11/15 — dev-only entry into Campaign v3's prototype pool. Same
 ## bypass-CampaignProgress reasoning as the Mechanic Lab: these are
