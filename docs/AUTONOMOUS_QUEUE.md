@@ -10,11 +10,15 @@ production readiness.
 (empty — see NEXT)
 
 ## NEXT
-- Core 13-frame storyboard: blocked on not having a scripted movement
-  driver — `screenshot_capture.gd` only captures static initial state.
-  Building one is real work: needs to drive PlayerController input
-  programmatically across a loop boundary, not just wait N frames.
-- Echo-crossing-MovingObstacle capture: needs the scripted driver above.
+- Extend the scripted driver's route to a true ~13-beat sequence
+  matching the brief's exact wording, ideally on a level with an
+  Echo-ONLY interaction (not the ANY-actor Plate l4 uses) so "Echo
+  reaches an Echo-specific interaction / interaction accepts Echo" is
+  literally true, not just close. The current 7-beat run already proves
+  the tool and the core fantasy end-to-end (see commit 887ceb8) — this
+  is refinement, not a blocker anymore.
+- Echo-crossing-MovingObstacle capture: now achievable with the driver
+  (adapt the route to a MovingObstacle level instead of l4).
 - World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
 - Router+Sync or Router+OneWay: a third router level if a genuinely new
   thought turns up (router1=live-held Plate, router2=delayed Sensor —
@@ -23,6 +27,14 @@ production readiness.
 ## RESOLVED THIS PASS (cont'd 5)
 - Temporal Router generalized to wrap a Sensor source, not just a Plate
   (v5_router2_sensor_source, 14th V5 level) — see git log 6f2f806.
+- Scripted gameplay driver built and verified for real (not just "runs
+  without error" — actually read the output frames): drives real touch
+  input through a full loop boundary on l4_first_cooperation, captured
+  7 real story beats culminating in genuine level completion. This was
+  the single largest remaining blocker (deferred across multiple prior
+  sessions) for the mandatory core storyboard and any Echo-crossing-
+  hazard capture. See commit 887ceb8,
+  dev_tools/scripted_playthrough_capture.gd.
 
 ## LATER
 - Difficulty metadata pass on the existing 26-level campaign (currently
