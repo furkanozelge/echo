@@ -2,6 +2,49 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## Art Direction V4 (candidate — supersedes V3's Player/HUD/Exit specifics)
+
+**This is a candidate for human visual review, not an approved direction.**
+Human gates (visual approval, real-device feel, "does this look desirable
+to play") remain explicitly open — see STATUS.md.
+
+V4 keeps V3's core principles (editorial minimalism + kinetic geometry,
+bold ink walls, motion over light) and fixes three concrete problems
+found by actually comparing elements side by side in the real runtime,
+not just reading hex values in isolation:
+
+1. **Player/wall hierarchy bug**: Player (`#2B2622`) and the wall boundary
+   (`#282419`) were nearly the same warm-near-black hue and value —
+   genuinely hard to tell apart at a glance despite being documented as
+   "Player must be the unambiguous visual hero." Player is now a distinct
+   **cool ink-indigo** (`#232942`, see `presentation/palette.gd`), same
+   "confident near-black" weight, but a different hue family from the
+   warm-brown wall ink — hierarchy through hue, not just darkness.
+2. **Leftover neon HUD colors**: `LOOP_COMMIT_COLOR`/`DEATH_COLOR` in
+   `ui/hud.gd` were still literal cyan (`#62F6FF`) and neon magenta-red
+   (`#FF4D6D`) — remnants of the V1 direction explicitly rejected as
+   "childish sci-fi," never updated across V2/V3. Now derived from
+   `Palette.PLAYER`/`Palette.HAZARD`.
+3. **Generic destination icon**: Exit was a plain concentric-circle
+   "target/bullseye," explicitly the kind of generic-technical imagery
+   the product target rejects. Replaced with an APERTURE — two square
+   frames offset in rotation at idle, aligning into one resolved shape
+   the instant the Player arrives (see Exit section below).
+
+V4 also introduces `presentation/palette.gd` — a small centralized token
+file (not a framework) new/edited presentation code references, so colors
+stop drifting per-file. Existing untouched scripts keep matching local
+consts rather than being churned wholesale this pass.
+
+**Deliberately NOT done in V4** (see STATUS.md for full list): mechanic
+visual-verb redesigns (Plate/Door/Toggle/Sensor/Window/One-way/hazards
+were spot-checked and judged already adequate from prior sessions — no
+changes), background texture/depth treatment, chapter accent colors, a
+title/home screen (Level Select's own header already serves this role —
+see Phase 19 reasoning in STATUS.md), pause/settings overlay, audio/
+haptic pass, formal accessibility audit, safe-area multi-device testing.
+These are real gaps, not accidentally skipped — flagged for a future pass.
+
 ## Art Direction V3 (revised again — supersedes the beige/muted minimalist pass)
 V1 (neon/cyan-on-black) was rejected as childish sci-fi. V2 (beige/muted
 minimalism) fixed that but was judged "cleaner, but still not compelling" —
@@ -46,8 +89,8 @@ random values per scene.
 - Background `#F6F2E6` (warm near-white, brighter than V2's beige)
 - Surface (room/board fill) `#FCFAF6` (near-white, high contrast against ink boundary)
 - Boundary/wall `#282419` (bold ink — the V3 change; was a muted low-contrast stone line in V2)
-- Player `#2B2622` (near-black warm charcoal — reads instantly as "the token")
-- Echo: Player color at ~30% opacity, outline-first (not full fill)
+- Player `#232942` (V4: cool ink-indigo — was `#2B2622`, nearly identical to the wall color; see Art Direction V4 above)
+- Echo: Player color at ~35% opacity, outline-first (not full fill)
 - Interactive accent (Pressure Plate / Door) `#D98E4C` (muted warm amber/terracotta)
 - Toggle/Timed Window accent `#32699F` (restrained cobalt — the "flip/pulse" family, distinct from Plate/Door's amber)
 - Hazard `#D1524A` (restrained coral-red, unmistakable but not neon)
@@ -87,11 +130,14 @@ Closed: an obvious flat barrier — no sci-fi treatment.
 Open: obviously retracts/moves away; logical collision and presentation agree.
 The Plate→Door causal link should be legible without effects "shouting."
 
-### Exit
-A clear, simple destination symbol — e.g. a concentric target/goal ring
-rendered flat, no glow, no idle bloom. Extremely subtle idle motion (a slow,
-small scale breathing) is enough. Completion reads through scale/fade/shape
-response, not an energy burst.
+### Exit (V4: aperture, not a target ring)
+The old concentric-circle "target/bullseye" read as generic technical
+imagery. V4 replaces it with an APERTURE — two square frames offset in
+rotation, idle motion is a slow breathing of that offset (not a spin),
+and reaching the Exit tweens the offset to zero: the two frames visibly
+become one aligned shape, with a small filled core resolving at the
+center. No glow, no burst — "Player + destination = resolved
+composition," not an energy effect. See `interactions/exit.gd`.
 
 ### Hazards (TimedLaser / timed barrier)
 Visually reinterpreted as a clean timing barrier, not a sci-fi weapon:

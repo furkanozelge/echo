@@ -3,59 +3,70 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**Campaign curation complete.** The 38-level Campaign v2 + v3 prototype pool has been curated
-into a 26-level candidate final campaign. `main.tscn` now boots into `CampaignRegistryFinal`
-(`levels/campaign_registry_final.gd`) instead of Campaign v2. Nothing was deleted — v1, v2, and
-the full v3 pool remain intact and dev-reachable (F7 Prototype Select, F8 Mechanic Lab).
+**V4 visual/game-feel candidate implemented.** Not approved — human visual gates remain open
+(see below). This pass fixed real, concrete presentation problems found by actually comparing
+elements in the running game, rather than a wholesale re-theme: Player/wall color collision,
+leftover neon HUD flash colors, a generic Exit icon, a dead completion animation, and a Level
+Select stylebox bug. `presentation/palette.gd` centralizes the token set going forward.
 
 ## This Session
-- **26 levels selected, 6 chapters** (THE ECHO / CHANGING THE WORLD / TIMING / ROUTES / THE WORLD
-  MOVES / MANY SELVES) from the 38-candidate pool, reusing existing already-tested scene files by
-  selection and reorder — no new level geometry authored.
-- **Mechanic roles assigned**: CORE (Plate/Toggle/Door/Exit/actor filter), SECONDARY (Window/
-  Sensor/One-Way/static laser), ADVANCED (sequence/OR/MovingLaser/RotatingHazard/CyclingWall/
-  MovingObstacle — each capped at exactly ONE main-campaign showing), MASTERY-ONLY (manual
-  commit/undo/par/no-death/personal best), EXPERIMENTAL (kept fully out: persistent state,
-  Anomalous Echo, Daily Challenge, procedural).
-- **12 levels moved to an optional/advanced bucket** (not cut — still playable via Prototype
-  Select), each with a specific written reason (redundant geometry, redundant thought, or simply
-  not essential-path).
-- **Spatial repetition caught and reduced**: the "notch pocket" archetype was reused 4× across
-  the full pool; the final campaign keeps exactly 2 of those 4 (different mechanics each).
-- **`CampaignProgress`/`ui/level_select.gd` rewired** from `CampaignRegistryV2` to
-  `CampaignRegistryFinal` — safe via the registry's existing unknown-id sanitization, no bespoke
-  migration code needed.
+- **Player/wall hierarchy bug fixed**: Player was `#2B2622`, wall was `#282419` — nearly the same
+  warm-near-black hue/value, genuinely hard to tell apart. Player is now `#232942`, a cool
+  ink-indigo — same weight, different hue family. Propagated to Echo, EchoFinalMarker,
+  PressurePlate's actor-filter marks.
+- **Leftover neon fixed**: `ui/hud.gd`'s loop-commit/death flash colors were still literal cyan
+  and neon magenta-red from the V1 direction explicitly rejected as "childish sci-fi" — never
+  updated across V2/V3. Now Palette-derived. Two tests that had hardcoded the neon values as
+  "correct" were updated to match the fix (they were asserting the bug).
+- **Exit redesigned**: generic concentric-circle "target" replaced with an aperture — two square
+  frames offset in rotation at idle, aligning into one shape on completion.
+- **Dead-code bug fixed**: the completion label's scale/fade-in tween was stranded after a
+  `return` statement in the wrong function (a stale refactor artifact) and never actually ran —
+  `visible` flipped true instantly with zero animation. Restored to its intended location; added
+  a regression test.
+- **HUD progress bar replaced**: generic Godot `ProgressBar` pill replaced with a custom-drawn
+  thin top-edge line (`ui/progress_edge.gd`), fill color tied to Player identity.
+- **Level Select redesigned**: grouped by campaign chapter (reusing the Prototype Select grouping
+  pattern), locked/available/completed now read as distinct card states (border+fill), not just
+  font color. Found and fixed a real bug in the process: `Button.flat = true` was silently
+  suppressing the custom StyleBoxFlat overrides entirely — confirmed via screenshot before/after.
+- Mechanic visual verbs (Plate/Door/Toggle/Sensor/Window/One-way/hazards) were spot-checked and
+  judged already adequate from prior sessions — no changes made there this pass.
+
+## Deliberately NOT done this session (real gaps, not oversights)
+Title/home screen (Level Select's own header currently serves this role), pause/settings overlay
+(no in-game Pause button exists yet), audio pass, haptic pass, formal accessibility audit,
+background texture/depth treatment, chapter accent colors, multi-device safe-area testing,
+mechanic visual-verb redesign (judged unnecessary this pass).
 
 ## Last Verified
-- `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **177/177 pass**, unchanged count (this
-  pass was selection/reorder/wiring, not new gameplay contracts — the existing campaign-controller
-  integration test now exercises the real level1->completion->level2 transition through the new
-  registry and passed).
-- Real (non-headless) screenshot of `main.tscn` booting into Level Select: shows all 26 levels,
-  only level 1 unlocked, no stderr.
+- `godot --headless --path . --import --quit`: clean (registers `Palette`).
+- `godot --headless --path . --script tests/run_tests.gd`: **178/178 pass** (was 177; +1 new
+  regression test for the completion-animation dead-code bug; 2 pre-existing tests fixed to stop
+  asserting the neon-color bug as correct behavior).
+- Real (non-headless) screenshots of L1, L3 (Echo level), and Level Select (before/after the
+  flat=true fix) — all confirm the described changes actually render, not just compile.
 
 ## Current Blockers
-None technical. As flagged in `docs/CAMPAIGN.md`, three specific levels/areas are marked for a
-human second look before a second cut pass: `v3_l17` (weakest thought in the main campaign),
-`v3_l12` (routing capstone density), and Chapter 4's overall size (5 levels).
+None technical.
 
 ## Human Validation Pending
-- [H] **Play the 26-level candidate campaign start to finish** — this is the actual test of
-  whether curation worked; nothing here has been played by a human yet.
-- [H] Visual approval, M1 phone feel — unchanged, still open.
-- [H] Does the optional/advanced bucket contain anything that should actually be promoted back in?
+- [H] **Does V4 actually look/feel better?** — this is the whole point of the session; nothing
+  here is self-certified as approved.
+- [H] Real-device feel, campaign fun/variety — unchanged, still open.
+- [H] The gaps listed above (pause/settings, audio, haptics, accessibility, title screen) remain
+  genuinely unbuilt, not just unapproved.
 
 ## Next Recommended Step
-Play `CampaignRegistryFinal` L1 -> L26 as one continuous experience. Specifically judge: does L4
-still land as the first aha, does the Chapter 3 Sensor pair (L9-10) read as sensible delayed
-timing or confusing, does the Chapter 4 Routes capstone (L15) feel dense or rich, and does L26
-(the final capstone) feel like a satisfying close. Only after that should a second cut pass or
-visual redesign begin.
+Look at the real running game (not just these screenshots): does Player read as clearly separate
+from the walls now? Does the new Exit feel more like a destination than a target? Does Level
+Select feel like part of the game rather than a debug menu? If V4 lands, the next major piece is
+the pause/settings overlay (Phase 18) since no in-game Pause control exists at all yet.
 
 ## Notes
-- `CampaignRegistryFinal.ORDER`/`SCENES` reuse the ORIGINAL v2_*/v3_* level ids and scene paths
-  directly — no renamed files, no duplicated content.
+- `presentation/palette.gd` is the new source of truth for shared colors — reference it in new/
+  edited presentation code rather than hardcoding hex values.
+- `Button.flat = true` suppresses custom `stylebox_override`s in this Godot version — set
+  `flat = false` when a button needs a visible custom card/background.
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
-- A `Control` needs a `Control`/`CanvasLayer` ancestor to size itself against the viewport.
 - Local git repo; not pushed anywhere (per instructions).
