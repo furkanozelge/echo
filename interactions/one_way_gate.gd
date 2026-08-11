@@ -33,29 +33,31 @@ func _ready() -> void:
 	var dir := passable_direction.normalized()
 	_collision.rotation = atan2(dir.x, -dir.y)
 
+## V4.3 redesign: a plain arrow-glyph-on-a-wall read as exactly the
+## generic "wall with an arrow" the product direction rejects (confirmed
+## via a real Mechanic Lab capture this pass, not just a documented risk).
+## Direction is now INTRINSIC to the silhouette — a row of diagonally
+## slanted louvers/fins, all tilted the same way through the barrier, the
+## same visual grammar as a real one-way vent or turnstile grate. No
+## glyph reading required: the barrier's own shape implies "flow this way."
 func _draw() -> void:
 	draw_rect(Rect2(-size / 2.0, size), WALL_COLOR)
-	_draw_direction_arrows()
+	_draw_louvers()
 
-## Arrows drawn along the passable axis, pointing the way through —
-## the ONLY visual cue distinguishing this from an ordinary wall, so it
-## must read clearly at a glance (DESIGN.md: no hidden rules).
-func _draw_direction_arrows() -> void:
+func _draw_louvers() -> void:
 	var dir := passable_direction.normalized()
 	var perp := dir.orthogonal()
-	var count := maxi(1, int(size.length() / 90.0))
-	var span := size.project(perp).length() if perp.x != 0.0 or perp.y != 0.0 else size.x
-	span = maxf(size.x, size.y) * 0.7
+	var span := maxf(size.x, size.y) * 0.82
+	var thickness := minf(size.x, size.y)
+	var count := maxi(3, int(span / 30.0))
+	var fin_len := thickness * 1.35
+	# Tilted 55% toward `dir`, 40% across `perp` — a diagonal slat, not a
+	# perpendicular bar and not a glyph. Every fin leans the same way, so
+	# the barrier as a whole reads as one directional grain.
+	var tilt := (dir * 0.55 + perp * 0.42).normalized()
 	for i in range(count):
 		var t := (float(i) + 0.5) / float(count) - 0.5
 		var center := perp * t * span
-		_draw_arrow(center, dir)
-
-func _draw_arrow(center: Vector2, dir: Vector2) -> void:
-	var len := 14.0
-	var tip := center + dir * len
-	var back := center - dir * len
-	var wing := dir.orthogonal() * (len * 0.6)
-	draw_line(back, tip, ARROW_COLOR, 4.0, true)
-	draw_line(tip, tip - dir * (len * 0.7) + wing, ARROW_COLOR, 4.0, true)
-	draw_line(tip, tip - dir * (len * 0.7) - wing, ARROW_COLOR, 4.0, true)
+		var p1 := center - tilt * (fin_len / 2.0)
+		var p2 := center + tilt * (fin_len / 2.0)
+		draw_line(p1, p2, ARROW_COLOR, 5.0, true)

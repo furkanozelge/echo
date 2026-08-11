@@ -27,10 +27,18 @@ signal closed
 
 const CLOSED_COLOR := Color(0.612, 0.494, 0.325)
 const OPEN_COLOR := Color(0.851, 0.557, 0.298, 0.35) # faint outline only while open — still visible, clearly not solid.
+const SLIDE_DURATION := 0.2 # matches Door's DESIGN.md motion timing.
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
 var is_open: bool = false
+## V4.3 Phase 9: was an instant color/fill swap at the tick boundary — a
+## binary snap read as a hazard flicker, not "world geometry retracting."
+## Now slides two panels apart/together exactly like Door, so CyclingWall
+## reads as the same WORLD family as Door rather than its own thing.
+## Presentation-only: collision state is still a pure function of tick via
+## set_tick(), never delayed by this tween.
+var _open_amount: float = 0.0
 
 func _ready() -> void:
 	var shape := RectangleShape2D.new()
@@ -48,6 +56,12 @@ func set_tick(tick: int) -> void:
 		return
 	is_open = should_be_open
 	_collision.set_deferred("disabled", is_open) # see door.gd: must defer, never set synchronously mid-physics-step.
+	if is_inside_tree():
+		var tween := create_tween()
+		tween.tween_property(self, "_open_amount", 1.0 if is_open else 0.0, SLIDE_DURATION) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_open_amount = 1.0 if is_open else 0.0
 	if is_open:
 		opened.emit()
 	else:
@@ -55,7 +69,14 @@ func set_tick(tick: int) -> void:
 
 func _draw() -> void:
 	var half := size / 2.0
-	if is_open:
-		draw_rect(Rect2(-half, size), OPEN_COLOR)
-	else:
-		draw_rect(Rect2(-half, size), CLOSED_COLOR)
+	var panel_w := half.x
+	var slide := _open_amount * (panel_w + 16.0)
+	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, size.y))
+	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, size.y))
+	if _open_amount > 0.0:
+		draw_rect(Rect2(-half, size), Color(OPEN_COLOR.r, OPEN_COLOR.g, OPEN_COLOR.b, OPEN_COLOR.a * _open_amount))
+
+func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
+	if panel_size.x <= 0.5:
+		return
+	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)

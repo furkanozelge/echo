@@ -22,6 +22,7 @@ signal player_killed
 
 const ACTIVE_COLOR := Color(0.82, 0.322, 0.29, 0.95) # DESIGN.md hazard #D1524A.
 const PIVOT_COLOR := Color(0.157, 0.137, 0.114) # ink, reads as machinery, not a threat itself.
+const SWEEP_HINT_COLOR := Color(0.82, 0.322, 0.29, 0.08) # V4.3: faint danger-zone ring, not a full overlay.
 
 var _t: float = 0.0
 
@@ -50,7 +51,12 @@ func set_tick(tick: int) -> void:
 	var phase := float(tick % period_ticks) / float(period_ticks)
 	rotation = phase * TAU
 
+## V4.3 Phase 8: a faint full-circle ring at the arm's radius — the
+## "this whole region sweeps through danger" hint the brief asks for,
+## without a giant opaque future-path overlay (DESIGN.md: no glow, no
+## decoration that competes with the arm itself).
 func _draw() -> void:
+	draw_arc(Vector2.ZERO, arm_length, 0.0, TAU, 48, SWEEP_HINT_COLOR, 3.0)
 	draw_circle(Vector2.ZERO, 10.0, PIVOT_COLOR)
 	for i in arm_count:
 		var arm_angle := (TAU / arm_count) * i
