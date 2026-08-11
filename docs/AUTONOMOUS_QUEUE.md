@@ -41,13 +41,31 @@ production readiness.
   corridor (si4).
 - V5 candidate pool total: 12 levels (was 9 at start of this pass).
 
+## RESOLVED THIS PASS (cont'd)
+- CyclingWall re-verified via screenshot: two solid wood-tone panels
+  sliding apart (matches Door's motion language, distinct hazard-vs-
+  architecture color), faint open-state outline. No redesign needed.
+- MovingObstacle re-verified via screenshot: ink-colored solid block +
+  matching-width faint trail — reads as neutral world geometry, not a
+  hazard. No redesign needed. (Echo-crossing-it capture still not done —
+  needs a scripted movement driver, see NEXT.)
+- Home screen primary button: gave the "Continue"/"Start" button one
+  square-cut corner (bottom-left, corner_radius 2 vs 16 elsewhere)
+  instead of uniform rounding — a small, real, screenshot-verified nod to
+  the Player token's own asymmetric faceted silhouette, addressing the
+  brief's "avoid generic rounded-rectangle SaaS buttons" note. See
+  ui/home.gd `_style_primary_button()`.
+
 ## NEXT
-- CyclingWall / MovingObstacle visual completion — NOT yet re-verified
-  this pass (only hazard family was). Read the scripts, screenshot
-  against real levels, judge.
+- Level Select / Pause / Settings / CampaignComplete: NOT yet re-screenshotted
+  this pass — home.tscn screenshotted cleanly standalone, but
+  level_select.tscn rendered blank when instantiated standalone (it
+  likely needs populate() called by campaign_controller.gd, not just bare
+  instantiation) — screenshotting it meaningfully needs either a small
+  dev harness that feeds it real CampaignProgress data, or capturing
+  through the real navigation flow instead of a bare scene load.
 - Core 13-frame storyboard: still blocked on not having a scripted
   movement driver.
-- V5 UI pass (Home/LevelSelect/Pause/Settings/CampaignComplete).
 
 ## LATER
 - World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).

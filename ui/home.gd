@@ -48,9 +48,14 @@ func _style_primary_button() -> void:
 	_continue_button.flat = false # see Level Select's flat=true gotcha, STATUS.md Notes.
 	var style := StyleBoxFlat.new()
 	style.bg_color = Palette.PLAYER
+	# V5.1: one corner cut square instead of uniformly rounded — a faint
+	# echo of the Player token's own asymmetric faceted silhouette (its
+	# concave back notch), so the app's one dominant button carries a hint
+	# of the game's visual DNA instead of reading as a generic rounded-rect
+	# SaaS button.
 	style.corner_radius_top_left = 16
 	style.corner_radius_top_right = 16
-	style.corner_radius_bottom_left = 16
+	style.corner_radius_bottom_left = 2
 	style.corner_radius_bottom_right = 16
 	_continue_button.add_theme_stylebox_override("normal", style)
 	_continue_button.add_theme_stylebox_override("hover", style)
