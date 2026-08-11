@@ -79,6 +79,16 @@ short of the brief's Phase 60 ask ("mechanics are designed as complete
 interactions" before campaign work) because the session's effort budget
 went to the visual/causal-language work instead.
 
+**UPDATE (V5.1 session): all three accepted candidates are now
+implemented, not just designed.** Echo Anchor and Signal Inverter shipped
+in the V5 main pass; **Sync Node shipped in this V5.1 pass** — full
+gameplay (deterministic tick-window, Player via `body_entered`/Echo via
+`area_entered` for structural actor distinctness), visual (two-half
+ActorMark motif), audio/haptic, reset, 7 unit tests, 3 prototype levels
+(`v5_sync1/2/3`). The "cautiously" qualifier held up: no determinism
+issues found. A fourth candidate, Temporal Router, was NOT evaluated or
+implemented this pass — still open.
+
 ## High-Value Experiments — resolved in the breadth-first prototype session
 - **Early rewind/manual commit:** **ACCEPTED, prototyped.** `GameSession.commit_loop()`
   reused verbatim, just called from a HUD button instead of the clock — see

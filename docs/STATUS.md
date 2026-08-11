@@ -3,70 +3,87 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**V5 main implementation pass complete.** Not approved. Substantial body
-of work across Player/Echo/Door/Plate/Toggle/Window/Exit visual redesign,
-two fully-implemented new mechanics (Echo Anchor, Signal Inverter), and a
-5-level candidate batch — explicitly NOT re-triaged into another narrow
-slice per this session's own instruction. See DESIGN.md's "V5 Main
-Implementation Pass" section for the full breakdown including what was
-NOT done (hazard family/CyclingWall/MovingObstacle not re-touched, Sync
-Node not implemented, only 5 of a suggested 10-16 levels built).
+**V5.1 pass complete.** Not approved. Extends the V5 main pass: a
+reusable ActorMark component, Sensor redesign, a fully-implemented Sync
+Node (third new V5 mechanic), and the candidate level pool grown 5→9.
+Explicitly NOT re-triaged into "one visual system + Sync Node" per this
+session's own instruction — see DESIGN.md's V5.1 section for the full
+breakdown including what was NOT done (still large: hazard
+family/CyclingWall/MovingObstacle, UI V5 pass, storyboard capture,
+difficulty pass on the 26-level campaign).
 
-## This Session
-- Player/Echo: faceted cut-token silhouette (was a rounded blob), Echo
-  double-contour age hierarchy.
-- Door: socket notches + multi-condition requirement-slot marks (AND
-  pips / OR diamond). Real bug found+fixed: slots showed zero until
-  first touch.
-- Plate: rounded-diamond tile. Toggle: physical retracting order-lock
-  pin (real bug found+fixed: requires_before bypassed the animation).
-- TimedWindow: gate-side countdown segments. Exit: Player-silhouette
-  resolve core.
-- **Echo Anchor** and **Signal Inverter**: both new mechanics fully
-  implemented (gameplay + visual + audio + reset + tests), not just
-  evaluated on paper this time.
-- 5 new candidate levels in `levels/data_v5/`/`scenes_v5/`, reachable
-  via Prototype Select (F7); difficulty metadata fields added to
-  LevelDefinition.
+## This Session (V5.1)
+- **ActorMark** (`presentation/actor_mark.gd`): reusable PLAYER_ONLY /
+  ECHO_ONLY / ANY motif, single source of truth for actor-restricted
+  triggers. Applied to Plate (refactor) and the new Sensor redesign.
+  Not yet applied to Toggle (has no actor_filter by design) or Echo
+  Anchor (no actor_filter exposed — worth confirming that's deliberate).
+- **Sensor V5.1 redesign**: X-in-circle replaced with a two-post
+  threshold + collapsing crossing-line, plus a delay-charge arc that
+  fills as `delay_ticks` elapses — makes the "crossing event with a
+  delay" rule readable instead of looking like a button.
+- **Sync Node** (`interactions/sync_node.gd`): third new V5 mechanic,
+  fully implemented (deterministic tick-window gameplay, two-half
+  Player/Echo visual via ActorMark, audio (`sync_partial`/`sync_success`/
+  `sync_release`), haptic on success only, reset, 7 unit tests, 3
+  prototype levels). Player arrives via `body_entered`, Echo via
+  `area_entered` — same structural split used everywhere else for actor
+  distinctness, so there's no way to fake which actor triggered it.
+- Candidate pool grown 5→9: `v5_sync1/2/3`, `v5_ea4`
+  (Anchor+Window sequencing), `v5_si3` (Inverter+Sensor chaining), each
+  with a one-sentence design thought in its commit message.
+- Real screenshots confirm Sync/Anchor/Sensor/Inverter all render
+  correctly (`dev_tools/screenshots/v5_sync1.png`, `v5_ea4.png`,
+  `v5_si3.png`) — no invisible/z-index regressions.
 
 ## Deliberately NOT done this session
-Hazard family (TimedLaser/MovingLaser/RotatingHazard)/CyclingWall/
-MovingObstacle/Sensor visual work — reviewed, judged adequate from V4.3,
-not re-screenshotted. Sync Node not implemented (still accepted on
-paper). Only 5 of the suggested 10-16 new levels. Difficulty metadata
-only populated for the 5 new levels, not the existing 26-level campaign.
-UI V5 pass (Home/LevelSelect/Pause/Settings) not touched. Multi-Echo
-storyboard/contact-sheet capture not done — screenshot verification this
-pass covered individual mechanics, not a full sequence.
+CausalLink was not further generalized. OneWay/hazard-family
+(TimedLaser/MovingLaser/RotatingHazard)/CyclingWall/MovingObstacle were
+not touched. World material language not written as a doc. Door
+condition animation, Signal Inverter/Echo Anchor presentation reviews
+not done. Temporal Router (4th mechanic) not evaluated. Difficulty
+metadata only populated for the 9 V5 levels, not the 26-level campaign.
+No campaign-extension proposal doc written. No scripted-gameplay driver
+built — `screenshot_capture.gd` only captures static initial state, not
+a scripted multi-frame sequence, so the mandatory 13-frame storyboard
+and interaction-frame triplets were NOT captured this pass. UI V5 pass
+(Home/LevelSelect/Pause/Settings/CampaignComplete) not touched.
+Accessibility re-audit, Reduced Motion V5.1 classification, responsive
+regression, performance audit not done. Mechanic Lab/Prototype Select
+reorganization not done beyond the registry entries needed to reach the
+new levels. Stress test scene (3 Echo + multi-CausalLink + Sync +
+dynamic object) not built.
 
 ## Last Verified
-- `godot --headless --path . --import --quit`: clean, all new classes
-  (EchoAnchor, SignalInverter, LevelEchoAnchorDef, LevelSignalInverterDef,
-  DataLevelRunner) registered.
-- `godot --headless --path . --script tests/run_tests.gd`: **225/225
-  pass** (was 220; +5 new tests, including two real-gameplay verification
-  tests: Echo Anchor actually opens a Door from a driven recording,
-  Signal Inverter Door actually opens/closes/reopens through a real
-  occupancy cycle). A registry bug (V5 levels listed in GROUPS but never
-  added to SCENES) was caught by these tests, not by import.
-- **Real windowed launch**: clean, zero stderr, checked twice this session.
+- `godot --headless --path . --import --quit`: clean, SyncNode/ActorMark/
+  LevelSyncNodeDef/all 9 V5 scenes registered.
+- `godot --headless --path . --script tests/run_tests.gd`: **232/232
+  pass** (was 225; +7 Sync Node tests, +expanded V5 candidate coverage
+  to 9 levels via `test_all_v5_levels_*`).
+- Real (non-headless) screenshot capture of 3 new levels: all render
+  correctly, confirmed by direct image inspection.
 
 ## Current Blockers
 None technical.
 
 ## Human Validation Pending
-- [H] Do the Player/Echo/Door/Plate/Toggle changes actually read as more
-  "designed" to a first-time player, or just different?
-- [H] Are Echo Anchor and Signal Inverter's rules learnable from the
-  5-level batch without text — genuinely untested by a human.
-- [H] All prior V4/V4.1/V4.2/V4.3/V5-first-slice gates — still open.
+- [H] Is Sync Node's rule (stand at the node together, within a tick
+  window) learnable from the 3-level batch without text?
+- [H] Does the Sensor redesign read as "a threshold you cross," not "a
+  button you press," to a first-time player?
+- [H] Do Echo Anchor and Signal Inverter (from the prior pass) hold up.
+- [H] All prior V4/V4.1-4.3/V5/V5.1 gates — still open. No human
+  playtest has happened yet across any V5 content.
 
 ## Next Recommended Step
-Play the 5 new levels (F7 → ECHO ANCHOR / SIGNAL INVERTER groups) and
-judge whether the two new mechanics' rules are learnable from layout
-alone. Then: hazard family/CyclingWall/MovingObstacle screenshot
-verification (reviewed via code only this pass, never re-confirmed
-visually) is the largest remaining V5 visual gap.
+The honest next step per the V5.1 brief is human playtest of the 9 V5
+levels via F7, since a large fraction of remaining V5.1 scope (UI pass,
+storyboard, difficulty curve, campaign extension) is downstream of
+knowing whether Sync/Anchor/Inverter/Sensor actually read correctly to
+a first-time player — building more on top of ungated mechanics risks
+compounding rework. If continuing without a human gate: hazard
+family/CyclingWall/MovingObstacle visual work is the largest remaining
+V5 gap, followed by the UI V5 pass.
 
 ## Notes
 - `presentation/palette.gd` / `presentation/visual_metrics.gd`: shared
