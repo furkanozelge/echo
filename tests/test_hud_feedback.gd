@@ -92,21 +92,20 @@ func test_death_flag_does_not_leak_into_the_next_unrelated_retry() -> bool:
 	await tree.process_frame
 	return is_equal_approx(color.r, 1.0) and is_equal_approx(color.g, 1.0) and is_equal_approx(color.b, 1.0)
 
-func test_restart_button_triggers_full_restart() -> bool:
+## V4.1: Restart/Levels buttons moved out of the permanent HUD into the
+## Pause overlay (see tests/test_pause_overlay.gd) — HUD no longer owns a
+## RestartButton at all, so this test moved with the button.
+func test_pause_button_emits_pause_requested() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig := await _bound_hud(tree)
 	var hud: Control = rig.hud
 	var session: GameSession = rig.session
-	var button: Button = hud.get_node("RestartButton")
+	var button: Button = hud.get_node("PauseButton")
 
-	session.advance_tick(Vector2.ZERO)
-	session.advance_tick(Vector2.ZERO) # some uncommitted progress to clear.
-	var restarted := []
-	session.full_restarted.connect(func() -> void: restarted.append(true))
-
+	var requested := []
+	hud.pause_requested.connect(func() -> void: requested.append(true))
 	button.pressed.emit()
-
-	var ok: bool = restarted.size() == 1 and session.clock.current_tick == 0
+	var ok: bool = requested.size() == 1
 
 	session.free()
 	hud.queue_free()

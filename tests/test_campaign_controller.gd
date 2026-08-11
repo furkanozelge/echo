@@ -39,6 +39,8 @@ func test_level_select_actually_has_a_nonzero_visible_layout() -> bool:
 	tree.root.add_child(main)
 	await tree.physics_frame
 	await tree.physics_frame
+	main.call("_show_select") # V4.1: boots to Home now, not Select directly — see test_home_routing.gd.
+	await tree.physics_frame
 
 	var select: Node = main.get("_select")
 	var is_canvas_layer: bool = select is CanvasLayer
@@ -55,7 +57,11 @@ func test_level_select_actually_has_a_nonzero_visible_layout() -> bool:
 	_clear_save()
 	return result
 
-func test_boots_to_level_select_with_only_first_level_unlocked() -> bool:
+## V4.1: the controller now boots to Home (Phase 2), not Level Select
+## directly — see test_home_routing.gd for Home-specific behavior. This
+## keeps the campaign-progress-unlocked assertion here since it's still a
+## fresh-save contract this file already owns.
+func test_boots_to_home_with_only_first_level_unlocked() -> bool:
 	_clear_save()
 	var tree := Engine.get_main_loop() as SceneTree
 	var main := MAIN_SCENE.instantiate()
@@ -63,9 +69,9 @@ func test_boots_to_level_select_with_only_first_level_unlocked() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var select: Node = main.get("_select")
+	var home: Node = main.get("_home")
 	var progress: CampaignProgress = main.get("_progress")
-	var ok: bool = select != null and progress.unlocked == [CampaignRegistryFinal.ORDER[0]]
+	var ok: bool = home is CanvasLayer and progress.unlocked == [CampaignRegistryFinal.ORDER[0]]
 
 	main.queue_free()
 	await tree.physics_frame
@@ -78,6 +84,8 @@ func test_selecting_first_level_starts_it_and_hides_select() -> bool:
 	var main := MAIN_SCENE.instantiate()
 	tree.root.add_child(main)
 	await tree.physics_frame
+	await tree.physics_frame
+	main.call("_show_select")
 	await tree.physics_frame
 
 	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
@@ -102,6 +110,8 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	var main := MAIN_SCENE.instantiate()
 	tree.root.add_child(main)
 	await tree.physics_frame
+	await tree.physics_frame
+	main.call("_show_select")
 	await tree.physics_frame
 
 	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
@@ -153,6 +163,8 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 	var main := MAIN_SCENE.instantiate()
 	tree.root.add_child(main)
 	await tree.physics_frame
+	await tree.physics_frame
+	main.call("_show_select")
 	await tree.physics_frame
 
 	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0]) # l1

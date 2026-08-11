@@ -1,12 +1,20 @@
 extends Control
 
-## Loop counter, progress readout, restart button, and three distinct
-## brief flashes (loop-committed / player-died / manual-reset-or-restart)
-## plus a short completion resolve. Reads GameSession state; never drives
-## gameplay logic — presentation never owns gameplay truth, and nothing
-## here blocks or delays the underlying reset it's reacting to.
+## Loop progress readout, Pause entry, End Loop/Undo temporal controls, and
+## three distinct brief flashes (loop-committed / player-died / manual-
+## reset-or-restart) plus a short completion resolve. Reads GameSession
+## state; never drives gameplay logic — presentation never owns gameplay
+## truth, and nothing here blocks or delays the underlying reset it's
+## reacting to.
+##
+## V4.1 HUD hierarchy cleanup (Phase 14/15): Restart and Levels used to
+## live here as permanent always-visible text buttons. They now live
+## inside the Pause overlay instead — a gameplay surface with five equal
+## text buttons read as a developer control panel, not a puzzle game.
+## What remains on the permanent HUD is only what's needed *during* play:
+## loop progress, Pause, End Loop, Undo.
 
-signal back_to_select_requested ## Player-facing "Levels" button — never gameplay logic, just navigation intent.
+signal pause_requested ## Pause icon — main.gd owns actual pause state, this is just intent.
 
 const FLASH_DURATION := 0.2
 ## V4 fix: these were leftover neon (cyan/magenta) from the original V1
@@ -21,8 +29,7 @@ const NEUTRAL_COLOR := Color(1.0, 1.0, 1.0)
 @onready var _reset_flash: ColorRect = $ResetFlash
 @onready var _complete_label: Label = $CompleteLabel
 @onready var _complete_panel: Panel = $CompletePanel
-@onready var _restart_button: Button = $RestartButton
-@onready var _levels_button: Button = $LevelsButton
+@onready var _pause_button: Button = $PauseButton
 @onready var _commit_button: Button = $CommitButton
 @onready var _undo_button: Button = $UndoButton
 
@@ -34,6 +41,9 @@ var _is_new_best: bool = false
 var _challenge_max_echoes: int = -1 ## -1 = no challenge authored for this level.
 var _challenge_no_death: bool = false
 
+func _ready() -> void:
+	_style_temporal_controls()
+
 func bind_session(session: GameSession) -> void:
 	_session = session
 	_session.loop_committed.connect(_on_loop_committed)
@@ -42,12 +52,41 @@ func bind_session(session: GameSession) -> void:
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
 	_session.echo_undone.connect(func(_i: int) -> void: _update_undo_visibility())
-	_restart_button.pressed.connect(func() -> void: _session.full_restart())
-	_levels_button.pressed.connect(func() -> void: back_to_select_requested.emit())
+	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	_commit_button.pressed.connect(func() -> void: _session.commit_loop())
 	_undo_button.pressed.connect(func() -> void: _session.undo_last_echo())
 	_update_loop_label()
 	_update_undo_visibility()
+
+## Circular icon-buttons, not the old rectangular text buttons (Phase 12/13):
+## End Loop is the PRIMARY temporal control (solid Player-color fill,
+## largest), Undo is SECONDARY/QoL (quiet outline, smaller, only visible
+## once it actually does something — see _update_undo_visibility()).
+func _style_temporal_controls() -> void:
+	var commit_style := StyleBoxFlat.new()
+	commit_style.bg_color = Palette.PLAYER
+	commit_style.corner_radius_top_left = 36
+	commit_style.corner_radius_top_right = 36
+	commit_style.corner_radius_bottom_left = 36
+	commit_style.corner_radius_bottom_right = 36
+	_commit_button.add_theme_stylebox_override("normal", commit_style)
+	_commit_button.add_theme_stylebox_override("hover", commit_style)
+	_commit_button.add_theme_stylebox_override("pressed", commit_style)
+
+	var undo_style := StyleBoxFlat.new()
+	undo_style.bg_color = Color(Palette.INTERACTIVE.r, Palette.INTERACTIVE.g, Palette.INTERACTIVE.b, 0.14)
+	undo_style.border_color = Color(Palette.INTERACTIVE.r, Palette.INTERACTIVE.g, Palette.INTERACTIVE.b, 0.7)
+	undo_style.border_width_left = 2
+	undo_style.border_width_top = 2
+	undo_style.border_width_right = 2
+	undo_style.border_width_bottom = 2
+	undo_style.corner_radius_top_left = 28
+	undo_style.corner_radius_top_right = 28
+	undo_style.corner_radius_bottom_left = 28
+	undo_style.corner_radius_bottom_right = 28
+	_undo_button.add_theme_stylebox_override("normal", undo_style)
+	_undo_button.add_theme_stylebox_override("hover", undo_style)
+	_undo_button.add_theme_stylebox_override("pressed", undo_style)
 
 func _process(_delta: float) -> void:
 	if _session == null:
@@ -98,17 +137,19 @@ func _on_level_completed() -> void:
 	_undo_button.visible = false
 	_complete_label.text = _completion_text()
 
-	# V4 fix: this animation was accidentally stranded as dead code after a
-	# `return` inside _completion_text() (unreachable — never ran). Restored
-	# here, its actual intended home.
+	var scale_target := Vector2.ONE
+	var scale_start := Vector2(0.7, 0.7)
+	if AppSettings.settings.reduced_motion:
+		scale_start = Vector2.ONE # V4.1 Reduced Motion: skip the pop, keep the fade so state change stays visible.
 	_complete_label.pivot_offset = _complete_label.size / 2.0
-	_complete_label.scale = Vector2(0.7, 0.7)
+	_complete_label.scale = scale_start
 	_complete_label.modulate.a = 0.0
 	_complete_panel.modulate.a = 0.0
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(_complete_label, "scale", Vector2.ONE, 0.25) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if scale_start != scale_target:
+		tween.tween_property(_complete_label, "scale", scale_target, 0.25) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_complete_label, "modulate:a", 1.0, 0.2)
 	tween.tween_property(_complete_panel, "modulate:a", 1.0, 0.2)
 
