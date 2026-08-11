@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
@@ -9,10 +9,18 @@
 [ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="7"]
 [ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="8"]
 [ext_resource type="Script" path="res://levels/data/level_one_way_def.gd" id="9"]
+[ext_resource type="Script" path="res://levels/data/level_rotating_hazard_def.gd" id="10"]
+[ext_resource type="Script" path="res://levels/data/level_cycling_wall_def.gd" id="11"]
+[ext_resource type="Script" path="res://levels/data/level_moving_obstacle_def.gd" id="12"]
 
-[sub_resource type="Resource" id="Divider_1"]
+[sub_resource type="Resource" id="Divider_AndDemo"]
 script = ExtResource("2")
-y = 2000.0
+y = 2850.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Divider_PersistentDemo"]
+script = ExtResource("2")
+y = 3050.0
 gap_width = 220.0
 
 [sub_resource type="Resource" id="Plate_Any"]
@@ -38,7 +46,7 @@ actor_filter = 2
 
 [sub_resource type="Resource" id="Plate_AndDemo"]
 script = ExtResource("3")
-position = Vector2(350, 1900)
+position = Vector2(350, 2750)
 radius = -1.0
 controls_door_indices = Array[int]([0])
 actor_filter = 0
@@ -48,6 +56,28 @@ script = ExtResource("4")
 position = Vector2(540, 650)
 controls_door_indices = Array[int]([])
 requires_before = Array[int]([])
+persistent = false
+
+[sub_resource type="Resource" id="Toggle_SequenceA"]
+script = ExtResource("4")
+position = Vector2(350, 1900)
+controls_door_indices = Array[int]([])
+requires_before = Array[int]([])
+persistent = false
+
+[sub_resource type="Resource" id="Toggle_SequenceB"]
+script = ExtResource("4")
+position = Vector2(730, 1900)
+controls_door_indices = Array[int]([])
+requires_before = Array[int]([1])
+persistent = false
+
+[sub_resource type="Resource" id="Toggle_Persistent"]
+script = ExtResource("4")
+position = Vector2(540, 2950)
+controls_door_indices = Array[int]([1])
+requires_before = Array[int]([])
+persistent = true
 
 [sub_resource type="Resource" id="Laser_Static"]
 script = ExtResource("5")
@@ -86,22 +116,48 @@ position = Vector2(540, 1710)
 size = Vector2(900, 28)
 passable_direction = Vector2(0, 1)
 
+[sub_resource type="Resource" id="RotatingHazard_1"]
+script = ExtResource("10")
+position = Vector2(540, 2100)
+arm_length = 200.0
+arm_width = 20.0
+arm_count = 2
+period_ticks = 360
+
+[sub_resource type="Resource" id="CyclingWall_1"]
+script = ExtResource("11")
+position = Vector2(540, 2300)
+size = Vector2(300, 40)
+cycle_ticks = 240
+open_ticks = 120
+phase_offset_ticks = 0
+
+[sub_resource type="Resource" id="MovingObstacle_1"]
+script = ExtResource("12")
+position = Vector2(540, 2500)
+travel_offset = Vector2(220, 0)
+period_ticks = 300
+size = Vector2(80, 80)
+
 [resource]
 script = ExtResource("1")
 id = &"lab_mechanic_lab"
 loop_duration_ticks = 3600
-arena_rect = Rect2(90, 300, 900, 2000)
+arena_rect = Rect2(90, 300, 900, 3000)
 extra_walls = Array[Rect2]([])
-dividers = Array[LevelDivider]([SubResource("Divider_1")])
+dividers = Array[LevelDivider]([SubResource("Divider_AndDemo"), SubResource("Divider_PersistentDemo")])
 door_logic = Array[int]([])
 plates = Array[LevelPlateDef]([SubResource("Plate_Any"), SubResource("Plate_PlayerOnly"), SubResource("Plate_EchoOnly"), SubResource("Plate_AndDemo")])
-toggles = Array[LevelToggleDef]([SubResource("Toggle_1")])
+toggles = Array[LevelToggleDef]([SubResource("Toggle_1"), SubResource("Toggle_SequenceA"), SubResource("Toggle_SequenceB"), SubResource("Toggle_Persistent")])
 lasers = Array[LevelLaserDef]([SubResource("Laser_Static")])
 moving_lasers = Array[LevelMovingLaserDef]([SubResource("Laser_Moving")])
 windows = Array[LevelWindowDef]([SubResource("Window_1")])
 sensors = Array[LevelSensorDef]([SubResource("Sensor_1")])
 one_ways = Array[LevelOneWayDef]([SubResource("OneWay_1")])
+rotating_hazards = Array[LevelRotatingHazardDef]([SubResource("RotatingHazard_1")])
+cycling_walls = Array[LevelCyclingWallDef]([SubResource("CyclingWall_1")])
+moving_obstacles = Array[LevelMovingObstacleDef]([SubResource("MovingObstacle_1")])
 spawn_position = Vector2(540, 380)
-exit_position = Vector2(540, 2200)
+exit_position = Vector2(540, 3200)
 exit_requires_loop = false
 echo_par = -1

@@ -35,12 +35,10 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 text = "Prototype Pool (dev)"
 
-[node name="Grid" type="GridContainer" parent="SafeAreaRoot/Scroll/VBox"]
+[node name="Sections" type="VBoxContainer" parent="SafeAreaRoot/Scroll/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
-columns = 3
+theme_override_constants/separation = 16
 
 [node name="CloseButton" type="Button" parent="SafeAreaRoot/Scroll/VBox"]
 layout_mode = 2

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="3"]
+
+[sub_resource type="Resource" id="Sensor_1"]
+script = ExtResource("2")
+position = Vector2(540, 700)
+sensor_offset = Vector2(-200, 0)
+gate_size = Vector2(280, 28)
+delay_ticks = 90
+open_ticks = 250
+actor_filter = 0
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("3")
+position = Vector2(540, 1200)
+pad_offset = Vector2(-200, 0)
+gate_size = Vector2(280, 28)
+window_ticks = 240
+
+[resource]
+script = ExtResource("1")
+id = &"v3_l18"
+loop_duration_ticks = 600
+arena_rect = Rect2(90, 300, 900, 1600)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+sensors = Array[LevelSensorDef]([SubResource("Sensor_1")])
+one_ways = Array[LevelOneWayDef]([])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 1600)
+exit_requires_loop = false
+echo_par = -1
