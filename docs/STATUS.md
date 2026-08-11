@@ -3,59 +3,65 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**Breadth-first prototype expansion complete.** Explicit human instruction: stop polishing the
-existing 12-level Campaign v2 and build out the full gameplay possibility space first. Campaign
-v2 is untouched and remains the live default (`main.tscn`). All new work lives in a separate,
-clearly non-shipping prototype pool (`CampaignRegistryV3`, 12 levels) plus a Mechanic Lab, both
-dev-only. See `docs/CAMPAIGN.md` for the full v3 level list and `docs/BACKLOG.md` for
-accepted/rejected/deferred verdicts on every idea considered.
+**Breadth-first prototype expansion, pass 2, complete.** Explicit human follow-up instruction:
+finish exploring the gameplay toolbox before campaign curation begins. Campaign v2 is untouched
+and remains the live default (`main.tscn`). Every remaining backlog-relevant idea now has an
+explicit verdict (accepted/rejected/deferred with reasoning) in `docs/BACKLOG.md` — nothing is
+left as "didn't get to it."
 
 ## This Session
-- **Six new gameplay primitives**: Sensor Gate (EVENT TIME — delayed reaction), One-Way Gate
-  (ROUTE COMMITMENT, native Godot one-way collision), Moving Laser (POSITION+TIME sweep),
-  sequence/order (`LevelToggleDef.requires_before`), OR-gate door logic (`door_logic`), manual
-  loop commit + undo last Echo (both HUD buttons, reusing existing `GameSession` state machine).
-- **Mastery tracking**: optional Echo par + no-death indicator, shown on the completion panel,
-  never gates progression.
-- **Mechanic Lab** (F8) and **Prototype Select** (F7): dev-only, unlock/save-free navigation.
-- **Rejected at the design stage, not built**: moving platforms and pushable boxes — both would
-  let an Echo's recorded trajectory visibly contradict current world state, breaking "past me
-  repeats what I saw." Documented in `docs/BACKLOG.md` rather than silently dropped.
-- **Deferred, not rejected**: route/timeline preview, moving/rotating obstacles, persistent
-  non-physics state, personal bests, level-specific challenges — no architecture blocker, just no
-  demonstrated need yet or out of this session's scope.
+- **Three more hazards, all ACCEPTED**: RotatingHazard (angle+position+time), CyclingWall (space
+  availability over time), MovingObstacle (solid, non-lethal). Re-evaluating the earlier Moving
+  Platform/Pushable Box rejection surfaced that `EchoPlayback` has NO solid collision at all —
+  making tick-pure moving/cycling solids provably safe for Echo trust, not just probably safe.
+- **Mastery**: Personal Bests (fewest Echoes, own save file) + level-specific challenges
+  (`challenge_max_echoes`/`challenge_no_death`), both informational, shown on HUD completion.
+- **Timeline readability**: 5 candidates evaluated, 1 kept — a faint final-position marker per
+  committed Echo (`timeline/echo_final_marker.gd`). The other 4 rejected with reasoning.
+- **Two experiments, both resolved**: persistent-Toggle sandbox (PROTOTYPED AND REJECTED — even
+  `full_restart()` doesn't clear it as implemented); Anomalous Echo dev sandbox (mechanism is
+  free/ACCEPTED, real-campaign usage DEFERRED to a later pacing decision).
+- **Daily/endless evaluated, not built**: `core/daily_challenge.gd` proves the architecture claim
+  only; procedural generation judged not worth building (authored levels still superior).
+- **14 more prototype levels** (v3_l13-v3_l26): rotating/closing-wall/moving-obstacle families,
+  deeper Sensor/One-Way/Sequence/OR coverage, a 3-Echo readability test. Pool is now 38 candidate
+  levels total (12 v2 + 26 v3).
+- **Dev tooling**: Debug Timeline Inspector (F6, read-only), Prototype Select now groups by
+  mechanic family (F7), Mechanic Lab expanded with the new hazards + a persistent-toggle pocket
+  (F8), Anomalous Echo lab reachable only via F5 (deliberately excluded from Prototype Select).
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean (registers all new `class_name` scripts).
-- `godot --headless --path . --script tests/run_tests.gd`: **163/163 pass** (was 155; +8 for the
-  new mechanics — a real-physics one-way-collision test mirroring `test_door_physics.gd`, plus
-  focused `GameSession` tests for manual commit/undo/death-tracking).
-- Real (non-headless) screenshots of the Mechanic Lab and two v3 levels (`v3_l4`, `v3_l12`) via
-  their actual scene entry points — all mechanics render correctly (arrows, markers, HUD buttons
-  visible/hidden as expected), no stderr.
+- `godot --headless --path . --script tests/run_tests.gd`: **177/177 pass** (was 163 at the start
+  of this session; +14 — real-physics tests for the 3 new hazards, PersonalBests persistence,
+  DailyChallenge determinism).
+- Real (non-headless) screenshots of the expanded Mechanic Lab, two new v3 levels (`v3_l20`,
+  `v3_l26`), and the Anomalous Echo sandbox via their actual scene entry points — all render
+  correctly, no stderr.
 
 ## Current Blockers
-None technical. The prototype pool has NOT been played end-to-end by a human — treat every v3
-level's exact solvability/timing as unverified, not just unpolished (see Notes).
+None technical. As before, the v3 prototype pool (now 26 levels) has NOT been played end-to-end
+by a human — exact solvability/timing for the new batch is equally unverified by design (breadth
+over polish, per explicit instruction).
 
 ## Human Validation Pending
 - [H] Campaign v2 fun/variety, visual approval, M1 phone feel — all unchanged, still open.
-- [H] **New**: does any of the v3 prototype pool suggest a mechanic worth promoting into a future
-  curated campaign? This session built breadth, not judged it.
+- [H] Does anything in the (now much larger) v3 pool suggest a mechanic worth promoting? This
+  session built and verified the mechanism, not the fun.
 
 ## Next Recommended Step
-Campaign curation session: play v2 AND the v3 prototype pool, decide what (if anything) from v3
-graduates, cut/merge/reorder, then a difficulty and visual pass. Do not start another breadth
-expansion pass — the toolbox is now wide; the next job is judging it, per the session brief.
+**Campaign curation, finally**: play Campaign v2 AND the full v3/lab pool, decide what graduates,
+cut/merge/reorder, then difficulty and visual passes. Do not start a third breadth expansion pass
+— the toolbox is now genuinely broad (11 interaction/hazard primitives, manual commit, undo,
+mastery, 38 candidate levels); the next job is judging it, per the session brief's own explicit
+instruction.
 
 ## Notes
-- v3 levels were authored fast, generous-timing-first (per explicit instruction to prioritize
-  breadth over polish) — several were NOT hand-verified solvable step-by-step; treat exact tick/
-  pixel tuning as unverified until played.
+- `EchoPlayback` has NO solid collision at all (Area2D, monitoring only) — this is why
+  tick-pure moving/cycling SOLID obstacles are safe for Echo trust; only a Player-affecting
+  moving obstacle whose schedule ever varies between loops (never the case here) would be unsafe.
+- `LevelToggleDef.persistent = true` skips ALL reset registration, including on full_restart —
+  confirmed experimentally, this is exactly why the persistent-state experiment was rejected.
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
-- `interactions/door.gd` / hazard gates: always `set_deferred("disabled", ...)`, never set
-  synchronously from a signal-callback chain.
-- `OneWayGate` rotates its `CollisionShape2D` (not the visible node) so local -Y matches the
-  authored `passable_direction` — see TECH.md.
 - A `Control` needs a `Control`/`CanvasLayer` ancestor to size itself against the viewport.
 - Local git repo; not pushed anywhere (per instructions).

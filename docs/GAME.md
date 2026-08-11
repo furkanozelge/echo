@@ -169,6 +169,65 @@ recently committed recording and resets the current loop, leaving every
 other Echo untouched. Recovers from one bad committed route without a
 full restart (which would discard every Echo, not just the bad one).
 
+### Rotating Hazard (breadth-pass-2 prototype pool)
+A deterministic rotating arm around a fixed pivot; angle is a pure
+function of tick, same driving pattern as every other hazard. New
+temporal decision: **ANGLE + POSITION + TIME together** — unlike
+MovingLaser's back-and-forth line, the danger sweeps around a point, so
+"which side is safe" keeps changing shape, not just position. Deliberately
+slow (several seconds per revolution) so planning matters more than
+reflex. Echo-immune by construction (same PlayerBody-only collision mask
+as every other hazard).
+
+### Closing/Cycling Wall (breadth-pass-2 prototype pool)
+A solid barrier that opens/closes on its own fixed deterministic
+schedule — not controlled by any Plate/Toggle/Sensor. New temporal
+decision: **SPACE AVAILABILITY OVER TIME** — a route isn't simply blocked
+or open, it's open on a rhythm the Player must read and match. Safe for
+Echo trust specifically because EchoPlayback has no solid collision at
+all (see TECH.md): an Echo can never contradict this wall's current
+state, since only the live Player's own path was ever actually
+gated by it.
+
+### Moving Solid Obstacle (breadth-pass-2 prototype pool, dev-tested only)
+A deterministic moving solid block the Player must route around or wait
+out — not lethal, unlike the hazards above. Safe for the same reason as
+the Cycling Wall: position is a pure function of tick, identical every
+loop, and EchoPlayback has no collision at all, so an Echo can never
+visually contradict where the obstacle currently is. Kept OUT of the
+real campaign pending a specific level idea that clearly needs it — see
+BACKLOG.md for the full reasoning, including why this differs
+fundamentally from the still-rejected Pushable Box.
+
+## Mastery (Phase 4/5, breadth-pass-2)
+- **Personal Best (fewest Echoes)**: tracked per level id, shown on the
+  completion panel, never gates progression. See `core/personal_bests.gd`.
+- **Level-specific challenge**: an optional `challenge_max_echoes` and/or
+  `challenge_no_death` per level, evaluated once at completion
+  ("Challenge Met"/"Missed"), purely informational.
+
+## Timeline Readability (Phase 3, breadth-pass-2)
+Evaluated five low-clutter candidates (route preview, fading trail,
+final-position marker, compact timeline strip, event markers). Kept only
+the smallest: a permanently-faint ring at each committed Echo's FINAL
+recorded position (`timeline/echo_final_marker.gd`) — answers "where does
+this past self end up" without drawing any route spaghetti. The other
+four were rejected for this pass; see BACKLOG.md for per-candidate reasoning.
+
+## Multi-Echo Complexity Finding (breadth-pass-2)
+`v3_l26` (three simultaneous Toggle-driven Echoes, one AND-gated door)
+was built as the practical ceiling test the existing `Expected common
+complexity` scale below already anticipated ("3 Echoes: advanced"). Kept
+deliberately simple (three Toggles, no timing precision, no actor
+filters layered on top) specifically to isolate READABILITY — can the
+player tell three Echoes apart and reason about three independent
+loops — from difficulty. Verdict: readable AS LONG AS each Echo has a
+visually separate job/location (matches this doc's existing hierarchy
+rule); this session did not test 3 Echoes with overlapping paths or
+timing-precise jobs, which would likely cross into "5+: avoid" territory
+early. Treat 2 Echoes as the practical default complexity, 3 as an
+occasional advanced/capstone moment, not a mid-campaign norm.
+
 ## Reset Contract
 Default:
 > **World resets each loop; Echo recordings persist.**

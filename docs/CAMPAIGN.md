@@ -148,7 +148,63 @@ idea," not final polish — do not judge these levels by v2's bar.
 - **v3_l12 — Capstone v3** — Sequence + One-Way + Sensor combined in one
   board, testing whether the new primitives compose without confusion.
 
+### Breadth-Pass-2 Additions (v3_l13-v3_l26)
+A second "build first, curate later" session, prompted by the first
+session's own final report listing several ideas as deferred/untested.
+Adds three new hazards (RotatingHazard, CyclingWall, MovingObstacle — see
+GAME.md), then 14 more levels exercising them plus deeper coverage of
+Sensor/One-Way/Sequence/OR and a 3-Echo readability test. Prototype
+Select (F7) now groups levels by family (SENSOR, ONE-WAY, ROTATING, etc.
+— see `CampaignRegistryV3.group_for()`) since the flat list outgrew a
+single grid.
+
+- **v3_l13 — Rotating Intro** — a slow arm sweeps a fixed pivot; "which
+  side is safe" changes shape, not just position (vs. MovingLaser's line).
+- **v3_l14 — Rotating + Job** — an Echo does an unrelated switch job while
+  the live Player times the rotating arm.
+- **v3_l15 — Closing Wall Intro** — a solid barrier opens/closes on its
+  own schedule, unlinked to any Plate/Toggle/Sensor.
+- **v3_l16 — Closing Wall + Job** — same twin-chamber structure as l14,
+  with a Cycling Wall instead of a rotating hazard.
+- **v3_l17 — Moving Obstacle Intro** — a solid (non-lethal) block the
+  Player must route around/wait out.
+- **v3_l18 — Sensor + Window Combo** — two EVENT TIME mechanisms chained:
+  the Sensor's delayed gate leads to a Window's immediate one.
+- **v3_l19 — Sensor (Echo-Only)** — the sensor pad only responds to Echo
+  crossings; the live Player standing on it does nothing, forcing genuine
+  reliance on a past self rather than convenience.
+- **v3_l20 — One-Way Loop** — TWO one-ways (entry + exit) form a true
+  pass-through circuit, not a dead end: distinct from v3_l4's commitment.
+- **v3_l21 — One-Way + Sensor** — a one-way commits the Player into a dead
+  end containing a Sensor pad; the delayed gate opens on the outside.
+- **v3_l22 — One-Way, Two Echoes** — mirrored left/right one-way pockets,
+  each with a Toggle, AND-gating one door — two independent commitments.
+- **v3_l23 — Order, Three Steps** — A before B before C, all gating one
+  door (AND) — order chains beyond the original two-step proof.
+- **v3_l24 — Order + Echo Split** — the three-step chain spread out to
+  favor (not force) a multi-loop solve.
+- **v3_l25 — OR, Real Tradeoff** — a fast Toggle route vs. a slower
+  Echo-only Plate route, either sufficient (OR) — genuine alternative
+  solutions with different costs, not two identical options.
+- **v3_l26 — Advanced 3-Echo** — three Toggles in three corners, one
+  AND-gated door: the practical readability ceiling test for simultaneous
+  Echo count (see BACKLOG.md's Multi-Echo Complexity finding).
+
+### Anomalous Echo Sandbox (dev-only, NOT in Prototype Select)
+`levels/experiments/anomalous_echo_lab.tscn` (F5): injects one
+hand-authored (not recorded) `PackedVector2Array` with a deliberate pause
+spliced in, next to a normal recording, proving the mechanism for a
+future "anomalous Echo" story beat is free — see BACKLOG.md's Story
+entry. Deliberately excluded from the Prototype Select grouping so it
+never gets stumbled into casually.
+
 ### Mechanic Lab
 `levels/scenes_lab/mechanic_lab.tscn` (F8): every mechanic — old and new —
 placed in one walkthrough for fast isolated testing, including a live
-Plate->Door AND-gate demo. Development tooling only, not a player mode.
+Plate->Door AND-gate demo and (breadth-pass-2) a persistent-Toggle
+sandbox pocket, RotatingHazard, CyclingWall, and MovingObstacle.
+Development tooling only, not a player mode.
+
+### Debug Timeline Inspector (dev-only)
+`ui/debug_timeline_inspector.gd` (F6): read-only tick/loop/Echo/hazard
+state overlay for any currently running level — see TECH.md.

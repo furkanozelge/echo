@@ -38,35 +38,47 @@ Rule: add only when it creates a distinct temporal decision.
 2. deterministic moving laser — **ACCEPTED, prototyped** as `MovingLaser`
    (linear ping-pong, position is a pure function of tick, same
    Echo-immunity as TimedLaser).
-3. deterministic moving obstacle — **DEFERRED**, not attempted. A moving
-   *solid* obstacle (not a lethal Area2D like the laser) raises the same
-   Echo-trust question as pushable boxes below (an Echo's recorded path
-   could end up visually contradicting current geometry) without a clear
-   need yet; revisit only alongside the persistent-state question.
-4. rotating obstacle — **DEFERRED**, not attempted this pass — the moving
-   laser already covers "position + time" as a temporal decision; a
-   rotating arm adds implementation risk (arc collision, sweep readability
-   at mobile scale) without a clearly distinct lesson over the linear
-   sweep. Worth prototyping in a dedicated pass, not squeezed into this one.
-5. closing wall — **DEFERRED**, not attempted — very close in spirit to
-   the one-way gate's "commitment" idea; unclear it teaches something the
-   one-way doesn't already cover.
+3. deterministic moving obstacle — **ACCEPTED, prototyped** as
+   `MovingObstacle` (breadth-pass-2). Re-evaluated against the "does an
+   Echo contradict it" test using a fact overlooked in the original
+   deferral: EchoPlayback has NO solid collision at all (see TECH.md), so
+   an Echo can never physically clip against ANY solid, moving or not —
+   only the live Player was ever really constrained by it, at the exact
+   tick that constraint was recorded. Combined with tick-pure motion
+   (identical every loop), this is provably safe, not just probably safe.
+   Kept OUT of the real campaign pending a specific puzzle idea (see
+   GAME.md); the mechanism itself is proven, not experimental.
+4. rotating obstacle — **ACCEPTED, prototyped** as `RotatingHazard`
+   (breadth-pass-2). Genuinely distinct from MovingLaser: ANGLE+POSITION+
+   TIME vs. just POSITION+TIME — "which side is safe" changes shape, not
+   just location, around a fixed pivot. One/two-arm support, deliberately
+   slow (6s/revolution default). Real-physics contact test protects the
+   kill trigger the same way test_door_physics.gd protects Door.
+5. closing wall — **ACCEPTED, prototyped** as `CyclingWall`
+   (breadth-pass-2). Distinct lesson from One-Way confirmed by building
+   both: One-Way is about a PAST route being irreversible (spatial); a
+   Cycling Wall is about the CURRENT route's availability changing on a
+   rhythm the Player must time (temporal) — genuinely different planning
+   question, not the same idea twice. Safe for Echo trust for the same
+   structural reason as MovingObstacle (EchoPlayback never collides with
+   anything).
 
 Reactive chaser/AI: defer.
 
-## Physical/Persistent World — evaluated this session
+## Physical/Persistent World — evaluated across both breadth sessions
 - **Persistent non-physics state** (e.g. a latch that survives a loop
-  reset): **evaluated, NOT prototyped.** Reasoning stopped at the design
-  question, not implementation: GAME.md's Reset Contract — "world resets
-  each loop; Echo recordings persist" — is the one rule every other
-  mechanic in this game currently obeys without exception. Any object
-  that persists past a loop boundary breaks that single clean mental
-  model for a marginal puzzle gain, and every mechanic built this session
-  (Sensor, One-Way, sequence order) achieves cross-loop-feeling
-  dependencies WITHOUT breaking it (by having Echo re-produce the
-  triggering action every loop, not by the world remembering). Deferred,
-  not rejected — a real need would have to clearly outweigh giving up
-  that invariant.
+  reset): **PROTOTYPED (breadth-pass-2) AND REJECTED for live use.**
+  `LevelToggleDef.persistent` (skips loop-boundary reset registration) +
+  a sandbox pocket in the Mechanic Lab (F8) made the earlier design-only
+  concern concrete: a persistent Toggle isn't just un-reset by a normal
+  loop retry, it is ALSO un-reset by `full_restart()` as implemented,
+  because it was never added to `_resettables` at all — meaning "Full
+  Restart: clear all Echo recordings; restore baseline" (GAME.md) quietly
+  stops being fully true the moment one persistent object exists, unless
+  every persistence-aware system is separately taught to also listen for
+  full_restarted. That is exactly the "mental model gets messy" failure
+  mode this backlog entry was worried about, now demonstrated rather than
+  assumed. Rejected for real levels; the sandbox stays for reference.
 - **Pushable boxes: PROTOTYPED-IN-DESIGN AND REJECTED**, not built. See
   "Pushable Box" below.
 
@@ -112,19 +124,41 @@ Confirmed rather than merely repeated this session: rejected, not built.
 - no-death challenge: **ACCEPTED, prototyped.** `GameSession.had_death_this_attempt`
   (reset only by start_level()/full_restart(), so a mid-attempt voluntary
   retry doesn't clear it) surfaced the same way on the completion panel.
-- level-specific challenge (max 1 Echo / no death / manual-commit disabled):
-  **DEFERRED**, not built — no architecture blocker, just no levels
-  authored against it yet; the two indicators above are the minimum
-  useful slice.
-- personal bests: **DEFERRED**, not built — needs a local best-run store
-  this session didn't design; the par/no-death indicators cover "did I do
-  well" without needing persistence yet.
+- level-specific challenge: **ACCEPTED, built (breadth-pass-2).**
+  `LevelDefinition.challenge_max_echoes` / `challenge_no_death` — the
+  smallest generic model that maps to data already tracked, evaluated
+  once at completion ("Challenge Met/Missed"). Deliberately did NOT add
+  "max retries" or "manual-commit disabled" as challenge types — no
+  levels needed them yet, and every unused challenge type is one more
+  thing `LevelDefinition.validate()` has to reason about for no benefit.
+- personal bests: **ACCEPTED, built (breadth-pass-2).** `core/personal_bests.gd`,
+  ONE metric (fewest Echoes — directly reflects temporal planning
+  efficiency), stored in its own save file keyed by stable level id, kept
+  deliberately separate from `CampaignProgress` so one save file's
+  corruption/reset can never take the other down. No completion-time
+  metric, no combined score.
 - solution ghost sharing / per-level leaderboards / Daily Loop: still
   **out of scope** (online/social, unchanged from before this session).
 
-## Modes
-- daily challenge
-- endless/procedural mode
+## Modes — resolved in breadth-pass-2
+- **daily challenge**: proof-of-architecture only, **DEFERRED as a product
+  feature**. `core/daily_challenge.gd` proves the narrow technical claim —
+  a deterministic date -> level-index function needs no backend — with
+  tests confirming determinism, bounds, and non-constant output. Whether
+  a Daily mode belongs in the product at all (streaks, notifications, UI)
+  is a separate, later product decision this session deliberately did not
+  make; nothing here is wired into the real campaign.
+- **endless/procedural mode**: evaluated, **DEFERRED — authored levels
+  remain superior**. The current level grammar (mechanics + spatial
+  archetype + timing parameters) could technically drive a template-based
+  generator, but nothing in this session's ~38-level authored pool felt
+  interchangeable with a generated equivalent — every level's value came
+  from a specific, hand-placed spatial/temporal relationship (e.g. "this
+  detour is JUST far enough that the live Player wouldn't bother," v3_l2),
+  not from mechanic combination alone. Building a generator now would
+  spend real session time proving a negative the team doesn't need proven
+  yet. Revisit only if a strong, reusable level *template* (not just a
+  mechanic list) emerges from real curation/playtesting.
 
 Procedural puzzles are low priority unless a strong level grammar emerges.
 
@@ -145,12 +179,26 @@ Must preserve readability.
 
 Never sell puzzle power.
 
-## Story
+## Story — anomalous Echo resolved in breadth-pass-2
 Sparse optional mystery; possible late anomalous Echo that breaks the learned rule intentionally.
 
 Do not use before the player deeply trusts normal Echo behavior.
 
-## Tooling
+**Anomalous Echo: technically ACCEPTED (mechanism), product-DEFERRED
+(usage).** `levels/experiments/anomalous_echo_lab.gd` (dev-only, F5, not
+in any campaign/prototype-select list) proves the mechanism is free:
+`EchoPlayback.set_recording()` takes a plain `PackedVector2Array` and has
+no idea whether it came from a real recorded loop or was hand-authored —
+the sandbox injects one recording with a deliberate multi-tick pause
+spliced in next to a normal one, and it plays back exactly as
+constructed, using zero new EchoPlayback/EchoVisual code. So the real
+cost of ever using this in the actual campaign is entirely a LATE-GAME
+PACING/TRUST product decision (per this backlog's own existing rule: "do
+not use before the player deeply trusts normal Echo behavior"), not an
+architecture one. Stays a standalone sandbox; nothing wired into
+Campaign v2/v3.
+
+## Tooling — resolved in breadth-pass-2
 Only after real pain:
 - timeline debugger
 - recording visualizer
@@ -158,3 +206,54 @@ Only after real pain:
 - small level-authoring helpers
 
 Do not build a full custom editor early.
+
+**Timeline debugger: ACCEPTED, built.** `ui/debug_timeline_inspector.gd`
+(F6) — tick/loop/committed-Echo-count/per-Echo-frame-count-and-final-
+position/hazard-list readout. The real pain finally existed: ~38 levels
+and 9+ tick-driven mechanic types made "what tick is this gate scheduled
+for" hard to answer by eye alone. Read-only, dev-only, no new
+instrumentation added to gameplay classes — it only reads through
+existing public accessors (`GameSession`, `LevelRunner.get_hazards()`).
+
+**Level validator: already covered.** `LevelDefinition.validate()` was
+extended (not rebuilt) across both breadth sessions as each new field was
+added — bad indices, self-reference, non-positive timing, out-of-range
+door_logic. No separate validator tool needed; it lives with the data.
+
+**Route/timeline preview: partially accepted — see GAME.md's Timeline
+Readability section** for the specific candidate kept (final-position
+marker) and BACKLOG.md's Timeline Readability entry below for the four
+rejected.
+
+## Timeline Readability — resolved in breadth-pass-2 (Phase 3)
+Five candidates evaluated; only one kept.
+
+- **A — brief route preview during loop transition**: REJECTED. Requires
+  either replaying the just-committed recording sped-up (a small
+  cinematic, explicitly against DESIGN.md's "never make rewind a long
+  cinematic") or drawing a full path overlay (spaghetti risk) — the cost
+  didn't match the benefit versus just watching the Echo itself, which
+  already shows the same information during normal play.
+- **B — short fading trail on the newest Echo**: REJECTED for now. Real
+  value (making the newest Echo's path pop out among several), but redundant
+  with the Player's own existing short trail language (DESIGN.md) and adds
+  visual weight in exactly the multi-Echo scenes where clutter is already
+  the risk. Revisit only if real multi-Echo playtesting shows Echoes are
+  hard to tell apart, which hasn't been observed.
+- **C — final-position marker for each committed Echo**: **ACCEPTED,
+  BUILT.** Smallest possible aid (one faint static ring, no animation, no
+  per-frame cost) answering the one question that isn't already visible
+  by watching an Echo move: "where does this one end up." See
+  `timeline/echo_final_marker.gd`.
+- **D — compact timeline strip (Echo 1 / Echo 2 / current loop)**:
+  REJECTED. This is real information (how many loops deep the player is,
+  which the Loop counter already shows) but a full per-Echo strip is UI
+  chrome DESIGN.md explicitly warns against ("no container chrome beyond
+  what legibility requires") for a benefit not yet demonstrated as needed.
+- **E — small event markers for sensor/toggle/window activation**:
+  REJECTED for the base game (each mechanic already has its own
+  activation visual — Toggle flips, Window pulses, Sensor pulses — so a
+  second layer of markers duplicates existing state rather than adding
+  new information); this is exactly what the dev-only Debug Timeline
+  Inspector (see Tooling below) provides instead, without spending any of
+  the player-facing visual budget.

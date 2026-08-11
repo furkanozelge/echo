@@ -28,9 +28,22 @@ Six new gameplay primitives (Sensor Gate, One-Way Gate, Moving Laser, sequence/o
 `requires_before`, OR-gate door logic, manual loop commit, undo last Echo — see GAME.md/TECH.md),
 plus lightweight mastery tracking (Echo par, no-death). Moving platforms and pushable boxes were
 evaluated and explicitly rejected at the design stage (see BACKLOG.md) rather than built, because
-both conflict with the "Echo reproduces the recorded visible trajectory" invariant. The next
-session's expected job is campaign curation/playtest across this expanded pool, not further
-breadth expansion — see STATUS.md's Next Recommended Step.
+both conflict with the "Echo reproduces the recorded visible trajectory" invariant.
+
+**Breadth Pass 2** (explicit follow-up instruction: finish the toolbox before curating): three
+more hazards (RotatingHazard, CyclingWall, MovingObstacle — all ACCEPTED, re-evaluating the
+Moving Platform/Pushable Box rejection revealed EchoPlayback has NO solid collision at all, which
+makes tick-pure moving/cycling solids provably safe rather than merely probably safe), Personal
+Bests + level-specific challenges (ACCEPTED, built), one Timeline Readability aid kept out of five
+evaluated (final-position marker), a persistent-Toggle sandbox experiment (PROTOTYPED AND
+REJECTED — even `full_restart()` doesn't clear it as implemented, confirming the mental-model
+concern), an Anomalous Echo dev sandbox (mechanism ACCEPTED/free, product usage DEFERRED to a
+later pacing decision), a Daily Challenge proof-of-architecture (DEFERRED as a product feature),
+an endless/procedural evaluation (DEFERRED — authored levels remain superior), 14 more prototype
+levels (v3_l13-v3_l26, total pool now 12 v2 + 26 v3 = 38 candidate levels), a dev-only Debug
+Timeline Inspector (F6), and family-grouped Prototype Select navigation. See docs/BACKLOG.md for
+every individual verdict. The next session's job is now genuinely campaign
+curation/playtest/promotion across this expanded pool — see STATUS.md's Next Recommended Step.
 
 ## M0 — Godot Foundation
 Goal: clean project Claude can run/test.
