@@ -76,6 +76,7 @@ func _apply_open_state(open: bool) -> void:
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
 		_open_amount = 1.0 if is_open else 0.0
+	GameAudio.play(&"window_open" if open else &"window_close")
 	if open:
 		window_opened.emit()
 	else:

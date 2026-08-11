@@ -35,11 +35,14 @@ func _ready() -> void:
 	body_entered.connect(_on_entered)
 	area_entered.connect(_on_entered)
 
-func _on_entered(_who: Node) -> void:
+func _on_entered(who: Node) -> void:
 	if is_active or locked:
 		return
 	is_active = true
 	_play_flip(1.0)
+	var source: StringName = &"player" if who is CharacterBody2D else &"echo"
+	GameAudio.play(&"toggle_switch", source)
+	GameHaptics.pulse(&"toggle_switch", source)
 	activated.emit()
 
 func set_locked(value: bool) -> void:

@@ -73,6 +73,8 @@ func _on_crossed(who: Node) -> void:
 		return # one-shot per loop.
 	_trigger_tick = _current_tick
 	_pulse_t = 0.0
+	var source: StringName = &"player" if who is CharacterBody2D else &"echo"
+	GameAudio.play(&"sensor_triggered", source)
 	triggered.emit(_trigger_tick)
 
 ## Driven once per physics tick by LevelRunner, exactly like TimedWindowGate.

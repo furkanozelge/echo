@@ -40,6 +40,7 @@ var _previous_best: int = -1 ## -1 = no personal best existed before this attemp
 var _is_new_best: bool = false
 var _challenge_max_echoes: int = -1 ## -1 = no challenge authored for this level.
 var _challenge_no_death: bool = false
+var _loop_control_relevant: bool = true ## V4.2 Phase 14 — see set_loop_control_relevant().
 
 func _ready() -> void:
 	_style_temporal_controls()
@@ -53,8 +54,13 @@ func bind_session(session: GameSession) -> void:
 	_session.level_completed.connect(_on_level_completed)
 	_session.echo_undone.connect(func(_i: int) -> void: _update_undo_visibility())
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
-	_commit_button.pressed.connect(func() -> void: _session.commit_loop())
-	_undo_button.pressed.connect(func() -> void: _session.undo_last_echo())
+	_commit_button.pressed.connect(func() -> void:
+		GameAudio.play(&"manual_end_loop")
+		GameHaptics.pulse(&"manual_end_loop")
+		_session.commit_loop())
+	_undo_button.pressed.connect(func() -> void:
+		GameAudio.play(&"undo_echo")
+		_session.undo_last_echo())
 	_update_loop_label()
 	_update_undo_visibility()
 
@@ -107,6 +113,7 @@ func _on_full_restarted() -> void:
 	_flash(NEUTRAL_COLOR)
 	_complete_label.visible = false
 	_complete_panel.visible = false
+	_commit_button.visible = _loop_control_relevant # completion may have hidden it.
 	_update_undo_visibility()
 
 ## PHASE 13A/B — Mastery indicators (informational only, never gates
@@ -122,6 +129,15 @@ func set_echo_par(par: int) -> void:
 func set_challenge(max_echoes: int, no_death: bool) -> void:
 	_challenge_max_echoes = max_echoes
 	_challenge_no_death = no_death
+
+## V4.2 Phase 14 — End Loop is meaningless on a level with no cooperation
+## (nothing gates on a committed Echo); hidden entirely rather than shown
+## disabled, since a dead-looking-but-present button invites exactly the
+## "press it to learn nothing happens" experience Phase 15 already avoids
+## for Undo. Called once by LevelRunner before gameplay starts.
+func set_loop_control_relevant(relevant: bool) -> void:
+	_loop_control_relevant = relevant
+	_commit_button.visible = relevant
 
 ## PHASE 4 — called by LevelRunner right before level_completed's own
 ## _on_level_completed runs, with the PersonalBests state from just before

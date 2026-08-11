@@ -51,22 +51,22 @@ func _process(delta: float) -> void:
 func _on_body_entered(_body: Node2D) -> void:
 	if actor_filter == ActorFilter.ECHO_ONLY:
 		return
-	_change_occupants(1)
+	_change_occupants(1, &"player")
 
 func _on_body_exited(_body: Node2D) -> void:
 	if actor_filter == ActorFilter.ECHO_ONLY:
 		return
-	_change_occupants(-1)
+	_change_occupants(-1, &"player")
 
 func _on_area_entered(_area: Area2D) -> void:
 	if actor_filter == ActorFilter.PLAYER_ONLY:
 		return
-	_change_occupants(1)
+	_change_occupants(1, &"echo")
 
 func _on_area_exited(_area: Area2D) -> void:
 	if actor_filter == ActorFilter.PLAYER_ONLY:
 		return
-	_change_occupants(-1)
+	_change_occupants(-1, &"echo")
 
 ## Authoritative reset for loop boundaries: GAME.md's reset contract requires
 ## plates to "reset/recompute" at every loop start, not just react to
@@ -80,7 +80,7 @@ func force_reset() -> void:
 		queue_redraw()
 		deactivated.emit()
 
-func _change_occupants(delta: int) -> void:
+func _change_occupants(delta: int, source: StringName = &"player") -> void:
 	_occupant_count = maxi(_occupant_count + delta, 0)
 	var should_be_active := _occupant_count > 0
 	if should_be_active == is_active:
@@ -89,9 +89,11 @@ func _change_occupants(delta: int) -> void:
 	queue_redraw()
 	if is_active:
 		_play_press_response()
+		GameAudio.play(&"plate_press", source)
+		GameHaptics.pulse(&"plate_press", source)
 		activated.emit()
 	else:
-		deactivated.emit()
+		deactivated.emit() # Phase 3: release is deliberately silent — "use silence where better".
 
 func _play_press_response() -> void:
 	if not is_inside_tree(): # guards direct/unit-test calls before the node ever entered a tree.

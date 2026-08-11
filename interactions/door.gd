@@ -36,6 +36,10 @@ func set_open(open: bool) -> void:
 		return
 	is_open = open
 	_apply_state()
+	# Door doesn't know which actor caused the gate condition (a Plate/Toggle
+	# further away might) — always played at Player volume rather than
+	# guessing; a wrong-source guess would be worse than the simplification.
+	GameAudio.play(&"door_open" if open else &"door_close")
 
 func _apply_state() -> void:
 	# set_open() is commonly called from inside a physics callback chain
