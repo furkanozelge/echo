@@ -3,48 +3,47 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**Product reboot in progress.** Human verdict on Campaign v1 (L1-L20): boring, repetitive, weak
-visuals, "twenty levels amplified repetition instead of proving depth." This session built
-Campaign v2: two new mechanics, a bolder visual direction (V3), and a fresh 12-level campaign
-that is now the live default (`main.tscn` boots into it). Campaign v1 stays intact for reference/
-regression, no longer player-facing. See `docs/CAMPAIGN.md` for the full write-up.
+**Product reboot, refinement pass complete.** Campaign v2 (12 levels, live default) shipped last
+session but self-flagged its own biggest risk: five levels (L4/L5/L8/L10/L11) all reused the same
+"rectangle + horizontal divider + off-center object" silhouette. This session fixed that, plus a
+capstone density trim and a small Echo/completion feel pass. See `docs/CAMPAIGN.md` for the full
+per-level archetype list.
 
 ## This Session
-- **Two new mechanics**: `ToggleSwitch` (LATCH — flips once, stays flipped until loop reset;
-  new decision: ORDER, and "a brief touch is enough") and `TimedWindowGate` (PULSE — a pad opens
-  a gate for a fixed tick window then auto-closes; new decision: OPPORTUNITY WINDOW). Both plug
-  into the existing M7 data pipeline (`LevelToggleDef`/`LevelWindowDef`, `DataLevelRunner`
-  extended, `LevelRunner.register_hazard()` generalized to any tick-driven node).
-- **Campaign v2**: 12 levels (`CampaignRegistryV2`, ids `v2_l1`-`v2_l12`, deliberately
-  non-colliding with v1's ids), each with one central thought — see `docs/CAMPAIGN.md` for the
-  full list and the v1 autopsy (5 concepts kept, 13 of 20 levels cut as redundant variations).
-- **Visual direction V3**: bold ink boundary walls (was low-contrast muted stone) against a
-  brighter warm near-white surface, a restrained cobalt accent for the Toggle/Window family
-  (distinct from Plate/Door's amber), and a small speed-based squash/stretch on the Player for
-  kinetic motion feel — all presentation-only, no gameplay-truth changes.
+- **Spatial diversity fix**: L4/L5/L8/L10/L11 rebuilt to five genuinely different spatial
+  archetypes (side pocket / open field+obstacle / crossroads twin-chamber / split-path detour /
+  zigzag ledges) — same mechanic, same central idea per level, geometry only. Confirmed via real
+  screenshots that all six changed levels (incl. L12) now have distinct silhouettes.
+- **L12 capstone simplified**: dropped the trailing TimedLaser, kept Toggle+Window (two systems
+  instead of three) — a density review judged three-at-once tested object-count tolerance more
+  than understanding.
+- **Echo materialize**: a brief motion-based pop+fade (~0.22s) plays every time an Echo appears
+  on loop commit, instead of appearing inert — `echo_visual.gd`/`echo_playback.gd`.
+- **Completion pacing**: `main.gd`'s `COMPLETION_PAUSE_SECONDS` 1.2s -> 0.7s, matching DESIGN.md's
+  ~0.4-0.8s target.
+- No new mechanics, no new levels, no mechanic removed from the grammar.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **155/155 pass** (was 139 before this
-  session's mechanic/campaign-v2 additions).
-- Campaign-boot smoke clean. Real (non-headless) screenshots of Level Select and six
-  representative v2 levels (cooperation, latch, window, hazard, roles, capstone) all show correct
-  distinct content — new mechanics render with clearly different silhouettes from Plate/Door.
+- `godot --headless --path . --script tests/run_tests.gd`: **155/155 pass**, unchanged count (this
+  pass was geometry/feel-only, no new tests needed — no gameplay contract changed).
+- Real (non-headless) screenshots of all six changed levels (`v2_l4/l5/l8/l10/l11/l12`) plus
+  Level Select via the actual `main.tscn` entry point — all render correctly, no stderr, campaign
+  boots clean into a fresh 12-level select grid.
 
 ## Current Blockers
 None technical. The real blocker is human product validation — see below.
 
 ## Human Validation Pending
-- [H] **Is Campaign v2 actually more fun/varied?** — the entire point of this reboot; only a real
-  playthrough can answer it.
+- [H] **Is Campaign v2 actually more fun/varied now?** — this session addressed the specific
+  repetition complaint; only a real playthrough confirms it lands.
 - [H] Visual direction V3 approval — still not signed off.
 - [H] M1 real-phone feel; M4/first-level comprehension; structured playtesting — all unchanged,
   still open.
 
 ## Next Recommended Step
-Play Campaign v2 start to finish (v2_l1 → v2_l12) and judge it against the reboot's own bar:
-does it feel like a puzzle game with escalating ideas, not a tech demo? See the AFK report for
-specific risk areas to watch (remaining mechanic/geometry repetition, L12's density).
+Play Campaign v2 start to finish (v2_l1 → v2_l12) with the redesigned levels and judge whether the
+five previously-flagged levels now feel distinct in the moment, not just in screenshots.
 
 ## Notes
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
