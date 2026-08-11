@@ -8,7 +8,7 @@ extends RefCounted
 
 const V5_IDS: Array[StringName] = [
 	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_ea4",
-	&"v5_si1", &"v5_si2", &"v5_si3",
+	&"v5_si1", &"v5_si2", &"v5_si3", &"v5_si4",
 	&"v5_sync1", &"v5_sync2", &"v5_sync3", &"v5_sync4",
 ]
 

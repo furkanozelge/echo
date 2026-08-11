@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_signal_inverter_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="5"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 850.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Plate_1"]
+script = ExtResource("3")
+position = Vector2(540, 550)
+radius = -1.0
+controls_door_indices = Array[int]([])
+actor_filter = 0
+
+[sub_resource type="Resource" id="Inverter_1"]
+script = ExtResource("4")
+position = Vector2(540, 650)
+source_plate_index = 0
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("5")
+position = Vector2(540, 1300)
+pad_offset = Vector2(-200, 0)
+gate_size = Vector2(280, 28)
+window_ticks = 220
+
+[resource]
+script = ExtResource("1")
+id = &"v5_si4"
+loop_duration_ticks = 540
+arena_rect = Rect2(90, 300, 900, 1600)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+plates = Array[LevelPlateDef]([SubResource("Plate_1")])
+signal_inverters = Array[LevelSignalInverterDef]([SubResource("Inverter_1")])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+lasers = Array[LevelLaserDef]([])
+spawn_position = Vector2(300, 450)
+exit_position = Vector2(540, 1600)
+exit_requires_loop = true
+loop_control_relevant = true
+reasoning_difficulty = 4
+execution_difficulty = 3
+temporal_depth = 3
