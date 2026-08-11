@@ -127,14 +127,37 @@ func _play_press_response() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "_press_scale", 1.0, PRESS_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+## V5 Part H: a rounded-diamond pad instead of a plain circle — "circle on
+## floor" read too generic once compared against Toggle (circle+bar) and
+## Sensor (circle+X) side by side, all three sharing the same base
+## silhouette with only their center glyph differing. A tile shape gives
+## Plate its own family identity: PRESSABLE TILE, not "a circle that
+## happens to be the pressure one."
 func _draw() -> void:
+	var pts := _tile_points(radius * _press_scale)
 	if is_active:
-		draw_circle(Vector2.ZERO, radius * _press_scale, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.9))
-		draw_arc(Vector2.ZERO, radius * _press_scale, 0.0, TAU, 32, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 1.0), 2.0)
+		draw_colored_polygon(pts, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.9))
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 1.0), 2.0, true)
 	else:
-		draw_circle(Vector2.ZERO, radius * 0.86, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.12))
-		draw_arc(Vector2.ZERO, radius * 0.86, 0.0, TAU, 32, INACTIVE_RING_COLOR, 2.5)
+		var inactive_pts := _tile_points(radius * 0.86)
+		draw_colored_polygon(inactive_pts, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.12))
+		var closed := inactive_pts.duplicate()
+		closed.append(inactive_pts[0])
+		draw_polyline(closed, INACTIVE_RING_COLOR, 2.5, true)
 	_draw_actor_mark()
+
+## Rounded diamond: a square rotated 45deg with the corners cut back
+## slightly — reads as a tile/pad, not a raw square or a circle.
+func _tile_points(r: float) -> PackedVector2Array:
+	var cut := r * 0.32
+	return PackedVector2Array([
+		Vector2(0, -r), Vector2(cut, -r + cut),
+		Vector2(r, 0), Vector2(r - cut, cut),
+		Vector2(0, r), Vector2(-cut, r - cut),
+		Vector2(-r, 0), Vector2(-r + cut, -cut),
+	])
 
 ## Reuses the Player's solid-fill language for PLAYER_ONLY and the Echo's
 ## outline language for ECHO_ONLY — the same visual code the player already

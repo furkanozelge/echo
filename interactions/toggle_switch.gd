@@ -30,6 +30,7 @@ var is_active: bool = false
 ## behave exactly as before.
 var locked: bool = false
 var _flip_progress: float = 0.0 # 0 = off pose, 1 = on pose.
+var _pin_amount: float = 0.0 # V5 Part I: 0 retracted, 1 blocking — see set_locked().
 
 func _ready() -> void:
 	body_entered.connect(_on_entered)
@@ -45,8 +46,18 @@ func _on_entered(who: Node) -> void:
 	GameHaptics.pulse(&"toggle_switch", source)
 	activated.emit()
 
+## V5 Part I/21: a MECHANICALLY BLOCKED read, not a plain grey/slash —
+## a small stopper physically retracts when the prerequisite is met,
+## the same "condition satisfied -> physical release" language as
+## Door's requirement slots.
 func set_locked(value: bool) -> void:
 	locked = value
+	if is_inside_tree():
+		var tween := create_tween()
+		tween.tween_property(self, "_pin_amount", 1.0 if value else 0.0, FLIP_DURATION) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_pin_amount = 1.0 if value else 0.0
 	queue_redraw()
 
 ## Authoritative loop-boundary reset — same contract as PressurePlate.force_reset().
@@ -77,8 +88,14 @@ func _draw() -> void:
 	# Faint base ring, always present, so the switch reads as an object
 	# even before it's ever touched.
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, 0.35), 1.5)
-	if locked:
-		# ORDER cue: a short diagonal slash — "not yet" — distinct from the
-		# plain unlocked-but-untouched ring, no color-only signal.
-		var slash := radius * 0.6
-		draw_line(Vector2(-slash, -slash), Vector2(slash, slash), INACTIVE_RING_COLOR, 2.0, true)
+	if _pin_amount > 0.01:
+		# A stopper positioned at the bar's "on" angle (PI/2), physically
+		# in the way of the rotation it's blocking — retracts outward
+		# along its own axis as the prerequisite clears, not a fade.
+		var pin_dir := Vector2(cos(PI / 2.0 + 0.35), sin(PI / 2.0 + 0.35))
+		var pin_base := pin_dir * (radius * 0.55)
+		var pin_tip := pin_dir * (radius * (0.55 + 0.4 * _pin_amount))
+		var perp := pin_dir.orthogonal() * 3.0
+		var alpha := 0.9 * _pin_amount
+		draw_line(pin_base - perp, pin_tip - perp, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, alpha), 3.0, true)
+		draw_line(pin_base + perp, pin_tip + perp, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, alpha), 3.0, true)

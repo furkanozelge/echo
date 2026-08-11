@@ -134,7 +134,7 @@ func _build_toggles() -> void:
 		if req.is_empty():
 			continue
 		var dependent := toggles[i]
-		dependent.locked = true
+		dependent.set_locked(true) # V5: direct field assignment bypassed the pin-retract animation setup.
 		for req_idx in req:
 			var required := toggles[req_idx]
 			required.activated.connect(_recompute_lock.bind(dependent, toggles, req))
