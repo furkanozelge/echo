@@ -20,6 +20,7 @@ const ROTATING_HAZARD_SCENE: PackedScene = preload("res://hazards/rotating_hazar
 const CYCLING_WALL_SCENE: PackedScene = preload("res://hazards/cycling_wall.tscn")
 const MOVING_OBSTACLE_SCENE: PackedScene = preload("res://hazards/moving_obstacle.tscn")
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
+const SYNC_NODE_SCENE: PackedScene = preload("res://interactions/sync_node.tscn")
 
 @export var definition: LevelDefinition
 
@@ -52,6 +53,7 @@ func _build_level() -> void:
 	_build_toggles()
 	_build_echo_anchors()
 	_build_signal_inverters()
+	_build_sync_nodes()
 	# V5: force each Door's condition-slot visualization to its real initial
 	# state immediately — _update_door() previously only ran reactively
 	# (first _on_gate_changed/_reset_gate call), which never happens before
@@ -201,6 +203,33 @@ func _build_signal_inverters() -> void:
 			# from that rather than assuming a signal fired.
 			register_resettable(inverter.force_reset)
 			_add_causal_link(inverter.position, _doors[door_idx].position, inverter)
+
+## V5.1 new mechanic: same AND-gate wiring shape as the others. SyncNode
+## needs the same per-tick driving Echoes/hazards already get (its window-
+## expiry check is tick-driven, never a Timer) — register_hazard(), not
+## register_resettable() for that part; force_reset() IS registered
+## separately for the loop-boundary reset, same Toggle-like persistence
+## pattern as EchoAnchor/SignalInverter.
+func _build_sync_nodes() -> void:
+	for sync_def in definition.sync_nodes:
+		var sync: SyncNode = SYNC_NODE_SCENE.instantiate()
+		sync.position = sync_def.position
+		if sync_def.radius > 0.0:
+			sync.radius = sync_def.radius
+			var shape := CircleShape2D.new()
+			shape.radius = sync_def.radius
+			sync.get_node("CollisionShape2D").shape = shape
+		if sync_def.tolerance_ticks > 0:
+			sync.tolerance_ticks = sync_def.tolerance_ticks
+		add_child(sync)
+		register_hazard(sync)
+		register_resettable(sync.force_reset)
+
+		for door_idx in sync_def.controls_door_indices:
+			_door_gates[door_idx][sync] = false
+			sync.activated.connect(_on_gate_changed.bind(door_idx, sync, true))
+			sync.deactivated.connect(_on_gate_changed.bind(door_idx, sync, false))
+			_add_causal_link(sync.position, _doors[door_idx].position, sync)
 
 ## V5 Part: an EchoAnchor's active state is a fact about
 ## GameSession.committed_recordings, recomputed from scratch on every

@@ -35,6 +35,7 @@ const _EVENTS := {
 	&"hazard_death": &"strong",
 	&"level_complete": &"medium",
 	&"campaign_complete": &"medium",
+	&"sync_success": &"light", # V5.1: satisfying but restrained — always source=&"player" (see SyncNode._resolve()).
 }
 
 func pulse(event: StringName, source: StringName = &"player") -> void:

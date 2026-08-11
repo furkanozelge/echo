@@ -35,6 +35,7 @@ extends Resource
 @export var moving_obstacles: Array[LevelMovingObstacleDef] = []
 @export var echo_anchors: Array[LevelEchoAnchorDef] = [] # V5 new mechanic — same AND-gate wiring as plates/toggles.
 @export var signal_inverters: Array[LevelSignalInverterDef] = [] # V5 new mechanic — inverted source for a Door.
+@export var sync_nodes: Array[LevelSyncNodeDef] = [] # V5.1 new mechanic — Player+Echo arrive together.
 
 ## V5 development-only difficulty metadata (Part AB) — never shown to
 ## players. 1-5, -1 = not authored/unrated. Purely descriptive; never

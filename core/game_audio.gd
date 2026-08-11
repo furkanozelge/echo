@@ -47,6 +47,9 @@ const _EVENTS := {
 	# V5 new mechanics
 	&"echo_anchor_settle": [600.0, 0.16, 0.3], # a settling resolve, not a plain plate-press thunk.
 	&"signal_inverter_flip": [420.0, 0.1, 0.28],
+	&"sync_partial": [520.0, 0.08, 0.22], # one half arrives — small, not a full accept cue.
+	&"sync_success": [700.0, 0.22, 0.38], # satisfying combined resolve, longer than a single-trigger accept.
+	&"sync_release": [300.0, 0.09, 0.16], # soft, not a failure buzzer — the window just expired.
 	# UI
 	&"ui_primary": [600.0, 0.06, 0.2],
 	&"ui_back": [440.0, 0.06, 0.18],
