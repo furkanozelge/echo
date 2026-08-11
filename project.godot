@@ -16,6 +16,10 @@ config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.02745098, 0.039215688, 0.06666667, 1)
 config/icon="res://icon.svg"
 
+[autoload]
+
+AppSettings="*res://core/app_settings.gd"
+
 [display]
 
 window/size/viewport_width=1080
