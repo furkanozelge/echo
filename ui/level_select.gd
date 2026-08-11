@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 ## Minimal player-facing level select: one button per campaign-order slot,
-## generated from CampaignRegistry.ORDER + CampaignProgress — no hand-authored
+## generated from CampaignRegistryV2.ORDER + CampaignProgress — no hand-authored
 ## per-level nodes, no world map, no decorative art. Locked levels are
 ## disabled buttons; completed ones get a small text marker; everything else
 ## is a plain numbered button.
@@ -29,8 +29,8 @@ func show_progress(progress: CampaignProgress) -> void:
 func _rebuild() -> void:
 	for child in _grid.get_children():
 		child.queue_free()
-	for i in CampaignRegistry.ORDER.size():
-		var id: StringName = CampaignRegistry.ORDER[i]
+	for i in CampaignRegistryV2.ORDER.size():
+		var id: StringName = CampaignRegistryV2.ORDER[i]
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(110, 64)
 		button.flat = true

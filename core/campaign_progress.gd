@@ -4,7 +4,9 @@ extends RefCounted
 ## Owns campaign progression state ONLY: which levels are unlocked/
 ## completed, and which was last played — never a level run's internal
 ## state (that's GameSession's job) and never scene paths (that's
-## CampaignRegistry's job).
+## CampaignRegistryV2's job). Tracks Campaign v2 (the live default,
+## product-reboot campaign) — Campaign v1 (CampaignRegistry, L1-L20)
+## remains intact for reference/regression but is no longer player-facing.
 ##
 ## Persisted locally via a small versioned JSON file. Corrupt, missing, or
 ## unsupported-future-version save data fails safely to a fresh baseline
@@ -81,15 +83,15 @@ static func load_or_default() -> CampaignProgress:
 ## migration safe, and also protects every future load against a
 ## partially-foreign save (e.g. copied from a different build).
 func _sanitize_against_registry() -> void:
-	unlocked = unlocked.filter(func(id: StringName) -> bool: return CampaignRegistry.has_level(id))
-	completed = completed.filter(func(id: StringName) -> bool: return CampaignRegistry.has_level(id))
-	if not CampaignRegistry.has_level(current) or not unlocked.has(current):
+	unlocked = unlocked.filter(func(id: StringName) -> bool: return CampaignRegistryV2.has_level(id))
+	completed = completed.filter(func(id: StringName) -> bool: return CampaignRegistryV2.has_level(id))
+	if not CampaignRegistryV2.has_level(current) or not unlocked.has(current):
 		current = unlocked.back() if not unlocked.is_empty() else &""
 
 static func _default() -> CampaignProgress:
 	var progress := CampaignProgress.new()
-	progress.unlocked = [CampaignRegistry.ORDER[0]]
-	progress.current = CampaignRegistry.ORDER[0]
+	progress.unlocked = [CampaignRegistryV2.ORDER[0]]
+	progress.current = CampaignRegistryV2.ORDER[0]
 	return progress
 
 func save() -> void:
@@ -118,7 +120,7 @@ func mark_completed(id: StringName) -> void:
 	if not completed.has(id):
 		completed.append(id)
 	current = id # always true even if this is the last campaign level (no "next" to move to).
-	var next_id := CampaignRegistry.next_after(id)
+	var next_id := CampaignRegistryV2.next_after(id)
 	if next_id != &"":
 		if not unlocked.has(next_id):
 			unlocked.append(next_id)
@@ -133,7 +135,7 @@ func set_current(id: StringName) -> void:
 ## A full in-level restart (GameSession.full_restart) must never reach this;
 ## GameSession has no reference to CampaignProgress at all.
 func reset_campaign() -> void:
-	unlocked = [CampaignRegistry.ORDER[0]]
+	unlocked = [CampaignRegistryV2.ORDER[0]]
 	completed = []
-	current = CampaignRegistry.ORDER[0]
+	current = CampaignRegistryV2.ORDER[0]
 	save()

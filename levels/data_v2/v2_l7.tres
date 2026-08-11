@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="2"]
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("2")
+position = Vector2(540, 1000)
+pad_offset = Vector2(-160, -150)
+gate_size = Vector2(220, 28)
+window_ticks = 240
+
+[resource]
+script = ExtResource("1")
+id = &"v2_l7"
+loop_duration_ticks = 480
+arena_rect = Rect2(90, 300, 900, 1400)
+extra_walls = Array[Rect2]([Rect2(90, 986, 340, 28), Rect2(650, 986, 340, 28)])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+spawn_position = Vector2(300, 500)
+exit_position = Vector2(540, 1300)
+exit_requires_loop = false

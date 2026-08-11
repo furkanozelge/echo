@@ -16,13 +16,16 @@ const TRAIL_LENGTH := 5
 const TRAIL_MIN_SPEED := 60.0
 const TURN_SPEED := 12.0 # rad/s smoothing toward facing direction.
 const SHADOW_OFFSET := Vector2(3.0, 5.0) # fixed world-space offset, never rotates with the token.
+const MAX_STRETCH_SPEED := 420.0 # speed at which the stretch response caps out.
+const MAX_STRETCH := 0.14 # presentation-only scale delta — never affects the collider/physics.
 
 var _trail: Array[Vector2] = [] # global positions, oldest first.
 var _facing: float = 0.0 # radians; retained at rest, never spins decoratively.
 
 func _process(delta: float) -> void:
 	var body := get_parent() as CharacterBody2D
-	var moving := body != null and body.velocity.length() > TRAIL_MIN_SPEED
+	var speed := body.velocity.length() if body != null else 0.0
+	var moving := speed > TRAIL_MIN_SPEED
 	if moving:
 		var target_facing: float = body.velocity.angle()
 		_facing = lerp_angle(_facing, target_facing, clampf(TURN_SPEED * delta, 0.0, 1.0))
@@ -32,6 +35,10 @@ func _process(delta: float) -> void:
 	elif not _trail.is_empty():
 		_trail.pop_front() # fades out quickly once stopped, never lingers idle.
 	rotation = _facing
+	# Kinetic squash/stretch along the facing direction — motion carries
+	# personality without any gameplay-truth delay; settles back to 1.0 at rest.
+	var stretch := clampf(speed / MAX_STRETCH_SPEED, 0.0, 1.0) * MAX_STRETCH
+	scale = Vector2(1.0 + stretch, 1.0 - stretch)
 	queue_redraw()
 
 func _draw() -> void:

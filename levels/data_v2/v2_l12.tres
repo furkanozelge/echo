@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_laser_def.gd" id="5"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 700.0
+gap_width = 200.0
+
+[sub_resource type="Resource" id="Toggle_1"]
+script = ExtResource("3")
+position = Vector2(760, 480)
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("4")
+position = Vector2(540, 1050)
+pad_offset = Vector2(-160, -150)
+gate_size = Vector2(200, 28)
+window_ticks = 240
+
+[sub_resource type="Resource" id="Laser_1"]
+script = ExtResource("5")
+position = Vector2(540, 1400)
+beam_length = -1.0
+cycle_ticks = -1
+safe_ticks = -1
+warning_ticks = -1
+
+[resource]
+script = ExtResource("1")
+id = &"v2_l12"
+loop_duration_ticks = 720
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([Rect2(90, 1036, 350, 28), Rect2(640, 1036, 350, 28)])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([SubResource("Toggle_1")])
+lasers = Array[LevelLaserDef]([SubResource("Laser_1")])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+spawn_position = Vector2(300, 480)
+exit_position = Vector2(540, 1700)
+exit_requires_loop = false

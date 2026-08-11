@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"v2_l2"
+loop_duration_ticks = 300
+arena_rect = Rect2(140, 300, 800, 1000)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+windows = Array[LevelWindowDef]([])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 1200)
+exit_requires_loop = true
