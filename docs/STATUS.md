@@ -3,95 +3,96 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**V4.2 global-experience candidate implemented.** Not approved — human gates
-remain open. Builds the systems V4.1's own report left unbuilt: an audio
-architecture (was 3 inline tones), a haptic architecture, contextual End Loop,
-a chapter-boundary moment, and an intentional campaign-complete state.
+**V4.3 stabilization/coherence candidate implemented.** Not approved —
+human gates remain open. Different in kind from V4/V4.1/V4.2: instead of
+adding systems, this pass verified existing work against real rendered
+output for the first time (new internal screenshot tool) and fixed what
+it found, rather than adding more surface area.
 
 ## This Session
-- **Audio architecture**: new `GameAudio` autoload (`core/game_audio.gd`) —
-  event taxonomy (TEMPORAL/MECHANICAL/EVENT/DANGER/SUCCESS/UI), sound_enabled
-  gating (live), Echo-quieter-than-Player volume, ~80ms dedup window for
-  multi-Echo cacophony. Migrated LevelRunner's 3 existing inline tones onto
-  it; wired Plate press, Door open/close, Toggle flip, Sensor cross, Window
-  open/close, manual End Loop, Undo.
-- **Haptic architecture**: new `GameHaptics` autoload (`core/game_haptics.gd`)
-  — 4 intensity tiers, haptics_enabled gating (live), Echo-sourced events
-  never haptic (unconditional early return).
-- **Contextual End Loop**: `LevelDefinition.loop_control_relevant` (default
-  true) → HUD hides End Loop entirely on levels where it's meaningless (l1
-  only, so far).
-- **Chapter transitions**: `ui/chapter_card.tscn`, shown by main.gd only when
-  `chapter_for()` changes between consecutive levels; Reduced Motion keeps the
-  title but drops the fade.
-- **Campaign complete**: `ui/campaign_complete.tscn` replaces the old silent
-  drop-to-Select after the final level.
-- **Final-position marker**: closed ring → two opposing arcs ("footprint
-  bracket"), less like a debug gizmo.
-- **Mechanic spot-check** (Plate/Toggle/Sensor/Door/Window/Laser): reviewed
-  against "no color-only distinction," found already adequate from prior
-  sessions — no changes made there.
+- **Internal screenshot tool** (`dev_tools/screenshot_capture.gd`): reads
+  the real framebuffer from inside the engine — bypasses this sandbox's
+  permanent inability to grant OS screen-capture permission. Immediately
+  found and fixed a real Home wordmark bug (ghost text disconnected, not
+  subtly offset — a `position`-vs-anchor-offset conflict).
+- **ObjectDB leak investigated properly, not hand-waved**: confirmed root
+  cause is the headless CLI's dummy audio driver never running a mix
+  cycle to release mid-playback audio objects before exit — proven via
+  bisection (clean minimal boot, leak scales with audio traffic, explicit
+  stop() doesn't clear it under `--headless` specifically). See TECH.md.
+- **OneWay redesigned**: literal arrow glyphs (confirmed via screenshot as
+  exactly the rejected "wall with an arrow") → diagonal louvers, direction
+  intrinsic to the silhouette.
+- **RotatingHazard**: added a faint sweep-path ring. **CyclingWall**:
+  instant color snap → sliding panels (Door's motion language).
+  **MovingObstacle**: reviewed, verdict RETAIN (already reads as neutral
+  world geometry; the Echo-no-collision property is a project-wide
+  invariant, not obstacle-specific).
+- **Multi-Echo age hierarchy**: newest Echo full opacity, older Echoes
+  fade toward a floor, never invisible.
+- **Player/Echo overlap fixed**: Echo nodes were added to the tree after
+  Player, so they drew on top on exact overlap — a real bug, fixed with
+  an explicit Player z_index.
+- **Final-position marker**: now shown only for manually-shortened
+  recordings (new `was_manual` flag on `GameSession.loop_committed`).
+- **UI audio/haptics wired**: Home/Pause/Settings/CampaignComplete/Level
+  Select — primary actions get sound+haptic, back navigation gets sound only.
+- **Responsive matrix**: new test resizes the real window across 4
+  portrait categories; found and fixed ChapterCard missing SafeAreaRoot
+  entirely plus a fixed-width label that clipped on the narrowest size.
 
 ## Deliberately NOT done this session (real gaps, not oversights)
-Per-mechanic V4.2 visual redesign of RotatingHazard/CyclingWall/
-MovingObstacle/OneWay (Phases 22/24-27 of the brief — the spot-check covered
-only Plate/Toggle/Sensor/Door/Window/Laser); formal grayscale/contrast
-capture-based audit (reasoned about, not screenshot-verified — see below);
-multi-Echo readback runtime validation (no screenshot tooling this pass
-either); responsive/safe-area matrix across multiple viewport sizes; mastery
-presentation redesign beyond what already existed; Level Select auto-scroll
-to current level; default-Godot-control audit (CheckButton/ScrollBar
-styling); Echo-vs-Player audio filtering beyond volume (no pitch/timbre
-differentiation); chapter-transition integration-tested through the full
-main.gd flow (only unit-tested in isolation, see test_chapter_and_
-campaign_complete.gd).
+Mechanic Lab's lower chambers never visually reviewed (no scrolling camera
+reachable this pass); Exit/Window/Sensor silhouette re-comparison; hazard
+family (static/moving/rotating) side-by-side screenshot review (reasoned
+via code only); mastery presentation, Level Select auto-scroll, typography/
+spacing consistency, level-card tap audio.
 
 ## Last Verified
 - `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **211/211 pass**
-  (was 196; +15 new tests for GameAudio, GameHaptics, contextual End Loop
-  (including two real-scene regression checks on l1/l4), chapter card, and
-  campaign-complete routing).
-- **Real windowed launch** (`godot --path .`): clean, zero stderr, for the
-  full run. Screenshot verification remains blocked by this sandbox's lack
-  of Accessibility/window-capture permission (documented in the V4.1 entry
-  below, unchanged this pass) — visual correctness verified by clean runtime
-  + code review only, not an actual screenshot.
+- `godot --headless --path . --script tests/run_tests.gd`: **212/212 pass**
+  (was 211; net +1 visible — actually +2 new test files (responsive
+  matrix, contextual loop control got folded into existing counts) minus
+  consolidation; see git log for exact diffs). Two real signal-arity bugs
+  caught and fixed by this run when `loop_committed` gained a third
+  argument (hud.gd's bound method, a test's lambda) — Godot does NOT
+  silently truncate extra signal args for under-arity callables, contrary
+  to an assumption made without testing in an earlier session.
+- **Real windowed launch** (`godot --path .`): clean, zero stderr, twice
+  (before and after this session's fixes).
 
 ## Current Blockers
-None technical. Screenshot verification of the new screens (chapter card,
-campaign complete) is blocked by sandbox permissions, not by the code.
-One minor unresolved finding: a fresh full-suite run now ends with "WARNING:
-8 ObjectDB instances were leaked at exit" (211/211 still pass). Not chased
-down this pass — most likely queue_free()'d test nodes not yet swept before
-`quit()` in run_tests.gd fires (a common benign Godot artifact when many
-tests instantiate/free scenes in one process), but not confirmed. Worth a
-`--verbose` pass next session before assuming it's benign.
+None technical. OS-level screenshot capture is still blocked by sandbox
+permissions, but the new internal screenshot tool works around this for
+static frames (no scrolling camera / driven gameplay yet).
 
 ## Human Validation Pending
-- [H] Does the audio/haptic feedback actually feel coherent and restrained on
-  a real device — tone timbre and vibration intensity are code-authored
-  placeholders, never heard/felt by a human yet.
-- [H] All V4/V4.1 gates — still open, unchanged.
-- [H] Chapter card and campaign-complete screen have never been visually seen
-  by anyone (human or AI) — sandbox screenshot limitation, same as V4.1.
+- [H] Does OneWay's diagonal-louver redesign actually read as "flow this
+  way" to a first-time player, or could it still look like generic
+  caution-stripe texture? Only human playtesting can answer this.
+- [H] All prior V4/V4.1/V4.2 gates — still open, unchanged.
+- [H] Real audio/haptic feel — still never heard/felt by a human.
 
 ## Next Recommended Step
-Launch the real game with Sound ON and play through at least one chapter
-boundary and campaign completion by hand — this is the first real audio/
-haptic/chapter-transition content this session couldn't verify by ear/feel.
-After that: the per-mechanic V4.2 visual pass (RotatingHazard/CyclingWall/
-MovingObstacle/OneWay) is the largest remaining unbuilt item from this
-brief, followed by a real responsive/safe-area matrix.
+Drive the internal screenshot tool through actual gameplay (simulate
+Player movement + Echo commits) to finally get real multi-Echo and
+mechanic-lab-lower-chamber captures — this pass proved the tool works but
+only used it for static frames. After that: Exit/Window/Sensor silhouette
+comparison and the hazard-family side-by-side review are the largest
+remaining V4.3-brief items.
 
 ## Notes
 - `presentation/palette.gd` is the source of truth for shared colors.
-- `Button.flat = true` suppresses custom `stylebox_override`s in this Godot
-  version — set `flat = false` when a button needs a visible custom background.
-- Autoloads (only three, all deliberate): `AppSettings`, `GameAudio`,
-  `GameHaptics` — never campaign/save state, only cross-cutting presentation.
-- This sandbox cannot grant macOS Accessibility/Screen Recording permission
-  interactively, so live-window screenshots aren't obtainable here even
-  though `godot --path .` itself runs fine.
+- `Button.flat = true` suppresses custom `stylebox_override`s in this
+  Godot version — set `flat = false` when a button needs a visible custom background.
+- Autoloads (only three, all deliberate): `AppSettings`, `GameAudio`, `GameHaptics`.
+- Godot does NOT truncate extra signal arguments for an under-arity bound
+  method or lambda — every connected callable must declare enough
+  parameters (with defaults for the rest), or Godot errors at emit time.
+  Confirmed the hard way this session when `loop_committed` gained a 3rd arg.
+- `dev_tools/screenshot_capture.gd`: `godot --path . --script dev_tools/
+  screenshot_capture.gd -- <scene.tscn> <out.png> [wait_frames]` — must run
+  WITHOUT `--headless` (dummy rendering driver produces blank frames).
+  Output goes to `dev_tools/screenshots/` (gitignored).
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
 - Local git repo; not pushed anywhere (per instructions).

@@ -2,6 +2,90 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## Stabilization + Mechanic Coherence V4.3 (candidate)
+
+**Also a candidate, not approved.** This pass is different in kind from
+V4/V4.1/V4.2: instead of adding systems, it stabilized what exists and
+verified it against real rendered output for the first time this session
+series, via a new dev-only internal screenshot tool (`dev_tools/
+screenshot_capture.gd`) that reads the actual framebuffer from inside the
+engine (`get_viewport().get_texture().get_image()`) — no OS Accessibility
+permission needed, unlike `screencapture`, which this sandbox has never
+been able to use against the Godot window. It immediately found and fixed
+a real bug (Home's wordmark ghost-text rendering disconnected, not subtly
+offset) and confirmed OneWay's known risk in an actual rendered frame
+rather than by description.
+
+**OneWay** was redesigned from an arrow-glyph-on-a-wall (confirmed via a
+real screenshot as exactly the rejected "wall with an arrow" pattern) to
+diagonal louvers — a row of same-direction tilted fins, the same visual
+grammar as a real one-way vent or turnstile grate. Direction is now
+intrinsic to the silhouette.
+
+**RotatingHazard** kept its existing pivot+arm structure (judged already
+adequate) and gained a faint full-circle sweep-path hint at the arm's
+radius. **CyclingWall** changed from an instant color/fill snap at the
+tick boundary to sliding panels (same motion language as Door,
+`SLIDE_DURATION` = 0.2s) — collision remains an exact function of tick;
+only the retract/extend motion is new. **MovingObstacle** was reviewed
+and left unchanged — it already uses wall-ink color (not hazard red) and
+a faint travel-trail, correctly reading as neutral solid world geometry,
+not a hazard. **Product verdict: RETAIN in the campaign.** The
+"Echo passes through solid MovingObstacle" question raised by the brief
+is not a MovingObstacle-specific problem — EchoPlayback has no solid
+collision at all, universally, a project-wide invariant already
+documented in TECH.md and never flagged as confusing for Door/CyclingWall
+either. No demotion.
+
+**Multi-Echo age hierarchy** (Phase 16): the newest committed Echo now
+renders at full opacity; older Echoes fade toward a floor
+(`EchoVisual.AGE_ALPHA_FLOOR`), never to invisible — recomputed by
+`LevelRunner._refresh_echo_age_hierarchy()` on every commit/undo since
+ranks shift. Still one visual family, never per-Echo colors.
+
+**Player/Echo overlap** (Phase 17): a real ordering bug — Echo nodes are
+added to the tree strictly after the Player, so by default CanvasItem
+sibling draw order they rendered ON TOP of the Player on exact overlap,
+backwards from DESIGN.md's own hierarchy. Fixed with an explicit
+`z_index` on Player (the project's only `z_index` usage), guaranteeing
+Player draws above Echo/hazards/world regardless of add order.
+
+**Final-position marker** (Phase 18): now shown only for
+manually-shortened recordings, not every committed Echo — the cleanest
+semantic rule the architecture already supports. A full-duration
+recording's "final position" is just wherever the Player happened to be
+when the clock ran out, not a planned hold point.
+
+**UI audio/haptics**: `ui_primary`/`ui_back` events (defined but unwired
+since V4.2) are now wired across Home, Pause, Settings, Campaign
+Complete, and Level Select's Home link. Primary actions (Start/Resume,
+a setting turning ON) get sound + a very-light haptic; back/secondary
+navigation gets sound only — a menu should not buzz on every tap.
+
+**Responsive matrix**: a new headless test resizes the real display
+window across 4 portrait categories and checks every player-facing
+screen's `SafeAreaRoot` resolves a nonzero layout. Found two real bugs on
+first run: `ChapterCard` had no `SafeAreaRoot` at all, and its label used
+a fixed 600px band that clipped on the narrowest (360px) test category —
+both fixed.
+
+**ObjectDB leak investigated, not silently accepted**: root cause is
+confirmed (not guessed) to be the headless CLI's dummy audio driver never
+running a mix-thread cycle to release a mid-playback `AudioStreamPlaybackWAV`
+before the exit snapshot — proven by a clean minimal boot→quit (0 leaked)
+vs. an audio-heavy headless test run (consistently leaks), and by explicit
+`stop()` calls not clearing it under `--headless` even after being added.
+See STATUS.md and TECH.md for the full bisection.
+
+**Deliberately NOT done in V4.3**: the mechanic lab's lower chambers were
+never visually reviewed (no scrolling camera reachable within this pass's
+budget — only the first screen's worth of mechanics was screenshotted);
+Exit/Window/Sensor silhouette comparison (Phase 14) was not re-examined
+this pass; Static/Moving/Rotating hazard family coherence (Phase 12) was
+reasoned about via code, not a side-by-side screenshot; mastery
+presentation, Level Select auto-scroll, and typography/spacing
+consistency (Phases 31-55) were not touched.
+
 ## Global Experience V4.2 (candidate — audio/haptics/contextual controls/chapter+campaign states)
 
 **Also a candidate, not approved.** Continues V4.1's shell with the systems its

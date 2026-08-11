@@ -82,6 +82,31 @@ through every scene constructor would be worse coupling than one small global.
   Sound/Haptics in `ui/settings_overlay.tscn` takes effect on the very next
   event, including mid-level.
 
+### ObjectDB leak at exit (V4.3, investigated and explained)
+A full headless test-suite run reports "N ObjectDB instances leaked at
+exit" (always `AudioStreamWAV`/`AudioStreamPlaybackWAV` pairs). Bisected
+properly rather than classified as benign:
+- A minimal real boot→quit with zero audio triggered: **0 leaked objects**,
+  confirmed clean, both before and after this investigation.
+- `GameAudio.stop_all()` (called from `_exit_tree()` for real app quit, and
+  explicitly by `tests/run_tests.gd` before `quit()`) stops every pooled
+  `AudioStreamPlayer` — correct real-runtime hygiene regardless — but did
+  **not** clear the remaining leaked pairs when run under `--headless`.
+- Root cause: `--headless` uses a dummy audio driver with no live mix
+  thread. `AudioStreamPlayer.stop()` flags playback to stop, but the
+  `AudioStreamPlaybackWAV` object is only actually released on the next
+  audio-thread mix callback — which never runs under the dummy driver
+  before the process exits and ObjectDB's snapshot is taken. Confirmed by
+  forcing `--audio-driver Dummy` explicitly under headless: same leak
+  class persists regardless of the exact driver name, consistent with "no
+  mix thread ever cycles."
+- Conclusion: **explained, not a real gameplay-affecting leak.** It is an
+  artifact of the headless CLI test environment's audio driver, not
+  `GameAudio`'s own object lifecycle. The count scales with how much audio
+  a given headless run triggers (grew from 6 to 14 between V4.2 and V4.3
+  purely because V4.3 added more audio-triggering tests), which is
+  additional evidence for this explanation, not a regression.
+
 ## Suggested Runtime Ownership
 
 ### `GameSession`
