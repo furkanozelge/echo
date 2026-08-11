@@ -16,14 +16,22 @@ production readiness.
   left for a dedicated pass rather than a rushed half-fix.
 
 ## NEXT
-- Pause / Settings / CampaignComplete: not yet re-screenshotted this pass
-  (Home done + improved, Level Select done and found wanting).
+- CampaignComplete screen: not yet re-screenshotted this pass.
 - Core 13-frame storyboard: blocked on not having a scripted movement
   driver — `screenshot_capture.gd` only captures static initial state.
 - Temporal Router deepening: a second candidate level with genuinely
   different wiring (e.g. Router+Sync, or Router feeding a Sensor).
 - Echo-crossing-MovingObstacle capture: still needs the scripted driver
   above to be meaningful (static capture can't show the crossing).
+
+## RESOLVED THIS PASS (cont'd 4)
+- Pause overlay: REAL BUG FOUND AND FIXED — RestartButton/LevelsButton/
+  SettingsButton were nearly illegible (TEXT_MUTED tuned for the cream
+  palette, rendered against Godot's uncustomized default gray panel
+  since Sheet had no explicit stylebox). Fixed by giving Sheet a
+  Palette.SURFACE stylebox. Screenshot-verified before/after.
+- Settings overlay: re-screenshotted, confirmed clean (toggles legible,
+  no contrast issues).
 
 ## LATER
 - World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
