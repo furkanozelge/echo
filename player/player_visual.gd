@@ -24,6 +24,7 @@ const MAX_STRETCH := 0.14 # presentation-only scale delta — never affects the 
 
 var _trail: Array[Vector2] = [] # global positions, oldest first.
 var _facing: float = 0.0 # radians; retained at rest, never spins decoratively.
+var _settling: bool = false # true while settle()'s tween owns `scale` — _process() must not fight it.
 
 func _process(delta: float) -> void:
 	var body := get_parent() as CharacterBody2D
@@ -46,11 +47,26 @@ func _process(delta: float) -> void:
 	rotation = _facing
 	# Kinetic squash/stretch along the facing direction — motion carries
 	# personality without any gameplay-truth delay; settles back to 1.0 at rest.
-	var stretch := clampf(speed / MAX_STRETCH_SPEED, 0.0, 1.0) * MAX_STRETCH
-	if reduced:
-		stretch = 0.0
-	scale = Vector2(1.0 + stretch, 1.0 - stretch)
+	if not _settling:
+		var stretch := clampf(speed / MAX_STRETCH_SPEED, 0.0, 1.0) * MAX_STRETCH
+		if reduced:
+			stretch = 0.0
+		scale = Vector2(1.0 + stretch, 1.0 - stretch)
 	queue_redraw()
+
+## V5 Phase 10: a tiny arrival settle when the Player reaches Exit — the
+## last frame of movement should not just stop dead. Called once by
+## LevelRunner on level_completed(). Skipped under Reduced Motion (purely
+## decorative; completion is already communicated by Exit's own resolve
+## animation and the HUD's completion label).
+func settle() -> void:
+	if AppSettings.settings.reduced_motion or not is_inside_tree():
+		return
+	_settling = true
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.12, 0.88), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void: _settling = false)
 
 func _draw() -> void:
 	_draw_trail()

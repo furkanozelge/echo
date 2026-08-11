@@ -172,6 +172,9 @@ func _on_full_restarted() -> void:
 
 func _on_level_completed() -> void:
 	_player.set_input_enabled(false)
+	var visual: Node = _player.get_node_or_null("PlayerVisual")
+	if visual and visual.has_method("settle"):
+		visual.settle()
 	GameAudio.play(&"level_complete")
 	GameHaptics.pulse(&"level_complete")
 	if level_id != &"":
