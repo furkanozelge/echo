@@ -10,12 +10,27 @@ extends Area2D
 
 var _frames: PackedVector2Array = PackedVector2Array()
 
-func set_recording(frames: PackedVector2Array) -> void:
+## was_manual (V4.3 Phase 18): the final-position marker is only genuinely
+## useful when the recording was cut short by End Loop — a full-duration
+## recording's "final position" is just wherever the Player happened to be
+## when the clock ran out, not a planned hold point. Shown only for
+## manually-shortened recordings; this is the cleanest semantic rule the
+## existing architecture supports, per the V4.3 brief's own suggestion.
+func set_recording(frames: PackedVector2Array, was_manual: bool = false) -> void:
 	_frames = frames
 	visible = not _frames.is_empty()
 	set_tick(0)
 	if visible and _visual:
 		_visual.materialize()
+	if _final_marker:
+		_final_marker.visible = was_manual
+
+## V4.3 Phase 16: newest Echo reads strongest, older Echoes fade toward a
+## floor (never to invisible) — NOW vs PAST, not a rainbow of distinct
+## Echo identities. See LevelRunner._refresh_echo_age_hierarchy().
+func set_age_alpha_scale(scale: float) -> void:
+	if _visual:
+		_visual.age_alpha_scale = scale
 
 func clear_recording() -> void:
 	_frames = PackedVector2Array()

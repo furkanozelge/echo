@@ -77,7 +77,7 @@ func test_full_restart_clears_index_and_committed_recordings() -> bool:
 func test_signals_fire_with_expected_payload() -> bool:
 	var session := _new_session(2)
 	var captured := [] # mutable box; GDScript lambdas don't reliably rebind bare locals.
-	session.loop_committed.connect(func(idx: int, recording: PackedVector2Array) -> void:
+	session.loop_committed.connect(func(idx: int, recording: PackedVector2Array, _was_manual: bool) -> void:
 		captured.append([idx, recording]))
 	session.advance_tick(Vector2(10, 20))
 	session.advance_tick(Vector2(30, 40))

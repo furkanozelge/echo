@@ -10,6 +10,12 @@ extends Node2D
 @export var color: Color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, Palette.ECHO_ALPHA)
 @export var outline_width: float = 2.5
 
+## V4.3 Phase 16: age hierarchy — 1.0 for the newest Echo, fading toward
+## AGE_ALPHA_FLOOR for older ones (see LevelRunner._refresh_echo_age_
+## hierarchy()). Never reaches 0 — an older Echo stays visible, just quieter.
+var age_alpha_scale: float = 1.0
+const AGE_ALPHA_FLOOR := 0.55
+
 const TURN_SPEED := 8.0
 const MATERIALIZE_DURATION := 0.22 # DESIGN.md loop-reset feedback window (0.15-0.25s).
 
@@ -51,7 +57,8 @@ func _draw() -> void:
 	var pts := _body_points()
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe * appear), outline_width, true)
+	var age := lerpf(AGE_ALPHA_FLOOR, 1.0, age_alpha_scale)
+	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe * appear * age), outline_width, true)
 
 ## Identical construction to PlayerVisual's token silhouette — kept as a
 ## short local copy rather than a shared dependency, since the two draw

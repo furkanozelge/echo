@@ -20,7 +20,7 @@ enum State {
 
 signal state_changed(old_state: State, new_state: State)
 ## Loop finished normally; recording is frozen and world resets for the next loop.
-signal loop_committed(loop_index: int, recording: PackedVector2Array)
+signal loop_committed(loop_index: int, recording: PackedVector2Array, was_manual: bool)
 signal loop_reset ## Current-loop retry (e.g. death): uncommitted progress discarded.
 signal player_died ## Fires immediately before loop_reset specifically when the cause was a hazard, so presentation can tell "I died" apart from a voluntary/manual retry.
 signal full_restarted ## Entire timeline cleared; back to Loop 1.
@@ -62,12 +62,18 @@ func advance_tick(resolved_player_position: Vector2) -> void:
 func commit_loop() -> void:
 	if state != State.LOOP_ACTIVE:
 		return
+	# V4.3 Phase 18: captured before clock.reset() below — this is the only
+	# point that can distinguish "the clock ran out" (automatic, via
+	# advance_tick() below) from "the player pressed End Loop early"
+	# (manual). Presentation uses this to decide whether an Echo's
+	# final-position marker is meaningful (see EchoPlayback.set_recording).
+	var was_manual := not clock.is_finished()
 	_set_state(State.LOOP_COMMIT)
 	var frozen_recording := recorder.commit()
 	committed_recordings.append(frozen_recording)
 	loop_index += 1
 	clock.reset()
-	loop_committed.emit(loop_index, frozen_recording)
+	loop_committed.emit(loop_index, frozen_recording, was_manual)
 	_set_state(State.LOOP_ACTIVE)
 
 func retry_current_loop() -> void:

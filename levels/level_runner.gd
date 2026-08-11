@@ -120,14 +120,26 @@ func get_hazard_count() -> int:
 func get_session() -> GameSession:
 	return _session
 
-func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:
+func _on_loop_committed(_loop_index: int, recording: PackedVector2Array, was_manual: bool = false) -> void:
 	_reset_world_baseline()
 	var echo: EchoPlayback = ECHO_SCENE.instantiate()
 	add_child(echo)
-	echo.set_recording(recording)
+	echo.set_recording(recording, was_manual)
 	_echoes.append(echo)
+	_refresh_echo_age_hierarchy()
 	GameAudio.play(&"loop_commit")
 	GameHaptics.pulse(&"loop_commit")
+
+## V4.3 Phase 16: newest Echo (last in _echoes) reads strongest; older
+## Echoes fade toward EchoVisual.AGE_ALPHA_FLOOR, never to invisible.
+## Recomputed on every add/remove since ranks shift, not just on append.
+func _refresh_echo_age_hierarchy() -> void:
+	var count := _echoes.size()
+	if count == 0:
+		return
+	for i in count:
+		var rank_scale: float = 1.0 if count == 1 else float(i) / float(count - 1)
+		_echoes[i].set_age_alpha_scale(rank_scale)
 
 ## Fires before the Player is teleported back to baseline — this is the
 ## last moment _player.global_position is still the actual death spot.
@@ -150,6 +162,7 @@ func _on_echo_undone(_removed_loop_index: int) -> void:
 	if not _echoes.is_empty():
 		var last: EchoPlayback = _echoes.pop_back()
 		last.queue_free()
+	_refresh_echo_age_hierarchy()
 
 func _on_full_restarted() -> void:
 	_reset_world_baseline()

@@ -100,7 +100,7 @@ func _process(_delta: float) -> void:
 	_progress_edge.progress = _session.clock.progress()
 	_progress_edge.queue_redraw()
 
-func _on_loop_committed(_loop_index: int, _recording: PackedVector2Array) -> void:
+func _on_loop_committed(_loop_index: int, _recording: PackedVector2Array, _was_manual: bool = false) -> void:
 	_update_loop_label()
 	_flash(LOOP_COMMIT_COLOR)
 	_update_undo_visibility()
