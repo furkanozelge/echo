@@ -19,7 +19,9 @@ extends Resource
 
 @export var dividers: Array[LevelDivider] = [] # index-aligned with the Doors they create.
 @export var plates: Array[LevelPlateDef] = []
+@export var toggles: Array[LevelToggleDef] = [] # same AND-gate wiring as plates.
 @export var lasers: Array[LevelLaserDef] = []
+@export var windows: Array[LevelWindowDef] = [] # self-contained pad+gate, no divider/Door wiring.
 
 @export var spawn_position: Vector2 = Vector2.ZERO
 @export var exit_position: Vector2 = Vector2.ZERO
@@ -49,6 +51,17 @@ func validate() -> Array[String]:
 		for door_idx in p.controls_door_indices:
 			if door_idx < 0 or door_idx >= door_count:
 				errors.append("plate[%d] references door index %d, but only %d door(s) exist" % [i, door_idx, door_count])
+
+	for i in toggles.size():
+		var tg: LevelToggleDef = toggles[i]
+		for door_idx in tg.controls_door_indices:
+			if door_idx < 0 or door_idx >= door_count:
+				errors.append("toggle[%d] references door index %d, but only %d door(s) exist" % [i, door_idx, door_count])
+
+	for i in windows.size():
+		var w: LevelWindowDef = windows[i]
+		if w.window_ticks <= 0:
+			errors.append("window[%d] window_ticks must be positive, got %d" % [i, w.window_ticks])
 
 	for i in lasers.size():
 		var l: LevelLaserDef = lasers[i]

@@ -1,0 +1,66 @@
+class_name ToggleSwitch
+extends Area2D
+
+## LATCH (Campaign v2's first new primitive): flips on the first
+## compatible actor to enter and STAYS flipped until an explicit
+## loop-boundary reset — continued occupancy after the flip is
+## irrelevant, unlike PressurePlate. New temporal decision: ORDER. A
+## brief action by an earlier self can permanently (for the rest of the
+## loop) change the environment for a later self.
+##
+## Same public interface as PressurePlate (`is_active`/`activated`/
+## `deactivated`/`force_reset`) so it plugs into DataLevelRunner's
+## existing AND-gate wiring unchanged — a Door doesn't care whether the
+## thing gating it is a Plate or a Toggle.
+
+signal activated
+signal deactivated
+
+@export var radius: float = 32.0
+
+const ACCENT_COLOR := Color(0.196, 0.42, 0.63) # DESIGN.md toggle accent — cobalt.
+const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443)
+const FLIP_DURATION := 0.18
+
+var is_active: bool = false
+var _flip_progress: float = 0.0 # 0 = off pose, 1 = on pose.
+
+func _ready() -> void:
+	body_entered.connect(_on_entered)
+	area_entered.connect(_on_entered)
+
+func _on_entered(_who: Node) -> void:
+	if is_active:
+		return
+	is_active = true
+	_play_flip(1.0)
+	activated.emit()
+
+## Authoritative loop-boundary reset — same contract as PressurePlate.force_reset().
+func force_reset() -> void:
+	if not is_active:
+		return
+	is_active = false
+	_play_flip(0.0)
+	deactivated.emit()
+
+func _play_flip(target: float) -> void:
+	if not is_inside_tree():
+		_flip_progress = target
+		queue_redraw()
+		return
+	var tween := create_tween()
+	tween.tween_property(self, "_flip_progress", target, FLIP_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _draw() -> void:
+	# A short bar that rotates from horizontal (off) to vertical (on) —
+	# the FLIP verb: silhouette itself communicates state, not color alone.
+	var angle := lerpf(0.0, PI / 2.0, _flip_progress)
+	var half_len := radius * 0.85
+	var dir := Vector2(cos(angle), sin(angle))
+	var color := Color(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 1.0) if is_active else INACTIVE_RING_COLOR
+	draw_line(-dir * half_len, dir * half_len, color, 6.0, true)
+	draw_circle(Vector2.ZERO, 5.0, color)
+	# Faint base ring, always present, so the switch reads as an object
+	# even before it's ever touched.
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, 0.35), 1.5)

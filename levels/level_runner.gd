@@ -22,8 +22,8 @@ const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
 const UI_ROOT_SCENE: PackedScene = preload("res://ui/ui_root.tscn")
 
 const WALL_THICKNESS := 28.0
-const WALL_COLOR := Color(0.788, 0.753, 0.682) # DESIGN.md boundary #C9C0AE.
-const ROOM_FILL_COLOR := Color(0.969, 0.953, 0.918) # DESIGN.md surface #F7F3EA.
+const WALL_COLOR := Color(0.157, 0.137, 0.114) # DESIGN.md V3 boundary — bold ink, not muted stone.
+const ROOM_FILL_COLOR := Color(0.988, 0.980, 0.965) # DESIGN.md V3 surface — near-white, strong contrast against ink walls.
 
 ## Set inside _build_level() overrides before this reads it.
 @export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
@@ -33,7 +33,7 @@ var spawn_position: Vector2 = Vector2.ZERO
 var _session: GameSession
 var _player: CharacterBody2D
 var _echoes: Array[EchoPlayback] = []
-var _hazards: Array[TimedLaser] = []
+var _hazards: Array[Node] = [] # anything tick-driven via set_tick(): TimedLaser, TimedWindowGate.
 var _resettables: Array[Callable] = []
 var _audio_player: AudioStreamPlayer
 
@@ -88,10 +88,12 @@ func _build_level() -> void:
 func register_resettable(callable: Callable) -> void:
 	_resettables.append(callable)
 
-## Hazards need the same per-tick driving Echoes already get (their phase
-## is a pure function of the authoritative tick) — this is that same
-## mechanism, generalized one step, not a new capability.
-func register_hazard(hazard: TimedLaser) -> void:
+## Hazards (and tick-driven gates like TimedWindowGate) need the same
+## per-tick driving Echoes already get (their state is a pure function of
+## the authoritative tick) — this is that same mechanism, generalized one
+## step, not a new capability. Duck-typed: anything registered here must
+## expose set_tick(tick: int).
+func register_hazard(hazard: Node) -> void:
 	_hazards.append(hazard)
 
 func _on_loop_committed(_loop_index: int, recording: PackedVector2Array) -> void:

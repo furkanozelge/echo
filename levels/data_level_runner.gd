@@ -9,14 +9,16 @@ extends LevelRunner
 ## still subclass LevelRunner directly, same as before this pipeline.
 
 const PLATE_SCENE: PackedScene = preload("res://interactions/pressure_plate.tscn")
+const TOGGLE_SCENE: PackedScene = preload("res://interactions/toggle_switch.tscn")
 const DOOR_SCENE: PackedScene = preload("res://interactions/door.tscn")
 const LASER_SCENE: PackedScene = preload("res://hazards/timed_laser.tscn")
+const WINDOW_SCENE: PackedScene = preload("res://hazards/timed_window_gate.tscn")
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 
 @export var definition: LevelDefinition
 
 var _doors: Array[Door] = []
-var _door_gates: Array[Dictionary] = [] # index-aligned with _doors; Dictionary[PressurePlate, bool].
+var _door_gates: Array[Dictionary] = [] # index-aligned with _doors; Dictionary[Node, bool] (Plate or Toggle source).
 var _door: Door # convenience: first Door, for the common single-door case.
 var _plate: PressurePlate # convenience: first Plate, for the common single-plate case.
 
@@ -34,7 +36,9 @@ func _build_level() -> void:
 
 	_build_dividers_and_doors()
 	_build_plates()
+	_build_toggles()
 	_build_lasers()
+	_build_windows()
 	_build_exit()
 
 func _build_dividers_and_doors() -> void:
@@ -77,12 +81,25 @@ func _build_plates() -> void:
 			plate.deactivated.connect(_on_gate_changed.bind(door_idx, plate, false))
 			register_resettable(_reset_gate.bind(door_idx, plate))
 
-func _on_gate_changed(door_idx: int, plate: PressurePlate, active: bool) -> void:
-	_door_gates[door_idx][plate] = active
+func _build_toggles() -> void:
+	for toggle_def in definition.toggles:
+		var toggle: ToggleSwitch = TOGGLE_SCENE.instantiate()
+		toggle.position = toggle_def.position
+		add_child(toggle)
+		register_resettable(toggle.force_reset)
+
+		for door_idx in toggle_def.controls_door_indices:
+			_door_gates[door_idx][toggle] = false
+			toggle.activated.connect(_on_gate_changed.bind(door_idx, toggle, true))
+			toggle.deactivated.connect(_on_gate_changed.bind(door_idx, toggle, false))
+			register_resettable(_reset_gate.bind(door_idx, toggle))
+
+func _on_gate_changed(door_idx: int, source: Node, active: bool) -> void:
+	_door_gates[door_idx][source] = active
 	_update_door(door_idx)
 
-func _reset_gate(door_idx: int, plate: PressurePlate) -> void:
-	_door_gates[door_idx][plate] = false
+func _reset_gate(door_idx: int, source: Node) -> void:
+	_door_gates[door_idx][source] = false
 	_update_door(door_idx)
 
 func _update_door(door_idx: int) -> void:
@@ -108,6 +125,17 @@ func _build_lasers() -> void:
 		laser.player_killed.connect(_session.die_and_retry)
 		add_child(laser)
 		register_hazard(laser)
+
+func _build_windows() -> void:
+	for window_def in definition.windows:
+		var window: TimedWindowGate = WINDOW_SCENE.instantiate()
+		window.position = window_def.position
+		window.pad_position = window_def.pad_offset
+		window.gate_size = window_def.gate_size
+		window.window_ticks = window_def.window_ticks
+		add_child(window)
+		register_resettable(window.force_reset)
+		register_hazard(window) # needs the same per-tick driving Echoes/TimedLaser get.
 
 func _build_exit() -> void:
 	var exit_node: Exit = EXIT_SCENE.instantiate()

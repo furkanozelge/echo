@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://hazards/timed_window_gate.gd" id="1_window"]
+
+[node name="TimedWindowGate" type="Node2D"]
+script = ExtResource("1_window")
+
+[node name="GateBody" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GateBody"]
+
+[node name="Pad" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 18
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pad"]
