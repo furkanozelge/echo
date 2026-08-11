@@ -24,9 +24,11 @@ const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 @export var definition: LevelDefinition
 
 var _doors: Array[Door] = []
-var _door_gates: Array[Dictionary] = [] # index-aligned with _doors; Dictionary[Node, bool] (Plate or Toggle source).
+var _door_gates: Array[Dictionary] = [] # index-aligned with _doors; Dictionary[Node, bool] (Plate/Toggle/EchoAnchor/SignalInverter source).
 var _door: Door # convenience: first Door, for the common single-door case.
 var _plate: PressurePlate # convenience: first Plate, for the common single-plate case.
+var _plates: Array[PressurePlate] = [] # V5: index-aligned with definition.plates, for SignalInverter source lookup.
+var _echo_anchors: Array[EchoAnchor] = [] # V5 new mechanic.
 
 func _build_level() -> void:
 	assert(definition != null, "DataLevelRunner requires a LevelDefinition")
@@ -48,6 +50,8 @@ func _build_level() -> void:
 	_build_dividers_and_doors()
 	_build_plates()
 	_build_toggles()
+	_build_echo_anchors()
+	_build_signal_inverters()
 	# V5: force each Door's condition-slot visualization to its real initial
 	# state immediately — _update_door() previously only ran reactively
 	# (first _on_gate_changed/_reset_gate call), which never happens before
@@ -92,6 +96,7 @@ func _build_plates() -> void:
 		plate.position = plate_def.position
 		plate.actor_filter = plate_def.actor_filter as PressurePlate.ActorFilter
 		add_child(plate)
+		_plates.append(plate)
 		if _plate == null:
 			_plate = plate
 		if plate_def.radius > 0.0:
@@ -147,6 +152,84 @@ func _recompute_lock(dependent: ToggleSwitch, all_toggles: Array[ToggleSwitch], 
 			all_active = false
 			break
 	dependent.set_locked(not all_active)
+
+## V5 new mechanic: same AND-gate wiring shape as _build_plates()/
+## _build_toggles(), but EchoAnchor's own active state is driven by
+## _recompute_echo_anchors() (called on commit/undo/restart), not by
+## body_entered/area_entered — it has none.
+func _build_echo_anchors() -> void:
+	for anchor_def in definition.echo_anchors:
+		var anchor := EchoAnchor.new()
+		anchor.position = anchor_def.position
+		if anchor_def.radius > 0.0:
+			anchor.radius = anchor_def.radius
+		add_child(anchor)
+		_echo_anchors.append(anchor)
+
+		for door_idx in anchor_def.controls_door_indices:
+			_door_gates[door_idx][anchor] = false
+			anchor.activated.connect(_on_gate_changed.bind(door_idx, anchor, true))
+			anchor.deactivated.connect(_on_gate_changed.bind(door_idx, anchor, false))
+			_add_causal_link(anchor.position, _doors[door_idx].position, anchor)
+			# Deliberately NOT register_resettable(_reset_gate...): an
+			# Anchor's state is a fact about committed_recordings, which
+			# persist across loop boundaries within the same attempt —
+			# recomputed explicitly in _recompute_echo_anchors(), not
+			# blindly cleared to false every loop like occupancy-based
+			# triggers.
+
+## V5 new mechanic: SignalInverter wraps one Plate (by index) and mirrors
+## the existing AND-gate wiring — it never touches Door/_update_door's
+## own logic, it just looks like any other trigger to whatever it gates.
+func _build_signal_inverters() -> void:
+	for inv_def in definition.signal_inverters:
+		if inv_def.source_plate_index < 0 or inv_def.source_plate_index >= _plates.size():
+			continue
+		var inverter := SignalInverter.new()
+		inverter.position = inv_def.position
+		add_child(inverter)
+		inverter.attach_to_source(_plates[inv_def.source_plate_index])
+
+		for door_idx in inv_def.controls_door_indices:
+			_door_gates[door_idx][inverter] = inverter.is_active
+			inverter.activated.connect(_on_gate_changed.bind(door_idx, inverter, true))
+			inverter.deactivated.connect(_on_gate_changed.bind(door_idx, inverter, false))
+			# Registered AFTER the source plate's own force_reset (build
+			# order: _build_plates() runs before _build_signal_inverters()),
+			# so by the time this runs the plate is already in its
+			# post-reset state — force_reset() here recomputes directly
+			# from that rather than assuming a signal fired.
+			register_resettable(inverter.force_reset)
+			_add_causal_link(inverter.position, _doors[door_idx].position, inverter)
+
+## V5 Part: an EchoAnchor's active state is a fact about
+## GameSession.committed_recordings, recomputed from scratch on every
+## commit/undo/restart rather than tracked incrementally — matches the
+## brief's own guidance ("Anchor state should derive from committed Echo
+## final positions each loop... Undo last Echo: updates Anchor state
+## immediately") and avoids bespoke incremental bookkeeping.
+func _recompute_echo_anchors() -> void:
+	for anchor in _echo_anchors:
+		var found := false
+		for recording in _session.committed_recordings:
+			if recording.is_empty():
+				continue
+			if recording[recording.size() - 1].distance_to(anchor.position) <= anchor.radius:
+				found = true
+				break
+		anchor.set_active_from_committed(found)
+
+func _on_loop_committed(loop_index: int, recording: PackedVector2Array, was_manual: bool = false) -> void:
+	super._on_loop_committed(loop_index, recording, was_manual)
+	_recompute_echo_anchors()
+
+func _on_echo_undone(removed_loop_index: int) -> void:
+	super._on_echo_undone(removed_loop_index)
+	_recompute_echo_anchors()
+
+func _on_full_restarted() -> void:
+	super._on_full_restarted()
+	_recompute_echo_anchors()
 
 func _on_gate_changed(door_idx: int, source: Node, active: bool) -> void:
 	_door_gates[door_idx][source] = active

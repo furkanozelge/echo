@@ -44,6 +44,9 @@ const _EVENTS := {
 	&"level_complete": [880.0, 0.25, 0.4],
 	&"chapter_complete": [740.0, 0.3, 0.35],
 	&"campaign_complete": [880.0, 0.4, 0.4],
+	# V5 new mechanics
+	&"echo_anchor_settle": [600.0, 0.16, 0.3], # a settling resolve, not a plain plate-press thunk.
+	&"signal_inverter_flip": [420.0, 0.1, 0.28],
 	# UI
 	&"ui_primary": [600.0, 0.06, 0.2],
 	&"ui_back": [440.0, 0.06, 0.18],

@@ -33,6 +33,15 @@ extends Resource
 @export var rotating_hazards: Array[LevelRotatingHazardDef] = []
 @export var cycling_walls: Array[LevelCyclingWallDef] = []
 @export var moving_obstacles: Array[LevelMovingObstacleDef] = []
+@export var echo_anchors: Array[LevelEchoAnchorDef] = [] # V5 new mechanic — same AND-gate wiring as plates/toggles.
+@export var signal_inverters: Array[LevelSignalInverterDef] = [] # V5 new mechanic — inverted source for a Door.
+
+## V5 development-only difficulty metadata (Part AB) — never shown to
+## players. 1-5, -1 = not authored/unrated. Purely descriptive; never
+## read by gameplay or progression logic.
+@export var reasoning_difficulty: int = -1
+@export var execution_difficulty: int = -1
+@export var temporal_depth: int = -1
 
 ## Optional level-specific challenges (Phase 5, breadth-pass-2): informational
 ## and NEVER gate normal progression. -1 / false = not authored for this level.
