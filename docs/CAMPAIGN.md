@@ -1,93 +1,101 @@
-# ECHO LOOP — Campaign Structure & Audit
+# ECHO LOOP — Campaign v2 (Product Reboot)
 
-Campaign ORDER lives in `levels/campaign_registry.gd` (`CampaignRegistry.ORDER`) and is
-deliberately separate from each level's stable `LevelDefinition.id` — reordering the campaign
-never means renaming a level file, a `.tres`, or a test.
+Campaign v1 (L1-L20, still present under `levels/data/` and playable via
+`CampaignRegistryV1` for regression/reference) received explicit human
+product feedback: boring, repetitive, too many levels teaching the same
+Plate+Door idea with objects repositioned, weak visual identity, weak
+silhouettes. This document is the reboot: the v1 autopsy, the two new
+mechanics selected, and the new Campaign v2 level list.
 
-## Current Order
+## Campaign v1 Autopsy
 
-1-10: `l1`-`l10` (unchanged — this was already the intended teaching order: move, loop, observe
-Echo, first cooperation, duration, route, simultaneous, two-Echo, hazard, combination).
-11-14: `l11`-`l14` (staged gates, split path, convergence, staged-gates-and-hazard).
-15-19: `l16`-`l20` (the new actor-filter arc — see below).
-20: `l15` (moved to the very end; see audit).
+| Level | Core idea | Verdict | Reason |
+|---|---|---|---|
+| L1 | move + reach Exit | **KEEP** | Foundational, irreplaceable. |
+| L2 | loop/reset is safe | **KEEP** | Foundational. |
+| L3 | that is my old movement | **KEEP** | Foundational, the actual "oh" moment. |
+| L4 | first cooperation (Plate+Door) | **KEEP, rebuilt** | The real idea; every other v1 level was a variation of this exact template. Kept as the concept, rebuilt with new geometry. |
+| L5 | Plate duration | **CUT** | L4 clone with the plate moved closer to spawn. No new thought. |
+| L6 | route variation (obstacle) | **CUT** | L4 clone with one wall added. |
+| L7 | simultaneous intentions (2-plate AND) | **MERGED into L4 lineage** | Real idea (two conditions at once), but same rectangle-template geometry. Concept reused in Campaign v2 with new geometry, not a dedicated level. |
+| L8 | two-Echo (2-plate AND, no coverage) | **CUT** | Structurally identical to L7 with coverage removed. |
+| L9 | first deterministic hazard | **KEEP, rebuilt** | Real new idea (the world has its own clock). |
+| L10 | L4 + L9 chained | **CUT** | Two prior levels concatenated, not a new idea. |
+| L11 | staged gates (2x Plate/Door in series) | **REBUILT** | Real structural idea (sequential dependency), worth one strong level in a new spatial archetype instead of the rectangle-divider template. |
+| L12 | split path, dual Echo AND-gate | **CUT** | L6+L8 combined; still not a new decision. |
+| L13 | convergence (AND-gate + immediate hazard) | **CUT** | Marginal variant of L9/L10. |
+| L14 | staged gates + hazard capstone | **CUT** | Thin capstone-of-a-capstone, already flagged in the v1 audit. |
+| L15 | split path + hazard | **CUT** | Already the weakest v1 level per the prior audit; confirmed cut this pass. |
+| L16 | Echo-only Plate, introduced alone | **KEEP, rebuilt** | Genuinely new decision (WHO can act, not just where/when). Was a literal L4 clone geometrically — rebuilt. |
+| L17 | Echo-only + duration | **CUT** | Same geometry pattern again. |
+| L18 | dual-actor gate (Echo-only + Player-only) | **KEEP, rebuilt** | Strong idea (specialized roles, neither substitutes for the other) — rebuilt with new geometry. |
+| L19 | Echo-only + hazard | **CUT** | Marginal capstone variant. |
+| L20 | dual-actor + hazard capstone | **CUT** | Everything at once; redundant with L18. |
 
-## L1-L15 Audit (Phase 5)
+**Result**: of 20 levels, 5 concepts were genuinely load-bearing (move,
+loop, observe, cooperate, hazard) plus 2 more worth keeping (actor
+identity, dual roles). The other 13 were geometric variations of the same
+2-3 templates — exactly the human feedback ("twenty levels amplified
+repetition instead of proving depth").
 
-Classification: **KEEP** unless noted.
+## New Mechanics Explored
 
-- **L1-L10**: KEEP, unchanged. These are the proven 10-level core validation set; nothing about
-  them is redundant with anything added since. No reordering — the existing sequence already
-  matches GAME.md's target teaching order almost exactly.
-- **L11 Staged Gates**: KEEP. Genuinely distinct from L8 (sequential dependency across two
-  separate gates, not one simultaneous AND).
-- **L12 Split Path**: KEEP. Genuinely distinct from L6 (single detour) — forces two *separate
-  loops* down two different routes to jointly satisfy one AND gate.
-- **L13 Convergence**: KEEP. Distinct from L10 (plate/door then hazard in separate rooms) —
-  here the AND-gate and the hazard crossing must both resolve in the same short stretch.
-- **L14 Staged Gates + Hazard**: KEEP as the campaign's hazard-capstone. Legitimate: it's the only
-  level combining staged (sequential) gating with a hazard tail.
-- **L15 Split Path + Hazard**: REORDER (moved to the end, position 20) rather than cut. Flagged in
-  the prior session as structurally close to L14 (both are "gate combo + a trailing hazard"), and
-  close to L10 in spirit (single AND-gate + hazard). It's not wrong or broken — the two-loop
-  route-choice requirement is real — but next to L14 it reads as a variation rather than a new
-  lesson. Rather than delete a working, tested level for marginal campaign-density gain, it's
-  moved to the very end as a bonus/optional finale for players who want one more of this shape,
-  after the campaign has already taught something new in every other slot. Revisit for an actual
-  CUT once real playtest data exists.
+Evaluated against GAME.md's content test (new temporal decision / Echo
+interaction / predictable / readable / several distinct puzzles / worth
+the mental load): toggle-latch, timed window/pulse, one-way gate, moving
+deterministic hazard, sequence switch, moving platform.
 
-Net effect: 15 kept, 0 cut, 1 reordered. The campaign is 15 meaningful lessons in sequence,
-plus one optional bonus level at the tail.
+**Selected (2):**
 
-## Mechanic Decision (Phase 6)
+- **ToggleSwitch** (`interactions/toggle_switch.gd`) — flips once on the
+  first compatible actor and STAYS flipped until loop reset, regardless
+  of continued occupancy. New temporal decision: **ORDER**, and "a brief
+  action is enough" instead of "hold this the whole time." An earlier
+  self can permanently (for the loop) change the environment for a later
+  self. Combines with the existing AND-gate on Doors exactly like Plate
+  does (same `activated`/`deactivated` interface).
+- **TimedWindowGate** (`hazards/timed_window_gate.gd`) — a small pad
+  that, when touched, opens a gate for a fixed deterministic number of
+  ticks, then auto-closes regardless of occupancy. New temporal
+  decision: **OPPORTUNITY WINDOW** — an Echo creates a window the live
+  Player must arrive within, generously (4s default), never
+  frame-perfect. Entirely tick-driven (`set_tick()`, same pattern as
+  `TimedLaser`), so it never depends on wall-clock and stays exactly
+  replayable.
 
-Evaluated against GAME.md's content test. Candidates considered from `BACKLOG.md`'s Interaction
-Expansion list: Player-only switch, Echo-only switch, toggle switch, timed sensor/gate,
-one-way gate.
+**Rejected:**
+- *Moving deterministic hazard* — real idea, but meaningful
+  implementation/testing cost for this session; `TimedLaser` (static,
+  phase-based) already covers "the world has its own clock" well. Left
+  as a strong BACKLOG candidate for a future mechanic generation, not
+  attempted this pass to keep the reboot's actual new surface small and
+  well-tested.
+- *One-way gate* — mostly a spatial/geometry rule, not a new temporal
+  decision; the route-commitment idea it offers is already reachable
+  through level layout (a corridor a Door only makes sense to traverse
+  one way) without new code.
+- *Sequence switch* — subsumed by using two `ToggleSwitch`es in an
+  explicit order; no separate primitive needed.
+- *Moving platform* — explicitly flagged as risky to Echo trajectory
+  trust (changed geometry vs. a recorded trajectory); rejected per the
+  brief's own guidance.
 
-**Chosen: actor-restricted Pressure Plate** (`PressurePlate.actor_filter`: ANY / PLAYER_ONLY /
-ECHO_ONLY). Player and Echo already arrive via structurally distinct signals (`body_entered` vs.
-`area_entered`), so this was the smallest possible primitive — no new node type, no new
-collision layer, no new reset contract.
+## Campaign v2 — Level List
 
-New temporal decision it creates: **occupancy is no longer enough — WHO stands here matters.**
-Previously any Plate could be satisfied by either a live Player or a committed Echo; a puzzle's
-only two knobs were *where* and *when*. An actor-restricted Plate adds a third knob, *who*, and
-it's non-negotiable: an ECHO_ONLY plate structurally cannot be triggered by the live Player no
-matter how they stand on it, and vice versa for PLAYER_ONLY. This directly satisfies GAME.md's
-content test: it's a new decision, it's defined entirely in terms of Echo identity, it's
-predictable (same reliable occupancy detection, just filtered), it's visually legible (reuses the
-Player's solid-fill mark and the Echo's outline mark as the in-plate indicator — no new visual
-language), and it supports several distinct levels (L16-L20) without becoming its own mini-game.
+Registered in `levels/campaign_registry_v2.gd`, the new default player
+path (`levels/scenes/main.tscn` now boots into Campaign v2). Campaign v1
+remains fully intact and testable via `levels/campaign_registry.gd` /
+its existing scenes and tests — nothing was deleted.
 
-Timed sensor/gate and one-way gate were considered and set aside: both would have needed either
-a new node type or a new reset-contract case, for a temporal decision (a route that literally
-requires the game's own clock to be at a certain phase — the Content Test's item 2, "interacts
-meaningfully with Echoes") that TimedLaser already partially covers.
-
-## L16-L20 (Phase 7/8)
-
-Each introduces the actor filter in one clean step, per Phase 7's A→B→C→D sequence.
-
-- **L16 Echo-Only, Introduced Alone**: an exact clone of L4's proven geometry, with the one Plate
-  set to ECHO_ONLY. Central thought: *"I did the exact same thing my Echo will do later, and
-  nothing happened — this job isn't mine to do live."*
-- **L17 Echo-Only + Duration**: the ECHO_ONLY plate sits close to spawn and far from the Door
-  (L5's geometry), so a brief tag isn't enough. Central thought: *"not just an Echo — an Echo
-  that holds long enough."*
-- **L18 Dual-Actor Gate**: one ECHO_ONLY plate (far) and one PLAYER_ONLY plate (wide, covering
-  the Door approach, L7's coverage trick) jointly gate the same Door. Central thought: *"this job
-  is only ever mine to do live; that job can only ever be done by a past self — neither
-  substitutes for the other."*
-- **L19 Echo-Only + Hazard**: the ECHO_ONLY plate opens the Door; a TimedLaser guards the final
-  approach to Exit. Central thought: *"my past self's specialized job unlocks the path; my
-  present self still has to read the world's own clock to finish it."*
-- **L20 Capstone**: L18's dual-actor gate plus L19's hazard tail — everything learned, no new
-  rule. Central thought: *"I can combine what I've learned without learning anything new."*
-
-## Design-Depth Note
-
-The Plate/Door/Echo/TimedLaser/actor-filter grammar has now produced 20 levels across two
-mechanic generations. A further expansion beyond L20 without playtest evidence would very likely
-either repeat an already-taught lesson or need a genuinely new primitive — this is flagged as an
-`[H]` item in ROADMAP.md rather than decided autonomously.
+- **L1 — Move** — I can move, and I can reach the Exit.
+- **L2 — Loop** — time resets, and that's safe.
+- **L3 — Echo** — that is my own past movement, replaying exactly.
+- **L4 — Cooperation** — my past self can hold something open while I go elsewhere.
+- **L5 — Latch** — a brief touch is enough; my past self doesn't have to stay.
+- **L6 — Order** — I need to flip this before I flip that; sequence, not just occupancy.
+- **L7 — Window** — my Echo creates a window that only stays open for a while; I have to be there in time.
+- **L8 — Two Jobs** — two different past selves, two different jobs, open at once.
+- **L9 — Hazard** — the world has its own rhythm; I read it and cross when it's safe.
+- **L10 — Who** — the exact same spot does nothing for me live, but works for my Echo.
+- **L11 — Roles** — one job can only ever be mine, live; another can only ever be a past self's.
+- **L12 — Capstone** — everything I've learned, once, in one board.

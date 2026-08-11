@@ -2,23 +2,30 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
-## Art Direction (revised — supersedes the earlier neon/cyan-on-black direction)
-Human visual feedback rejected the original direction: it read as a children's
-space game / neon sci-fi / glowing arcade aesthetic. The corrected direction:
+## Art Direction V3 (revised again — supersedes the beige/muted minimalist pass)
+V1 (neon/cyan-on-black) was rejected as childish sci-fi. V2 (beige/muted
+minimalism) fixed that but was judged "cleaner, but still not compelling" —
+low contrast, timid line weight, prototype-flat. V3's correction:
 
-> "A beautifully designed minimalist puzzle game" — not "a neon space/laser game."
+> "Editorial minimalism + kinetic geometry" — bold graphic contrast, not low-contrast beige.
 
-Principles:
-- flat or very lightly dimensional geometry, clean silhouettes, excellent proportions
-- deliberate negative space; minimalism comes from proportion/hierarchy/motion, not object count
-- soft neutral surfaces, restrained shadows/highlights, one or two controlled accents
-- little to no bloom/glow; motion carries personality instead
-- modern, quiet mobile UI
+Principles carried over from V2 (still correct): flat geometry, clean
+silhouettes, deliberate negative space, little to no bloom/glow, motion
+over light for personality.
 
-Avoid: neon, cyan-on-black as an identity, glowing energy rings/halos, "portal
-technology," futuristic HUD panels, beveled spaceship walls, glowing emitter
-caps, particle decoration, cyberpunk language, rainbow Echoes, starfield/space
-association.
+What V3 changes: walls/boundaries are now a bold ink line (not a muted
+low-contrast stone tone) against a warmer near-white surface — real
+graphic weight, not a wash of similar-value beige-on-beige. The Player
+gained a small kinetic squash/stretch response tied to movement speed
+(presentation-only, never delays gameplay truth). New mechanic accents
+(Toggle/Timed Window) use a restrained cobalt, distinct from the
+Plate/Door amber family.
+
+Avoid: neon, glowing energy rings/halos, "portal technology," futuristic
+HUD panels, beveled spaceship walls, glowing emitter caps, particle
+decoration, cyberpunk language, rainbow Echoes, starfield/space
+association — and also avoid drifting back into low-contrast sameness;
+bold silhouettes and real value contrast are load-bearing now, not optional.
 
 ## Hierarchy
 Highest to lowest:
@@ -36,12 +43,13 @@ If an Echo can be mistaken for Player, fix hierarchy before adding polish.
 Calm neutral foundation, sparing accents. Centralize colors; do not hard-code
 random values per scene.
 
-- Background `#EDE7DC` (warm off-white / soft stone)
-- Surface (room/board fill) `#F7F3EA` (slightly lighter than background — the board sits above the void)
-- Boundary/wall `#C9C0AE` (muted neutral line, not a heavy dark bevel)
+- Background `#F6F2E6` (warm near-white, brighter than V2's beige)
+- Surface (room/board fill) `#FCFAF6` (near-white, high contrast against ink boundary)
+- Boundary/wall `#282419` (bold ink — the V3 change; was a muted low-contrast stone line in V2)
 - Player `#2B2622` (near-black warm charcoal — reads instantly as "the token")
 - Echo: Player color at ~30% opacity, outline-first (not full fill)
 - Interactive accent (Pressure Plate / Door) `#D98E4C` (muted warm amber/terracotta)
+- Toggle/Timed Window accent `#32699F` (restrained cobalt — the "flip/pulse" family, distinct from Plate/Door's amber)
 - Hazard `#D1524A` (restrained coral-red, unmistakable but not neon)
 - Exit / success `#3F7A5C` (quiet, confident green — a destination, not a portal)
 - Primary text `#2B2622`

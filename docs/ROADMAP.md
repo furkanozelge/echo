@@ -4,6 +4,18 @@ Only the current milestone, an earlier blocker, or a tiny prerequisite is active
 
 Legend: `[ ]` pending · `[~]` active · `[x]` verified · `[H]` human validation needed
 
+## Product Reboot (supersedes the M8-forward milestone order below)
+Explicit human product verdict: Campaign v1 (L1-L20) was boring, repetitive, and visually
+uncompelling — "twenty levels amplified repetition instead of proving depth." This triggered a
+reboot, not incremental polish: see `docs/CAMPAIGN.md` for the full v1 autopsy and Campaign v2
+design. Campaign v1 remains intact (`CampaignRegistry`, `levels/scenes/`, `levels/data/`) for
+reference/regression but is **no longer the live player path**. Campaign v2
+(`CampaignRegistryV2`, `levels/scenes_v2/`, `levels/data_v2/`) is now what `main.tscn` boots into.
+M10 production-readiness work is explicitly paused — product quality took priority over
+continuing the milestone number sequence, per this session's explicit instruction.
+Human product-quality gates (fun, variety, first-time comprehension, visual approval) remain
+open regardless of any technical milestone being "complete" below.
+
 ## M0 — Godot Foundation
 Goal: clean project Claude can run/test.
 

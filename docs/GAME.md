@@ -109,6 +109,19 @@ First core interaction. Default early type is **ANY**:
 - visually unique;
 - completion triggers immediately when valid.
 
+### Toggle/Latch (Campaign v2)
+Flips once on the first compatible actor and STAYS flipped until the loop
+resets — continued occupancy is irrelevant after the flip, unlike Plate.
+New temporal decision: **ORDER**, and "a brief action is enough" instead
+of "hold this the whole time." Same AND-gate wiring as Plate.
+
+### Timed Window Gate (Campaign v2)
+A pad that, when touched, opens a gate for a fixed deterministic number
+of ticks, then auto-closes regardless of occupancy. New temporal
+decision: **OPPORTUNITY WINDOW** — an Echo creates a window the live
+Player must arrive within, generously (a few seconds), never
+frame-perfect. Entirely tick-driven, same pattern as TimedLaser.
+
 ## Reset Contract
 Default:
 > **World resets each loop; Echo recordings persist.**
