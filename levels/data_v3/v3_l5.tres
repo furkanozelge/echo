@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="2"]
+
+[sub_resource type="Resource" id="MovingLaser_1"]
+script = ExtResource("2")
+position = Vector2(540, 800)
+travel_offset = Vector2(300, 0)
+period_ticks = 240
+beam_radius = 22.0
+
+[resource]
+script = ExtResource("1")
+id = &"v3_l5"
+loop_duration_ticks = 480
+arena_rect = Rect2(90, 300, 900, 1200)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([SubResource("MovingLaser_1")])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 1200)
+exit_requires_loop = false
+echo_par = -1

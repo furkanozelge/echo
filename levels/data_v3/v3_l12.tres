@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_one_way_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="5"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 900.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Toggle_A"]
+script = ExtResource("3")
+position = Vector2(210, 600)
+controls_door_indices = Array[int]([0])
+requires_before = Array[int]([])
+
+[sub_resource type="Resource" id="Toggle_B"]
+script = ExtResource("3")
+position = Vector2(760, 600)
+controls_door_indices = Array[int]([0])
+requires_before = Array[int]([0])
+
+[sub_resource type="Resource" id="OneWay_1"]
+script = ExtResource("4")
+position = Vector2(330, 600)
+size = Vector2(28, 200)
+passable_direction = Vector2(-1, 0)
+
+[sub_resource type="Resource" id="Sensor_1"]
+script = ExtResource("5")
+position = Vector2(540, 1400)
+sensor_offset = Vector2(-220, -300)
+gate_size = Vector2(240, 28)
+delay_ticks = 90
+open_ticks = 300
+actor_filter = 0
+
+[resource]
+script = ExtResource("1")
+id = &"v3_l12"
+loop_duration_ticks = 720
+arena_rect = Rect2(90, 300, 900, 1900)
+extra_walls = Array[Rect2]([Rect2(90, 500, 240, 28), Rect2(90, 700, 240, 28)])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([SubResource("Toggle_A"), SubResource("Toggle_B")])
+lasers = Array[LevelLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([SubResource("Sensor_1")])
+one_ways = Array[LevelOneWayDef]([SubResource("OneWay_1")])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 2150)
+exit_requires_loop = false
+echo_par = 1

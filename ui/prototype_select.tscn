@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/prototype_select.gd" id="1_select"]
+[ext_resource type="Script" path="res://ui/safe_area_root.gd" id="2_safearea"]
+
+[node name="PrototypeSelect" type="CanvasLayer"]
+script = ExtResource("1_select")
+
+[node name="SafeAreaRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safearea")
+
+[node name="Scroll" type="ScrollContainer" parent="SafeAreaRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="SafeAreaRoot/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="SafeAreaRoot/Scroll/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "Prototype Pool (dev)"
+
+[node name="Grid" type="GridContainer" parent="SafeAreaRoot/Scroll/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="CloseButton" type="Button" parent="SafeAreaRoot/Scroll/VBox"]
+layout_mode = 2
+flat = true
+theme_override_colors/font_color = Color(0.541, 0.506, 0.443, 1.0)
+text = "Close"
