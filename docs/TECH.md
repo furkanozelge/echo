@@ -164,6 +164,28 @@ Reset:
 
 Use a narrow reset method/group if helpful, e.g. `reset_to_loop_start()`. Do not build a large framework.
 
+### Manual Commit / Undo Echo (Campaign v3 prototype)
+`GameSession.commit_loop()` is called identically whether the loop
+duration expired or the player pressed the HUD's "End Loop" button —
+there is no separate manual-commit code path, only an earlier caller.
+`GameSession.undo_last_echo()` pops the most recent committed recording,
+decrements `loop_index`, and resets exactly like a loop_reset; it emits
+`echo_undone(loop_index)` so `LevelRunner` can free just the one
+corresponding `EchoPlayback` node instead of every Echo (unlike
+`full_restarted`, which frees all of them). Both are no-ops outside
+`LOOP_ACTIVE`/with an empty timeline respectively — see `core/game_session.gd`.
+
+### One-Way Collision (Campaign v3 prototype)
+`interactions/one_way_gate.gd` uses Godot's native
+`CollisionShape2D.one_way_collision` rather than custom per-frame
+direction checks — the engine blocks a body moving along a shape's local
++Y and passes local -Y, so the gate rotates its shape (not the visible
+node) so local -Y points along the authored `passable_direction`. Purely
+static geometry: no tick-driving, no resettable state. Verified with a
+real-physics regression test (`tests/test_one_way_gate.gd`, same pattern
+as `test_door_physics.gd`) rather than trusting the derived rotation math
+alone.
+
 ## State Flow
 Keep explicit session states, for example:
 - `LOADING`

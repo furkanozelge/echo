@@ -1,4 +1,4 @@
-# ECHO LOOP — Campaign v2 (Product Reboot)
+# ECHO LOOP — Campaign v2 (Product Reboot) + Campaign v3 (Prototype Pool)
 
 Campaign v1 (L1-L20, still present under `levels/data/` and playable via
 `CampaignRegistryV1` for regression/reference) received explicit human
@@ -110,3 +110,45 @@ temporal idea — same mechanic, same lesson, different room. L1-L3, L6, L7, L9
 were reviewed and kept as-is (already distinct: open room / obstacle route /
 corridor pinch / timing corridor). No mechanic was added or removed from the
 level grammar; this was geometry-only.
+
+## Campaign v3 — Breadth-First Prototype Pool
+
+Built during an explicit "build first, curate later" session: six new
+gameplay primitives (see GAME.md/TECH.md), 12 prototype levels, and a
+Mechanic Lab. **None of this is shipped content.** `main.tscn` still boots
+into Campaign v2; v3 is reachable only via the dev-only Prototype Select
+(F7) and the Mechanic Lab (F8) — see `levels/campaign_registry_v3.gd`.
+No CampaignProgress entries, no unlock/completion state, no save
+interaction. Quality bar was explicitly "playable and demonstrates its
+idea," not final polish — do not judge these levels by v2's bar.
+
+- **v3_l1 — Sensor Intro** — a delayed EVENT: touching a pad opens a gate
+  some ticks later, not immediately (distinct from Plate/Toggle/Window).
+- **v3_l2 — Sensor + Echo** — a past self's crossing pre-opens the gate;
+  the live Player skips the detour and takes the fast route.
+- **v3_l3 — One-Way Intro** — a directional wall: passable one way,
+  solid the other. No hidden rule — an arrow shows the allowed direction.
+- **v3_l4 — One-Way + Echo** — a past self commits through the one-way
+  (irreversible that loop) to flip a switch; live Player takes the
+  direct route the committed self can no longer use.
+- **v3_l5 — Moving Laser Intro** — a slow deterministic sweep; timing +
+  position matter together, not just a fixed phase like TimedLaser.
+- **v3_l6 — Moving Laser + Job** — an Echo does an unrelated switch job
+  while the live Player reads and times the sweep.
+- **v3_l7 — Sequence/Order** — two switches gate one door, but the second
+  is locked until the first is active: order, not just occupancy.
+- **v3_l8 — Sequence + Echo** — the ordering plays out across two loops.
+- **v3_l9 — Manual Commit** — a deliberately long loop where the useful
+  action finishes early; the "End Loop" HUD button skips the dead wait.
+- **v3_l10 — Undo Echo** — a standard Echo-only puzzle explicitly meant to
+  be played with the "Undo Echo" HUD button available as a recovery tool
+  instead of a full restart.
+- **v3_l11 — OR Gate** — either of two switches opens the shared door: a
+  genuine route CHOICE instead of a requirement to do both (AND).
+- **v3_l12 — Capstone v3** — Sequence + One-Way + Sensor combined in one
+  board, testing whether the new primitives compose without confusion.
+
+### Mechanic Lab
+`levels/scenes_lab/mechanic_lab.tscn` (F8): every mechanic — old and new —
+placed in one walkthrough for fast isolated testing, including a live
+Plate->Door AND-gate demo. Development tooling only, not a player mode.

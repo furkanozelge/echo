@@ -122,6 +122,53 @@ decision: **OPPORTUNITY WINDOW** — an Echo creates a window the live
 Player must arrive within, generously (a few seconds), never
 frame-perfect. Entirely tick-driven, same pattern as TimedLaser.
 
+### Sensor Gate (Campaign v3 prototype pool)
+A pad that, when crossed, schedules a linked gate to open `delay_ticks`
+later for `open_ticks`, then auto-close — the reaction is detached in
+time from the trigger. New temporal decision: **EVENT TIME** — distinct
+from Plate (occupancy), Toggle (persistent state), and Window (window
+starts immediately on touch): here the crossing tick and the useful tick
+are different tick, so a past self must cross early enough for the delay
+to land right. One-shot per loop, same reset contract as Toggle/Window.
+
+### One-Way Gate (Campaign v3 prototype pool)
+A directional wall segment (Godot's native one-way collision): passable
+one way, solid the other, no hidden rule (an arrow marks the allowed
+direction). New temporal decision: **ROUTE COMMITMENT** — a route taken
+through it cannot simply be walked back; a past self's crossing is a
+real, irreversible preparation step. Purely static geometry: no tick
+state, nothing to reset at loop boundaries.
+
+### Moving Laser (Campaign v3 prototype pool)
+A deterministic hazard whose position is a pure function of the tick (a
+slow, linear ping-pong sweep — not reflex-heavy). New temporal decision:
+**POSITION + TIME simultaneously** — unlike TimedLaser's fixed phase, a
+safe crossing point now may be lethal a moment later, so the Player must
+read where the beam is AND when it will be there.
+
+### Sequence / Order (Campaign v3 prototype pool)
+Not a new object — a `requires_before` relationship between Toggles: a
+dependent Toggle's contact is ignored (visually locked) until every
+required Toggle is already active. New temporal decision: **ORDER
+MATTERS**, expressed as level data (`requires_before` indices), not a
+general rule engine. Composes with the existing AND-gate wiring; a Door
+can also be OR-gated (`door_logic`) instead of AND, for genuine route
+CHOICE between two independently-sufficient sources.
+
+### Manual Loop Commit (Campaign v3 prototype pool)
+A touch-accessible "End Loop" HUD control that calls the same commit path
+as an automatic loop-duration timeout, just player-triggered early.
+Solves "I finished the useful part of my route but have to wait out the
+rest of the loop doing nothing." Echo behavior after its (now shorter)
+recording ends is unchanged: EchoPlayback already clamps to its last
+frame, so a manually-shortened Echo simply holds its final position.
+
+### Undo Last Echo (Campaign v3 prototype pool)
+A touch-accessible "Undo Echo" HUD control that removes only the most
+recently committed recording and resets the current loop, leaving every
+other Echo untouched. Recovers from one bad committed route without a
+full restart (which would discard every Echo, not just the bad one).
+
 ## Reset Contract
 Default:
 > **World resets each loop; Echo recordings persist.**

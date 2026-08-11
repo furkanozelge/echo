@@ -16,6 +16,22 @@ continuing the milestone number sequence, per this session's explicit instructio
 Human product-quality gates (fun, variety, first-time comprehension, visual approval) remain
 open regardless of any technical milestone being "complete" below.
 
+## Breadth-First Prototype Expansion (this session — build first, curate later)
+Explicit human instruction: stop polishing the existing 12-level Campaign v2 and instead build
+out the full gameplay possibility space — remaining mechanics, hazards, control ideas, mastery
+systems, and a broad prototype level pool — before any further curation. Campaign v2 is
+untouched and remains the live default (`main.tscn`). New work lives in a separate, clearly
+non-shipping prototype pool: `CampaignRegistryV3` (`levels/data_v3/`, `levels/scenes_v3/`, 12
+levels) plus a Mechanic Lab (`levels/scenes_lab/mechanic_lab.tscn`), both reachable only via
+dev-only keys (F7/F8) from the campaign controller — no CampaignProgress/save interaction.
+Six new gameplay primitives (Sensor Gate, One-Way Gate, Moving Laser, sequence/order via
+`requires_before`, OR-gate door logic, manual loop commit, undo last Echo — see GAME.md/TECH.md),
+plus lightweight mastery tracking (Echo par, no-death). Moving platforms and pushable boxes were
+evaluated and explicitly rejected at the design stage (see BACKLOG.md) rather than built, because
+both conflict with the "Echo reproduces the recorded visible trajectory" invariant. The next
+session's expected job is campaign curation/playtest across this expanded pool, not further
+breadth expansion — see STATUS.md's Next Recommended Step.
+
 ## M0 — Godot Foundation
 Goal: clean project Claude can run/test.
 
