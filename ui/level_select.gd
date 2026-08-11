@@ -18,16 +18,21 @@ extends CanvasLayer
 ## was a real bug (see git history), not a style choice.
 
 signal level_selected(id: StringName)
+signal home_requested ## V4.1: back to the title/Home screen — Home is now the root screen, not this one.
 
 const CARD_SIZE := Vector2(64, 64)
 
 @onready var _sections: VBoxContainer = $SafeAreaRoot/Scroll/VBox/Sections
+@onready var _home_button: Button = $SafeAreaRoot/Scroll/VBox/HomeButton
 
 var _progress: CampaignProgress
 
 func show_progress(progress: CampaignProgress) -> void:
 	_progress = progress
 	_rebuild()
+
+func _ready() -> void:
+	_home_button.pressed.connect(func() -> void: home_requested.emit())
 
 func _rebuild() -> void:
 	for child in _sections.get_children():
