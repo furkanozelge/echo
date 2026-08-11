@@ -63,6 +63,21 @@ func _ready() -> void:
 		add_child(player)
 		_pool.append(player)
 
+## V4.3 ObjectDB-leak root cause: a pooled AudioStreamPlayer that is still
+## mid-playback when the process quits leaves its AudioStreamPlaybackWAV
+## (and the AudioStreamWAV it wraps) reported as leaked — the AudioServer
+## mix thread doesn't necessarily tear the playback down synchronously with
+## node deletion at engine shutdown. Never actually a UI/autoload node
+## leak. Called from _exit_tree() (real app quit) and explicitly by
+## tests/run_tests.gd before quit() (a headless test run fires many events
+## in quick succession with nothing waiting for playback to finish).
+func stop_all() -> void:
+	for player in _pool:
+		player.stop()
+
+func _exit_tree() -> void:
+	stop_all()
+
 ## source: &"player" or &"echo" — echo playback is quieter and never
 ## triggers haptics (see GameHaptics), reinforcing current-self vs
 ## past-self without relying on color.

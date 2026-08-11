@@ -38,6 +38,23 @@ func _initialize() -> void:
 				failed += 1
 				failures.append("%s::%s" % [file_name, method_name])
 
+	# V4.3 ObjectDB-leak fix: hundreds of tests across the suite call
+	# GameAudio.play() without ever waiting for the tone to finish, so
+	# several pooled AudioStreamPlayers are still mid-playback here. Their
+	# AudioStreamPlaybackWAV (and the AudioStreamWAV it wraps) get reported
+	# as leaked at exit unless explicitly stopped first — see GameAudio.
+	# stop_all(). Real gameplay hits the same _exit_tree() path on quit, so
+	# this isn't test-only cleanup, just made explicit here since a
+	# headless run fires far more events per second than a human ever would.
+	# Looked up by path, not by the autoload's global identifier: this
+	# script is compiled as the engine's --script entry point, earlier than
+	# autoload global-name resolution is available to it (unlike every
+	# other test file, which is loaded later, at runtime, from inside
+	# _initialize() below).
+	var game_audio: Node = root.get_node_or_null("GameAudio")
+	if game_audio:
+		game_audio.stop_all()
+
 	print("---")
 	print("Echo Loop tests: %d run, %d failed" % [total, failed])
 	if failed > 0:
