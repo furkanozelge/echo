@@ -49,10 +49,21 @@ func _draw() -> void:
 	_draw_square_frame(r, deg_to_rad(offset_deg / 2.0))
 	_draw_square_frame(r * 0.72, deg_to_rad(-offset_deg / 2.0))
 
-	# Center resolves from empty to a small filled core only once aligned —
-	# completion reads as "the two frames became one thing," not a burst.
+	# V5 Part P: the resolving core is now the Player's own faceted
+	# silhouette (not a generic circle) — the destination literally takes
+	# the Player's shape as it resolves, "Player settles into destination"
+	# rather than an abstract dot appearing. Same point set as
+	# PlayerVisual._body_points(), scaled down; kept as a short local copy
+	# for the same reason those two already are (different draw treatment).
 	if _resolve_progress > 0.0:
-		draw_circle(Vector2.ZERO, r * 0.14 * _resolve_progress, EXIT_COLOR)
+		var scale := r * 0.32 * _resolve_progress
+		var pts := PackedVector2Array([
+			Vector2(1.3, 0.0), Vector2(0.35, 0.85), Vector2(-0.15, 0.5),
+			Vector2(-0.6, 0.0), Vector2(-0.15, -0.5), Vector2(0.35, -0.85),
+		])
+		for i in pts.size():
+			pts[i] *= scale
+		draw_colored_polygon(pts, Color(EXIT_COLOR.r, EXIT_COLOR.g, EXIT_COLOR.b, _resolve_progress))
 
 func _draw_square_frame(size: float, angle: float) -> void:
 	var half := size * 0.62

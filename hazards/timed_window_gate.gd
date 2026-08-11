@@ -92,6 +92,29 @@ func _draw_gate() -> void:
 	var slide := _open_amount * (panel_w + 16.0)
 	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, gate_size.y))
 	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, gate_size.y))
+	if is_open:
+		_draw_countdown_segments(half)
+
+## V5 Part K: the remaining-time cue previously lived only on the distant
+## pad — the Player crossing the actual passage had no state cue AT the
+## passage itself. Four segments above the gate collapse left-to-right as
+## the window expires; no numeric timer, pure geometry, readable at a
+## glance from where it actually matters.
+func _draw_countdown_segments(half: Vector2) -> void:
+	var remaining := clampf(float(_window_end_tick - _current_tick) / float(maxi(window_ticks, 1)), 0.0, 1.0)
+	var segments := 4
+	var lit := int(ceil(remaining * segments))
+	var seg_w := 14.0
+	var gap := 6.0
+	var total_w := segments * seg_w + (segments - 1) * gap
+	var start_x := -total_w / 2.0
+	var y := -half.y - 12.0
+	for i in segments:
+		var x := start_x + i * (seg_w + gap)
+		var lit_this := i < lit
+		var c := Color(PAD_COLOR.r, PAD_COLOR.g, PAD_COLOR.b, 0.85) if lit_this \
+			else Color(PAD_INACTIVE_COLOR.r, PAD_INACTIVE_COLOR.g, PAD_INACTIVE_COLOR.b, 0.3)
+		draw_rect(Rect2(Vector2(x, y - 2.5), Vector2(seg_w, 5.0)), c)
 
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
