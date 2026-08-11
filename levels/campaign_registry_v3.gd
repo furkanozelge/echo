@@ -40,7 +40,7 @@ const GROUPS: Dictionary = {
 	# explicit curation pass, same as every other v3_* prototype here.
 	&"v5_ea1": "ECHO ANCHOR", &"v5_ea2": "ECHO ANCHOR", &"v5_ea3": "ECHO ANCHOR", &"v5_ea4": "ECHO ANCHOR",
 	&"v5_si1": "SIGNAL INVERTER", &"v5_si2": "SIGNAL INVERTER", &"v5_si3": "SIGNAL INVERTER",
-	&"v5_sync1": "SYNC", &"v5_sync2": "SYNC", &"v5_sync3": "SYNC",
+	&"v5_sync1": "SYNC", &"v5_sync2": "SYNC", &"v5_sync3": "SYNC", &"v5_sync4": "SYNC",
 }
 
 const ORDER: Array[StringName] = [
@@ -51,7 +51,7 @@ const ORDER: Array[StringName] = [
 	&"v3_l25", &"v3_l26",
 	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_ea4",
 	&"v5_si1", &"v5_si2", &"v5_si3",
-	&"v5_sync1", &"v5_sync2", &"v5_sync3",
+	&"v5_sync1", &"v5_sync2", &"v5_sync3", &"v5_sync4",
 ]
 
 const SCENES: Dictionary = {
@@ -91,6 +91,7 @@ const SCENES: Dictionary = {
 	&"v5_sync1": "res://levels/scenes_v5/v5_sync1_intro.tscn",
 	&"v5_sync2": "res://levels/scenes_v5/v5_sync2_routes.tscn",
 	&"v5_sync3": "res://levels/scenes_v5/v5_sync3_oneway.tscn",
+	&"v5_sync4": "res://levels/scenes_v5/v5_sync4_window.tscn",
 }
 
 static func scene_path_for(id: StringName) -> String:
