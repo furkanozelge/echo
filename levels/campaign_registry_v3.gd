@@ -33,6 +33,13 @@ const GROUPS: Dictionary = {
 	&"v3_l23": "SEQUENCE DEEPER", &"v3_l24": "SEQUENCE DEEPER",
 	&"v3_l25": "CHOICE DEEPER",
 	&"v3_l26": "MULTI-ECHO",
+	# V5 new-mechanic candidates (docs/BACKLOG.md "V5 New Mechanic
+	# Candidates"): reuses this same dev-only registry/Prototype Select
+	# (F7) rather than building new UI for a 5-level batch — these are
+	# NOT part of CampaignRegistryFinal and never will be without an
+	# explicit curation pass, same as every other v3_* prototype here.
+	&"v5_ea1": "ECHO ANCHOR", &"v5_ea2": "ECHO ANCHOR", &"v5_ea3": "ECHO ANCHOR",
+	&"v5_si1": "SIGNAL INVERTER", &"v5_si2": "SIGNAL INVERTER",
 }
 
 const ORDER: Array[StringName] = [
@@ -41,6 +48,7 @@ const ORDER: Array[StringName] = [
 	&"v3_l13", &"v3_l14", &"v3_l15", &"v3_l16", &"v3_l17", &"v3_l18",
 	&"v3_l19", &"v3_l20", &"v3_l21", &"v3_l22", &"v3_l23", &"v3_l24",
 	&"v3_l25", &"v3_l26",
+	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_si1", &"v5_si2",
 ]
 
 const SCENES: Dictionary = {
@@ -70,6 +78,11 @@ const SCENES: Dictionary = {
 	&"v3_l24": "res://levels/scenes_v3/v3_l24_order_echo_split.tscn",
 	&"v3_l25": "res://levels/scenes_v3/v3_l25_or_alternative_solution.tscn",
 	&"v3_l26": "res://levels/scenes_v3/v3_l26_advanced_three_echo.tscn",
+	&"v5_ea1": "res://levels/scenes_v5/v5_ea1_intro.tscn",
+	&"v5_ea2": "res://levels/scenes_v5/v5_ea2_manual_commit.tscn",
+	&"v5_ea3": "res://levels/scenes_v5/v5_ea3_anchor_and_plate.tscn",
+	&"v5_si1": "res://levels/scenes_v5/v5_si1_intro.tscn",
+	&"v5_si2": "res://levels/scenes_v5/v5_si2_echo_timing.tscn",
 }
 
 static func scene_path_for(id: StringName) -> String:
