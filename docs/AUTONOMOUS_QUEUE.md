@@ -7,11 +7,31 @@ P6 campaign structure > P7 UX/audio/haptics/a11y > P8 performance > P9 mobile
 production readiness.
 
 ## NOW
-- Door V5: confirm multi-condition slot readability holds with 3+ conditions
-  (stress case) via screenshot.
-- CausalLink: confirm it renders correctly for Sync/Anchor/Inverter sources
-  (already visually confirmed in v5_sync1/ea4/si3/sync4/si4 screenshots —
-  faint line + pulse convention holds). Treat as verified, move on.
+- Level Select card redesign: real, confirmed gap (not yet fixed). Cards
+  are plain uniform rounded-rect outlines for all 26 levels — completed/
+  current/locked states barely differ (only the current level gets a
+  colored border; completed vs. locked look identical). This is exactly
+  the "generic rounded-rectangle SaaS card" pattern the brief warns
+  against. Screenshot: dev_tools/screenshots/ui_level_select3.png (via
+  the new dev_tools/screenshot_ui_capture.gd harness — see below). Needs
+  real design thought (state via fill/notch/outline-weight, not just a
+  border color swap) rather than a rushed half-fix — deliberately left
+  for a dedicated pass rather than done hastily this cycle.
+
+## RESOLVED THIS PASS (cont'd 2)
+- Door V5 multi-condition stress case (3 AND conditions, v3_l23):
+  confirmed clean via screenshot — 3 pips, 3 converging CausalLinks, no
+  overlap/clutter. No fix needed.
+- CausalLink: confirmed rendering correctly for Sync/Anchor/Inverter
+  sources across v5_sync1/ea4/si3/sync4/si4/door-stress screenshots.
+- Built `dev_tools/screenshot_ui_capture.gd`: a second dev-only capture
+  harness (alongside `screenshot_capture.gd`) specifically for
+  controller-driven UI screens that do nothing when bare-instantiated
+  (they wait for an external show_progress()/populate() call — Home/
+  Settings/Pause are self-contained and don't need this, but Level
+  Select does). Seeds a real CampaignProgress before capturing. This
+  unblocks UI screenshot verification going forward — no more "can't
+  screenshot this, it needs live data" gaps for controller-fed screens.
 
 ## RESOLVED THIS PASS (no longer NOW/NEXT)
 - Sensor V5.1 idle-state readability: confirmed adequate via screenshot
