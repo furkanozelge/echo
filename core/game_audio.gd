@@ -50,6 +50,7 @@ const _EVENTS := {
 	&"sync_partial": [520.0, 0.08, 0.22], # one half arrives — small, not a full accept cue.
 	&"sync_success": [700.0, 0.22, 0.38], # satisfying combined resolve, longer than a single-trigger accept.
 	&"sync_release": [300.0, 0.09, 0.16], # soft, not a failure buzzer — the window just expired.
+	&"router_flip": [460.0, 0.07, 0.24], # a physical switch-click, distinct from signal_inverter_flip's lower tone.
 	# UI
 	&"ui_primary": [600.0, 0.06, 0.2],
 	&"ui_back": [440.0, 0.06, 0.18],

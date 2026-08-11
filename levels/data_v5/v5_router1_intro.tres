@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_router_def.gd" id="4"]
+
+[sub_resource type="Resource" id="Divider_A"]
+script = ExtResource("2")
+y = 750.0
+gap_width = 220.0
+gap_center_x_offset = 0.0
+
+[sub_resource type="Resource" id="Divider_B"]
+script = ExtResource("2")
+y = 1500.0
+gap_width = 220.0
+gap_center_x_offset = 0.0
+
+[sub_resource type="Resource" id="Plate_1"]
+script = ExtResource("3")
+position = Vector2(540, 520)
+radius = -1.0
+controls_door_indices = Array[int]([])
+actor_filter = 0
+
+[sub_resource type="Resource" id="Router_1"]
+script = ExtResource("4")
+position = Vector2(540, 1050)
+radius = -1.0
+source_plate_index = 0
+branch_a_door_indices = Array[int]([0])
+branch_b_door_indices = Array[int]([1])
+
+[resource]
+script = ExtResource("1")
+id = &"v5_router1"
+loop_duration_ticks = 600
+arena_rect = Rect2(90, 300, 900, 1900)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Divider_A"), SubResource("Divider_B")])
+plates = Array[LevelPlateDef]([SubResource("Plate_1")])
+routers = Array[LevelRouterDef]([SubResource("Router_1")])
+lasers = Array[LevelLaserDef]([])
+spawn_position = Vector2(540, 420)
+exit_position = Vector2(540, 1900)
+exit_requires_loop = true
+loop_control_relevant = true
+reasoning_difficulty = 4
+execution_difficulty = 2
+temporal_depth = 4

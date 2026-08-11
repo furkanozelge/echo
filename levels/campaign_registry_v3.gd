@@ -41,6 +41,7 @@ const GROUPS: Dictionary = {
 	&"v5_ea1": "ECHO ANCHOR", &"v5_ea2": "ECHO ANCHOR", &"v5_ea3": "ECHO ANCHOR", &"v5_ea4": "ECHO ANCHOR", &"v5_ea5": "ECHO ANCHOR",
 	&"v5_si1": "SIGNAL INVERTER", &"v5_si2": "SIGNAL INVERTER", &"v5_si3": "SIGNAL INVERTER", &"v5_si4": "SIGNAL INVERTER",
 	&"v5_sync1": "SYNC", &"v5_sync2": "SYNC", &"v5_sync3": "SYNC", &"v5_sync4": "SYNC",
+	&"v5_router1": "ROUTER",
 }
 
 const ORDER: Array[StringName] = [
@@ -52,6 +53,7 @@ const ORDER: Array[StringName] = [
 	&"v5_ea1", &"v5_ea2", &"v5_ea3", &"v5_ea4", &"v5_ea5",
 	&"v5_si1", &"v5_si2", &"v5_si3", &"v5_si4",
 	&"v5_sync1", &"v5_sync2", &"v5_sync3", &"v5_sync4",
+	&"v5_router1",
 ]
 
 const SCENES: Dictionary = {
@@ -94,6 +96,7 @@ const SCENES: Dictionary = {
 	&"v5_sync2": "res://levels/scenes_v5/v5_sync2_routes.tscn",
 	&"v5_sync3": "res://levels/scenes_v5/v5_sync3_oneway.tscn",
 	&"v5_sync4": "res://levels/scenes_v5/v5_sync4_window.tscn",
+	&"v5_router1": "res://levels/scenes_v5/v5_router1_intro.tscn",
 }
 
 static func scene_path_for(id: StringName) -> String:

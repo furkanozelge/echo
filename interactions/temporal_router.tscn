@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://interactions/temporal_router.gd" id="1_router"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_router"]
+radius = 40.0
+
+[node name="TemporalRouter" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+script = ExtResource("1_router")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_router")

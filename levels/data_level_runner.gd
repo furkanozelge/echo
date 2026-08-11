@@ -21,6 +21,7 @@ const CYCLING_WALL_SCENE: PackedScene = preload("res://hazards/cycling_wall.tscn
 const MOVING_OBSTACLE_SCENE: PackedScene = preload("res://hazards/moving_obstacle.tscn")
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 const SYNC_NODE_SCENE: PackedScene = preload("res://interactions/sync_node.tscn")
+const ROUTER_SCENE: PackedScene = preload("res://interactions/temporal_router.tscn")
 
 @export var definition: LevelDefinition
 
@@ -54,6 +55,7 @@ func _build_level() -> void:
 	_build_echo_anchors()
 	_build_signal_inverters()
 	_build_sync_nodes()
+	_build_routers()
 	# V5: force each Door's condition-slot visualization to its real initial
 	# state immediately — _update_door() previously only ran reactively
 	# (first _on_gate_changed/_reset_gate call), which never happens before
@@ -76,15 +78,16 @@ func _build_level() -> void:
 func _build_dividers_and_doors() -> void:
 	var arena := definition.arena_rect
 	for divider in definition.dividers:
-		var gap_left := arena.get_center().x - divider.gap_width / 2.0
-		var gap_right := arena.get_center().x + divider.gap_width / 2.0
+		var gap_center := arena.get_center().x + divider.gap_center_x_offset
+		var gap_left := gap_center - divider.gap_width / 2.0
+		var gap_right := gap_center + divider.gap_width / 2.0
 		var divider_top := divider.y - WALL_THICKNESS / 2.0
 		_add_wall(Rect2(arena.position.x, divider_top, gap_left - arena.position.x, WALL_THICKNESS))
 		_add_wall(Rect2(gap_right, divider_top, arena.end.x - gap_right, WALL_THICKNESS))
 
 		var door: Door = DOOR_SCENE.instantiate()
 		door.size = Vector2(divider.gap_width, WALL_THICKNESS)
-		door.position = Vector2(arena.get_center().x, divider.y)
+		door.position = Vector2(gap_center, divider.y)
 		add_child(door)
 		register_resettable(door.set_open.bind(false))
 		_doors.append(door)
@@ -231,6 +234,39 @@ func _build_sync_nodes() -> void:
 			sync.deactivated.connect(_on_gate_changed.bind(door_idx, sync, false))
 			_add_causal_link(sync.position, _doors[door_idx].position, sync)
 
+## V5.1 new mechanic: TemporalRouter wraps a source Plate (same pattern
+## as SignalInverter) and forwards its live state to whichever of two
+## branches is currently selected. Each branch gets its own AND-gate
+## wiring into `_door_gates`/_on_gate_changed, exactly like every other
+## source — the router just has two independent "activated" identities
+## (branch_a/branch_b) instead of one.
+func _build_routers() -> void:
+	for router_def in definition.routers:
+		if router_def.source_plate_index < 0 or router_def.source_plate_index >= _plates.size():
+			continue
+		var router: TemporalRouter = ROUTER_SCENE.instantiate()
+		router.position = router_def.position
+		if router_def.radius > 0.0:
+			router.radius = router_def.radius
+			var shape := CircleShape2D.new()
+			shape.radius = router_def.radius
+			router.get_node("CollisionShape2D").shape = shape
+		add_child(router)
+		register_resettable(router.force_reset)
+		_plates[router_def.source_plate_index].activated.connect(router.on_source_changed.bind(true))
+		_plates[router_def.source_plate_index].deactivated.connect(router.on_source_changed.bind(false))
+
+		for door_idx in router_def.branch_a_door_indices:
+			_door_gates[door_idx][router] = false
+			router.branch_a_activated.connect(_on_gate_changed.bind(door_idx, router, true))
+			router.branch_a_deactivated.connect(_on_gate_changed.bind(door_idx, router, false))
+			_add_causal_link(router.position, _doors[door_idx].position, router, &"branch_a_activated")
+		for door_idx in router_def.branch_b_door_indices:
+			_door_gates[door_idx][router] = false
+			router.branch_b_activated.connect(_on_gate_changed.bind(door_idx, router, true))
+			router.branch_b_deactivated.connect(_on_gate_changed.bind(door_idx, router, false))
+			_add_causal_link(router.position, _doors[door_idx].position, router, &"branch_b_activated")
+
 ## V5 Part: an EchoAnchor's active state is a fact about
 ## GameSession.committed_recordings, recomputed from scratch on every
 ## commit/undo/restart rather than tracked incrementally — matches the
@@ -286,12 +322,12 @@ func _update_door(door_idx: int) -> void:
 ## V5 Phase 3: one CausalLink per (trigger, door) pair, pulsing on the
 ## trigger's own `activated` signal — a second, independent connection
 ## alongside `_on_gate_changed`'s gameplay bookkeeping, never replacing it.
-func _add_causal_link(from_point: Vector2, to_point: Vector2, source: Node) -> void:
+func _add_causal_link(from_point: Vector2, to_point: Vector2, source: Node, activated_signal: StringName = &"activated") -> void:
 	var link := CausalLink.new()
 	link.from_point = from_point
 	link.to_point = to_point
 	add_child(link)
-	source.activated.connect(link.pulse)
+	source.connect(activated_signal, link.pulse)
 
 func _build_lasers() -> void:
 	for laser_def in definition.lasers:

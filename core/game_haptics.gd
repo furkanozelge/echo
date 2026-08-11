@@ -36,6 +36,7 @@ const _EVENTS := {
 	&"level_complete": &"medium",
 	&"campaign_complete": &"medium",
 	&"sync_success": &"light", # V5.1: satisfying but restrained — always source=&"player" (see SyncNode._resolve()).
+	&"router_flip": &"very_light", # a quiet mechanical click, like toggle_switch but lighter — it's the player's own choice, not an accept/reject cue.
 }
 
 func pulse(event: StringName, source: StringName = &"player") -> void:
