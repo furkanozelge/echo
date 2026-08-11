@@ -3,87 +3,82 @@
 Keep this file under ~40 lines. Overwrite stale detail; do not turn it into a diary.
 
 ## Active Milestone
-**V5 first slice implemented — causal language + actor feedback.** Not
-approved. The V5 brief was a 100-phase full-game visual/feature/content
-redesign; this pass deliberately implemented only the two items tied
-most directly to the stated human feedback (wrong-actor silence feeling
-"arbitrary or broken," trigger→Door relationships "not visually
-obvious"), rather than attempting the whole brief shallowly. Most of V5
-remains unbuilt — see DESIGN.md's V5 section for the full honest list.
+**V5 main implementation pass complete.** Not approved. Substantial body
+of work across Player/Echo/Door/Plate/Toggle/Window/Exit visual redesign,
+two fully-implemented new mechanics (Echo Anchor, Signal Inverter), and a
+5-level candidate batch — explicitly NOT re-triaged into another narrow
+slice per this session's own instruction. See DESIGN.md's "V5 Main
+Implementation Pass" section for the full breakdown including what was
+NOT done (hazard family/CyclingWall/MovingObstacle not re-touched, Sync
+Node not implemented, only 5 of a suggested 10-16 levels built).
 
 ## This Session
-- **CausalLink**: faint line + activation pulse between a Plate/Toggle and
-  the Door it controls, derived from existing level data. Found and fixed
-  a real invisible-due-to-z-index bug via the screenshot tool.
-- **Wrong-actor rejection feedback**: PressurePlate/TimedSensorGate now
-  respond visibly (weak squeeze / actor-mark emphasis / soft "blocked"
-  sound) instead of silently ignoring a wrong-actor touch. Sensor's
-  rejection cue is the visual opposite of its success pulse.
-- **Player arrival settle**: small squash/spring-back at Exit, Reduced
-  Motion aware.
-- **New-mechanic paper evaluation**: Echo Anchor, Signal Inverter, Sync
-  Node accepted for future prototyping; Temporal Router, Delay Relay,
-  Phase Gate, Echo Sequence Node, Temporal Door Memory, Time-Shifted
-  Echo, Echo Freeze Zone rejected with reasoning — see BACKLOG.md. Not
-  implemented, paper only.
+- Player/Echo: faceted cut-token silhouette (was a rounded blob), Echo
+  double-contour age hierarchy.
+- Door: socket notches + multi-condition requirement-slot marks (AND
+  pips / OR diamond). Real bug found+fixed: slots showed zero until
+  first touch.
+- Plate: rounded-diamond tile. Toggle: physical retracting order-lock
+  pin (real bug found+fixed: requires_before bypassed the animation).
+- TimedWindow: gate-side countdown segments. Exit: Player-silhouette
+  resolve core.
+- **Echo Anchor** and **Signal Inverter**: both new mechanics fully
+  implemented (gameplay + visual + audio + reset + tests), not just
+  evaluated on paper this time.
+- 5 new candidate levels in `levels/data_v5/`/`scenes_v5/`, reachable
+  via Prototype Select (F7); difficulty metadata fields added to
+  LevelDefinition.
 
-## Deliberately NOT done this session (the large majority of the V5 brief)
-Full Player/Echo silhouette redesign; Door/Plate/Toggle/Sensor/Window/
-OneWay visual-language overhaul; hazard family unification; world
-material language system; UI V5 (Home/LevelSelect/Pause/Settings/HUD);
-multi-condition Door requirement slots; OR-logic connector language; any
-new mechanic actually implemented; any new campaign levels; difficulty
-metadata/dimensions; Mechanic Lab reorganization; connector routing
-beyond one straight line per pair; animation-sequence (before/during/
-after) screenshot capture. See DESIGN.md for the full list — recorded
-explicitly so this does not read as "V5 complete."
+## Deliberately NOT done this session
+Hazard family (TimedLaser/MovingLaser/RotatingHazard)/CyclingWall/
+MovingObstacle/Sensor visual work — reviewed, judged adequate from V4.3,
+not re-screenshotted. Sync Node not implemented (still accepted on
+paper). Only 5 of the suggested 10-16 new levels. Difficulty metadata
+only populated for the 5 new levels, not the existing 26-level campaign.
+UI V5 pass (Home/LevelSelect/Pause/Settings) not touched. Multi-Echo
+storyboard/contact-sheet capture not done — screenshot verification this
+pass covered individual mechanics, not a full sequence.
 
 ## Last Verified
-- `godot --headless --path . --import --quit`: clean.
-- `godot --headless --path . --script tests/run_tests.gd`: **220/220
-  pass** (was 212; +8 new tests for wrong-actor feedback and CausalLink).
-  Own new test caught and fixed a real RID/CanvasItem leak (throwaway
-  `Area2D.new()`/`Node2D.new()` test args never freed) — separate from
-  and additional evidence for the already-diagnosed headless-audio-driver
-  ObjectDB leak class (still present, still explained, see TECH.md).
-- **Real windowed launch**: clean, zero stderr.
+- `godot --headless --path . --import --quit`: clean, all new classes
+  (EchoAnchor, SignalInverter, LevelEchoAnchorDef, LevelSignalInverterDef,
+  DataLevelRunner) registered.
+- `godot --headless --path . --script tests/run_tests.gd`: **225/225
+  pass** (was 220; +5 new tests, including two real-gameplay verification
+  tests: Echo Anchor actually opens a Door from a driven recording,
+  Signal Inverter Door actually opens/closes/reopens through a real
+  occupancy cycle). A registry bug (V5 levels listed in GROUPS but never
+  added to SCENES) was caught by these tests, not by import.
+- **Real windowed launch**: clean, zero stderr, checked twice this session.
 
 ## Current Blockers
-None technical. OS-level screenshot capture is still blocked by sandbox
-permissions; the internal screenshot tool (dev_tools/screenshot_
-capture.gd) continues to work around it for static frames.
+None technical.
 
 ## Human Validation Pending
-- [H] Does the wrong-actor rejection actually read as "wrong actor" to a
-  first-time player, or does it still feel like nothing happened?
-- [H] Does the causal-link line actually help, or is it too faint to
-  notice at real phone viewing distance/size?
-- [H] All prior V4/V4.1/V4.2/V4.3 gates — still open, unchanged.
-- [H] The much larger question the V5 brief raised — "does the game look
-  professional now" — is explicitly NOT answered by this pass; only two
-  narrow complaints were addressed.
+- [H] Do the Player/Echo/Door/Plate/Toggle changes actually read as more
+  "designed" to a first-time player, or just different?
+- [H] Are Echo Anchor and Signal Inverter's rules learnable from the
+  5-level batch without text — genuinely untested by a human.
+- [H] All prior V4/V4.1/V4.2/V4.3/V5-first-slice gates — still open.
 
 ## Next Recommended Step
-Play L4 (the simplest Plate→Door level) and judge the causal link +
-wrong-actor feedback directly — these are the only two V5 changes with
-real gameplay presence this pass. After that, the honest next V5 slice
-is Door visual language (Phase 15-18: requirement-slot visualization) and
-Plate/Toggle physical-press language (Phase 19-20), since those build
-directly on this pass's CausalLink work rather than starting a new thread.
+Play the 5 new levels (F7 → ECHO ANCHOR / SIGNAL INVERTER groups) and
+judge whether the two new mechanics' rules are learnable from layout
+alone. Then: hazard family/CyclingWall/MovingObstacle screenshot
+verification (reviewed via code only this pass, never re-confirmed
+visually) is the largest remaining V5 visual gap.
 
 ## Notes
-- `presentation/palette.gd` is the source of truth for shared colors.
-- `Button.flat = true` suppresses custom `stylebox_override`s in this
-  Godot version — set `flat = false` when a button needs a visible custom background.
-- Autoloads (only three, all deliberate): `AppSettings`, `GameAudio`, `GameHaptics`.
-- `presentation/causal_link.gd`: presentation-only, z_index must stay at
-  default (0) — a negative z_index renders it behind the opaque floor
-  fill, invisible (a real bug found this pass).
-- `dev_tools/screenshot_capture.gd`: `godot --path . --script dev_tools/
-  screenshot_capture.gd -- <scene.tscn> <out.png> [wait_frames]` — must run
-  WITHOUT `--headless`. Output in `dev_tools/screenshots/` (gitignored).
+- `presentation/palette.gd` / `presentation/visual_metrics.gd`: shared
+  color/scale/timing tokens.
+- `Button.flat = true` suppresses custom `stylebox_override`s — set
+  `flat = false` for a visible custom background.
+- Autoloads (only three): `AppSettings`, `GameAudio`, `GameHaptics`.
 - Godot does NOT truncate extra signal arguments for an under-arity bound
-  method or lambda — every connected callable must declare enough
-  parameters (with defaults for the rest).
+  method/lambda — every connected callable must declare enough params.
+- `dev_tools/screenshot_capture.gd`: real framebuffer capture, run
+  WITHOUT `--headless`. Output in `dev_tools/screenshots/` (gitignored).
+- V5 candidate levels/mechanics live alongside the stable 26-level
+  `CampaignRegistryFinal` without touching it — reachable only via F7.
 - 2D physics layers: 1 World, 2 PlayerBody, 3 TemporalTrigger, 4 Hazard, 5 EchoSensor.
 - Local git repo; not pushed anywhere (per instructions).

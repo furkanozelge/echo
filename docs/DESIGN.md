@@ -2,6 +2,103 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## V5 Main Implementation Pass (candidate, substantial body of work)
+
+**Also a candidate, not approved.** Directly continues the First Slice below
+(same working tree, same commits preserved) — this pass was explicitly told
+NOT to re-triage into another narrow slice, and covers real ground across
+Player, Echo, Door, Plate, Toggle, TimedWindow, Exit, two new fully-working
+mechanics, and a 5-level candidate batch, verified with real screenshots and
+targeted gameplay tests throughout, not just code review.
+
+**Player/Echo**: replaced the smooth rounded teardrop silhouette (read as a
+soft blob once actually compared against real geometry) with a faceted
+cut-token — sharp nose, straight shoulders, one concave notch at the back,
+all straight edges, no arcs. Same point set on both Player and Echo ("same
+DNA"). Echo additionally gained a double-contour treatment for the newest
+Echo (a smaller inset copy of its own outline, the "temporal offset" motif)
+that drops to a single line for older Echoes — age communicated through
+stroke structure, not opacity alone.
+
+**Door**: gained faint ink socket-notches at rest (a panel retracts INTO
+something, architecture rather than fading to nothing) and, for
+multi-input Doors, small requirement-slot marks above the frame — hollow
+pips filling in per AND input, or one shared diamond acceptance mark for
+OR (Phase 18: "converge into one acceptance point," not N slots). Found
+and fixed a real bug via screenshot: `_update_door()` only ran reactively,
+so every multi-condition Door showed zero required slots until first
+touched — now forced once per Door at build time.
+
+**Plate**: circle → rounded-diamond tile, giving it a distinct family
+identity from Toggle/Sensor (which previously all shared the same base
+circle). **Toggle**: the order-lock "diagonal slash" replaced with a
+physical stopper rod that retracts (not fades) when the prerequisite
+clears — found and fixed a real bug where `requires_before` wiring set
+`.locked` directly, bypassing the retract-animation setup entirely.
+
+**TimedWindow**: added a second countdown cue directly on the gate itself
+(four segments collapsing left-to-right) — the existing pad-side arc was
+the only cue before, meaning the passage the Player actually crosses had
+no state indicator at the point that mattered.
+
+**Exit**: the resolving core changed from a generic filled circle to the
+Player's own faceted contour, scaled down — "the Player settles into the
+destination" literally, reusing the exact silhouette language established
+for Player/Echo rather than an abstract shape.
+
+**Two new mechanics implemented in full** (not paper-evaluated again —
+built, wired, tested, screenshotted):
+- **Echo Anchor** (`interactions/echo_anchor.gd`): activates when a
+  committed Echo's recording ends inside its radius — recomputed from
+  `GameSession.committed_recordings` on every commit/undo/restart, never a
+  live collision check. Visual reuses the existing final-position-marker
+  "footprint bracket" motif at anchor scale, resolving into the Player's
+  faceted contour when satisfied.
+- **Signal Inverter** (`interactions/signal_inverter.gd`): a thin
+  pass-through re-emitting a source Plate's activated/deactivated SWAPPED.
+  Deliberately never touches Door/`_update_door()`'s AND/OR logic — it
+  just presents the same activated/deactivated/is_active contract as any
+  other trigger, so wiring it cost zero changes to existing gate logic.
+  New visual language on purpose: a slashed-ring "NOT" glyph, the one
+  motif this pass that isn't derived from Player/Echo silhouette, because
+  inversion is a logic relationship, not an actor or a place.
+
+**5-level candidate batch** (`levels/data_v5/`, `levels/scenes_v5/`,
+reachable via the existing dev Prototype Select/F7 — reused rather than
+building new UI): 3 Echo Anchor levels (intro via natural loop-end,
+forced manual-commit placement, AND-combo with a Plate) + 2 Signal
+Inverter levels (intro single-loop "step off," and a real committed-Echo
+timing scenario). **Falls short of the suggested 10-16 range — 5
+delivered, an honest tradeoff**, not a silent reduction: this session's
+budget went first into the mechanics themselves and the broader visual
+pass, both mandatory items, before level content.
+
+**Difficulty metadata**: `LevelDefinition` gained
+`reasoning_difficulty`/`execution_difficulty`/`temporal_depth` (1-5,
+-1 = unrated, dev-only, never read by gameplay/progression). Populated
+for the 5 new V5 levels only; the existing 26-level campaign and v3
+prototype pool remain unrated — a real gap for a future pass, not silently
+implied as complete.
+
+**Sync Node was not implemented this pass** — the third accepted paper
+candidate from the First Slice, deferred given the two-mechanic minimum
+was already met by Echo Anchor + Signal Inverter and remaining time went
+to level content and the visual pass instead. Still accepted in
+BACKLOG.md, not rejected.
+
+**Hazard family (TimedLaser/MovingLaser/RotatingHazard), CyclingWall,
+MovingObstacle, and Sensor were reviewed this pass but not re-touched** —
+judged already adequate from V4.3's work (see that section below) after
+reading each script directly; no new screenshot comparison was done for
+this specific group this pass, a real gap in verification rigor compared
+to Door/Plate/Toggle/Window/Exit, which were all screenshot-confirmed.
+
+**CausalLink was not further generalized** beyond Plate/Toggle/EchoAnchor/
+SignalInverter → Door (already covers 4 of the 6 trigger types) — Sensor
+and TimedWindow remain self-contained gates with no separate Door to link
+to, so the existing generalization was judged sufficient rather than
+forced onto mechanics where it doesn't structurally apply.
+
 ## V5 — Causal Language + Actor Feedback (candidate, first slice)
 
 **Also a candidate, not approved.** This is the first slice of a much

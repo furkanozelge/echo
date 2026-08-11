@@ -310,6 +310,37 @@ gameplay-authoritative state advance, drift, or complete while the app isn't act
   the tree cannot lose state that was already committed to `GameSession` or saved to
   `CampaignProgress`.
 
+## V5 New Mechanics — Architecture Notes
+
+**Echo Anchor** (`interactions/echo_anchor.gd`): unlike every other
+trigger, it is NOT an Area2D reacting to live overlap — there is no
+"currently near this point" gameplay rule to react to. Its activation is
+a fact about `GameSession.committed_recordings` (does any recording's
+last frame land inside the radius), evaluated fresh by
+`DataLevelRunner._recompute_echo_anchors()` after every commit/undo/
+restart (overriding `_on_loop_committed`/`_on_echo_undone`/
+`_on_full_restarted` and calling `super()` first). Recomputed from
+scratch each time rather than tracked incrementally — simpler to reason
+about and matches the reset/undo semantics every other trigger already
+follows. Deliberately not registered via the generic `register_resettable`
+list: its state must persist across loop boundaries within an attempt
+(the committed Echoes causing it don't disappear at a loop boundary),
+unlike occupancy-based triggers whose whole point is re-establishing
+fresh each loop.
+
+**Signal Inverter** (`interactions/signal_inverter.gd`): a pass-through,
+not a new gate-logic primitive — it never touches `_door_gates` or
+`_update_door()`'s AND/OR evaluation. It listens to a source Plate's own
+`activated`/`deactivated` signals and re-emits them swapped, exposing the
+identical `activated`/`deactivated`/`is_active` contract every other
+trigger already has. Reset ordering matters: `_build_signal_inverters()`
+runs after `_build_plates()`, so by the time `SignalInverter.force_reset()`
+fires (registered into the same `_resettables` array, in that order), the
+source Plate has already been reset — the inverter recomputes directly
+from the Plate's post-reset `is_active` rather than assuming a signal
+fired (which only happens if the Plate's own active state actually
+changed during reset, not always true).
+
 ## Level Data
 Prototype:
 - a few reusable `.tscn` scenes are acceptable.
