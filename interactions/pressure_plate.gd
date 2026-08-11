@@ -29,8 +29,6 @@ enum ActorFilter { ANY, PLAYER_ONLY, ECHO_ONLY }
 
 const INTERACTIVE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
 const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443) # muted text family.
-const PLAYER_COLOR := Palette.PLAYER # matches PlayerVisual — reuses the Player's own solid-fill language.
-const ECHO_MARK_COLOR := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.5) # matches EchoVisual's outline language.
 const PRESS_DURATION := 0.12
 
 var is_active: bool = false
@@ -159,21 +157,16 @@ func _tile_points(r: float) -> PackedVector2Array:
 		Vector2(-r, 0), Vector2(-r + cut, -cut),
 	])
 
-## Reuses the Player's solid-fill language for PLAYER_ONLY and the Echo's
-## outline language for ECHO_ONLY — the same visual code the player already
-## learned for telling Player/Echo apart, applied to the plate that only
-## responds to one of them. No new colors, no new shapes.
+## V5.1 Part 2: delegates to the shared ActorMark component instead of a
+## hand-drawn circle/arc — same reusable motif every actor-filtered
+## mechanic now uses (see presentation/actor_mark.gd).
 func _draw_actor_mark() -> void:
+	if actor_filter == ActorFilter.ANY:
+		return
 	# V5 Phase 7: briefly stronger during a rejection — "this wants the
 	# OTHER actor" reinforcement, eased back to normal over REJECTION_DURATION.
 	var emphasis := 1.0
 	if _rejection_t >= 0.0:
 		emphasis = 1.0 + 0.6 * (1.0 - _rejection_t / REJECTION_DURATION)
-	match actor_filter:
-		ActorFilter.PLAYER_ONLY:
-			draw_circle(Vector2.ZERO, radius * 0.22 * emphasis, PLAYER_COLOR)
-		ActorFilter.ECHO_ONLY:
-			var mark_color := ECHO_MARK_COLOR
-			if _rejection_t >= 0.0:
-				mark_color = Color(ECHO_MARK_COLOR.r, ECHO_MARK_COLOR.g, ECHO_MARK_COLOR.b, minf(ECHO_MARK_COLOR.a * emphasis, 1.0))
-			draw_arc(Vector2.ZERO, radius * 0.22 * emphasis, 0.0, TAU, 20, mark_color, 2.0)
+	var kind: ActorMark.Kind = ActorMark.kind_from_filter_ordinal(actor_filter)
+	ActorMark.draw(self, kind, Vector2.ZERO, radius * 0.45, emphasis)

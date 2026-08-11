@@ -144,25 +144,55 @@ func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
 	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), GATE_EDGE_COLOR, 2.0)
 
-## Crossing marker: an X (distinct from Plate's circle, Toggle's bar,
-## Window's diamond) plus a one-shot expanding/fading ring exactly on the
-## crossing tick — motion carries the "event just fired" cue, no steady glow.
+## V5.1 Part 5: redesigned from an X-in-a-circle (too close to Plate's own
+## "occupancy pad" family at a glance) to a THRESHOLD — two posts with a
+## floor crossing line, the "cross this line" verb rather than "stand
+## here"/"press this." Idle reads as an open passable gap; a crossing
+## collapses the line into a short pulse, then (Part 6) a charge indicator
+## shows the scheduled delay before the gated output actually fires — a
+## crossing that visibly "did nothing" for 2 real seconds otherwise reads
+## as broken, not delayed.
 func _draw_sensor() -> void:
 	var p := sensor_offset
-	var r := sensor_radius
 	var color := SENSOR_COLOR if _trigger_tick >= 0 else SENSOR_INACTIVE_COLOR
-	var d := r * 0.55
-	draw_line(p + Vector2(-d, -d), p + Vector2(d, d), color, 3.0)
-	draw_line(p + Vector2(-d, d), p + Vector2(d, -d), color, 3.0)
-	draw_arc(p, r, 0.0, TAU, 24, Color(color.r, color.g, color.b, 0.5), 1.5)
+	var half_gap := sensor_radius
+	var post_h := sensor_radius * 0.9
+	# Two posts framing the crossing line — a threshold, not a pad.
+	draw_line(p + Vector2(-half_gap, -post_h), p + Vector2(-half_gap, post_h), color, 3.0)
+	draw_line(p + Vector2(half_gap, -post_h), p + Vector2(half_gap, post_h), color, 3.0)
+	# Floor line: full when idle (passable), collapses toward center on a
+	# fresh crossing pulse, then restores — the crossing event as motion.
+	var line_gap := 1.0
+	if _pulse_t >= 0.0:
+		line_gap = 1.0 - 0.7 * sin((_pulse_t / PULSE_DURATION) * PI) # dips then returns.
+	draw_line(p + Vector2(-half_gap * line_gap, 0), p + Vector2(half_gap * line_gap, 0), Color(color.r, color.g, color.b, 0.65), 2.0)
 	if _pulse_t >= 0.0:
 		var progress := _pulse_t / PULSE_DURATION
-		var pulse_r := lerpf(r, r * 2.6, progress)
-		draw_arc(p, pulse_r, 0.0, TAU, 28, Color(SENSOR_COLOR.r, SENSOR_COLOR.g, SENSOR_COLOR.b, 0.6 * (1.0 - progress)), 2.5)
+		var pulse_r := lerpf(sensor_radius * 0.6, sensor_radius * 2.0, progress)
+		draw_arc(p, pulse_r, 0.0, TAU, 24, Color(SENSOR_COLOR.r, SENSOR_COLOR.g, SENSOR_COLOR.b, 0.55 * (1.0 - progress)), 2.0)
 	# V5 Phase 7: rejection reads as the OPPOSITE motion from a valid
 	# crossing — contracting inward instead of expanding outward — so
 	# "wrong actor" is never confusable with "event accepted."
 	if _rejection_t >= 0.0:
 		var reject_progress := _rejection_t / REJECTION_DURATION
-		var reject_r := lerpf(r * 1.6, r * 0.9, reject_progress)
+		var reject_r := lerpf(sensor_radius * 1.3, sensor_radius * 0.7, reject_progress)
 		draw_arc(p, reject_r, 0.0, TAU, 20, Color(SENSOR_INACTIVE_COLOR.r, SENSOR_INACTIVE_COLOR.g, SENSOR_INACTIVE_COLOR.b, 0.5 * (1.0 - reject_progress)), 2.0)
+	_draw_delay_charge(p)
+	if actor_filter != ActorFilter.ANY:
+		ActorMark.draw(self, ActorMark.kind_from_filter_ordinal(actor_filter), p + Vector2(0, post_h + 14.0), sensor_radius * 0.4)
+
+## V5.1 Part 6: the gap between "I crossed it" and "the gate opened" can
+## otherwise read as broken. A small arc above the threshold fills as the
+## scheduled delay elapses — pure function of _current_tick/_trigger_tick/
+## delay_ticks, same authoritative-tick-driven pattern as everything else
+## here, never a wall-clock/Timer estimate.
+func _draw_delay_charge(p: Vector2) -> void:
+	if _trigger_tick < 0 or is_open:
+		return
+	var open_start := _trigger_tick + delay_ticks
+	if _current_tick >= open_start:
+		return
+	var charge := clampf(float(_current_tick - _trigger_tick) / float(maxi(delay_ticks, 1)), 0.0, 1.0)
+	var charge_center := p + Vector2(0, -sensor_radius * 1.6)
+	draw_arc(charge_center, 8.0, -PI / 2.0, -PI / 2.0 + TAU * charge, 16, SENSOR_COLOR, 2.5)
+	draw_arc(charge_center, 8.0, 0.0, TAU, 20, Color(SENSOR_INACTIVE_COLOR.r, SENSOR_INACTIVE_COLOR.g, SENSOR_INACTIVE_COLOR.b, 0.3), 1.0)
