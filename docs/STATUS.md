@@ -76,25 +76,29 @@ None technical.
   playtest has happened yet across any V5 content.
 
 ## Continuous autonomous pass (same V5.1 session, after the checkpoint above)
-V5 candidate pool grown 9->12 (v5_sync4, v5_si4, v5_ea5 — each a genuinely
-distinct temporal thought, not a layout variant; see docs/AUTONOMOUS_QUEUE.md
-for the one-sentence design thought on each). Hazard family
-(TimedLaser/MovingLaser/RotatingHazard) re-verified via real screenshots
-(not just code review) — confirmed already coherent, no redesign needed;
-see dev_tools/screenshots/hazard_*.png. Full suite re-confirmed 232/232
-clean after this batch (one earlier run showed 1 flaky failure in
-test_game_audio.gd's real-timer-dependent test under this sandbox's heavy
-throttling — reran clean twice, not a regression, no code changes made to
-audio).
+V5 candidate pool grown 9->13 (v5_sync4, v5_si4, v5_ea5, v5_router1). Hazard
+family, CyclingWall, MovingObstacle, Door 3-condition stress case, and
+CausalLink for all new sources: all re-verified via real screenshots (not
+code review) — confirmed coherent, no redesign needed. Home screen's
+primary button given a faceted corner. Found (not yet fixed) a real gap:
+Level Select's 26 cards are generic uniform rounded rects with almost no
+completed/current/locked distinction. Built a second dev screenshot
+harness (`screenshot_ui_capture.gd`) for controller-fed UI screens.
+**Temporal Router (4th new mechanic) re-evaluated and fully implemented** —
+not just paper-accepted: gameplay + visual (rail-switch, solid/faint arms)
++ audio + haptics + reset + 6 tests + 1 level. Two real bugs found and
+fixed along the way (see docs/AUTONOMOUS_QUEUE.md and commit 6ee5a06 for
+detail, including a documented GDScript lambda-capture gotcha). Full suite
+238/238 clean as of 6ee5a06.
 
 ## Next Recommended Step
-CyclingWall/MovingObstacle visual re-verification (not yet re-screenshotted
-this pass) is next, then the V5 UI pass (Home/LevelSelect/Pause/Settings/
-CampaignComplete — still untouched since V4.x). Human playtest of the 12
-V5 levels via F7 remains the highest-value gate whenever a human is
-available, since it's upstream of a lot of remaining work (storyboard,
-difficulty curve, campaign extension) — but per this session's continuous-
-mode instruction, development continues without waiting for it.
+Level Select card redesign (confirmed real gap, deliberately not rushed)
+or Pause/Settings/CampaignComplete re-verification are the next UI items.
+A scripted movement driver (still not built) is the blocker for the
+mandatory core storyboard and for Echo-crossing-MovingObstacle capture.
+Human playtest of the 13 V5 levels via F7 remains the highest-value gate
+whenever a human is available — but per this session's continuous-mode
+instruction, development continues without waiting for it.
 
 ## Notes
 - `presentation/palette.gd` / `presentation/visual_metrics.gd`: shared
