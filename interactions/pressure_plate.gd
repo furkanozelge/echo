@@ -37,6 +37,8 @@ var is_active: bool = false
 var _occupant_count: int = 0
 var _t: float = 0.0
 var _press_scale: float = 1.0 # briefly dips below 1.0 on activation, like a physical depress.
+var _rejection_t: float = -1.0 # -1 idle; counts up from 0 on a wrong-actor touch (V5 Phase 7).
+const REJECTION_DURATION := 0.22
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -46,10 +48,32 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _rejection_t >= 0.0:
+		_rejection_t += delta
+		if _rejection_t > REJECTION_DURATION:
+			_rejection_t = -1.0
 	queue_redraw()
+
+## V5 Phase 7: the wrong actor touching an actor-filtered plate must not
+## silently do nothing — that reads as broken, per direct human feedback.
+## A small non-punishing "blocked" response: a weaker/quicker squeeze than
+## a real press (never a full depress — this never activates), plus the
+## actor-mark motif briefly reads stronger, hinting "this wants the OTHER
+## actor" without text. No haptic — see GameHaptics.pulse's own Echo-source
+## rule; here it's the Player being refused, and a device buzz on failure
+## would read as punishment, not information.
+func _play_rejection(source: StringName) -> void:
+	_rejection_t = 0.0
+	if is_inside_tree():
+		_press_scale = 0.94
+		var tween := create_tween()
+		tween.tween_property(self, "_press_scale", 1.0, REJECTION_DURATION * 0.7) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	GameAudio.play(&"blocked", source)
 
 func _on_body_entered(_body: Node2D) -> void:
 	if actor_filter == ActorFilter.ECHO_ONLY:
+		_play_rejection(&"player")
 		return
 	_change_occupants(1, &"player")
 
@@ -60,6 +84,7 @@ func _on_body_exited(_body: Node2D) -> void:
 
 func _on_area_entered(_area: Area2D) -> void:
 	if actor_filter == ActorFilter.PLAYER_ONLY:
+		_play_rejection(&"echo")
 		return
 	_change_occupants(1, &"echo")
 
@@ -116,8 +141,16 @@ func _draw() -> void:
 ## learned for telling Player/Echo apart, applied to the plate that only
 ## responds to one of them. No new colors, no new shapes.
 func _draw_actor_mark() -> void:
+	# V5 Phase 7: briefly stronger during a rejection — "this wants the
+	# OTHER actor" reinforcement, eased back to normal over REJECTION_DURATION.
+	var emphasis := 1.0
+	if _rejection_t >= 0.0:
+		emphasis = 1.0 + 0.6 * (1.0 - _rejection_t / REJECTION_DURATION)
 	match actor_filter:
 		ActorFilter.PLAYER_ONLY:
-			draw_circle(Vector2.ZERO, radius * 0.22, PLAYER_COLOR)
+			draw_circle(Vector2.ZERO, radius * 0.22 * emphasis, PLAYER_COLOR)
 		ActorFilter.ECHO_ONLY:
-			draw_arc(Vector2.ZERO, radius * 0.22, 0.0, TAU, 20, ECHO_MARK_COLOR, 2.0)
+			var mark_color := ECHO_MARK_COLOR
+			if _rejection_t >= 0.0:
+				mark_color = Color(ECHO_MARK_COLOR.r, ECHO_MARK_COLOR.g, ECHO_MARK_COLOR.b, minf(ECHO_MARK_COLOR.a * emphasis, 1.0))
+			draw_arc(Vector2.ZERO, radius * 0.22 * emphasis, 0.0, TAU, 20, mark_color, 2.0)

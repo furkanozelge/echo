@@ -47,6 +47,9 @@ const _EVENTS := {
 	# UI
 	&"ui_primary": [600.0, 0.06, 0.2],
 	&"ui_back": [440.0, 0.06, 0.18],
+	# V5 Phase 7: wrong-actor / wrong-condition rejection — low pitch, soft,
+	# short. Must read as "not yet, wrong actor" not as an error buzzer.
+	&"blocked": [220.0, 0.09, 0.16],
 }
 
 const POOL_SIZE := 4

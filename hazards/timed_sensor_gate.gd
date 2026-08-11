@@ -45,6 +45,8 @@ var _trigger_tick: int = -1 # -1 = not crossed yet this loop.
 var is_open: bool = false
 var _open_amount: float = 0.0
 var _pulse_t: float = -1.0 # -1 idle; counts up from 0 on a fresh crossing.
+var _rejection_t: float = -1.0 # -1 idle; counts up from 0 on a wrong-actor crossing (V5 Phase 7).
+const REJECTION_DURATION := 0.2
 
 func _ready() -> void:
 	_sensor.position = sensor_offset
@@ -62,12 +64,28 @@ func _process(delta: float) -> void:
 		_pulse_t += delta
 		if _pulse_t > PULSE_DURATION:
 			_pulse_t = -1.0
+	if _rejection_t >= 0.0:
+		_rejection_t += delta
+		if _rejection_t > REJECTION_DURATION:
+			_rejection_t = -1.0
 	queue_redraw()
+
+## V5 Phase 7: same "not the right actor" language as PressurePlate — a
+## quiet blocked sound, no crossing registered, no haptic (source is
+## whichever actor was refused, so the rejection itself still respects
+## the Echo-never-haptics rule via GameHaptics, though this event has no
+## haptic tier defined at all — a crossing miss is even lower-stakes than
+## a plate press).
+func _play_rejection(source: StringName) -> void:
+	_rejection_t = 0.0
+	GameAudio.play(&"blocked", source)
 
 func _on_crossed(who: Node) -> void:
 	if actor_filter == ActorFilter.PLAYER_ONLY and not (who is CharacterBody2D):
+		_play_rejection(&"echo")
 		return
 	if actor_filter == ActorFilter.ECHO_ONLY and who is CharacterBody2D:
+		_play_rejection(&"player")
 		return
 	if _trigger_tick >= 0:
 		return # one-shot per loop.
@@ -141,3 +159,10 @@ func _draw_sensor() -> void:
 		var progress := _pulse_t / PULSE_DURATION
 		var pulse_r := lerpf(r, r * 2.6, progress)
 		draw_arc(p, pulse_r, 0.0, TAU, 28, Color(SENSOR_COLOR.r, SENSOR_COLOR.g, SENSOR_COLOR.b, 0.6 * (1.0 - progress)), 2.5)
+	# V5 Phase 7: rejection reads as the OPPOSITE motion from a valid
+	# crossing — contracting inward instead of expanding outward — so
+	# "wrong actor" is never confusable with "event accepted."
+	if _rejection_t >= 0.0:
+		var reject_progress := _rejection_t / REJECTION_DURATION
+		var reject_r := lerpf(r * 1.6, r * 0.9, reject_progress)
+		draw_arc(p, reject_r, 0.0, TAU, 20, Color(SENSOR_INACTIVE_COLOR.r, SENSOR_INACTIVE_COLOR.g, SENSOR_INACTIVE_COLOR.b, 0.5 * (1.0 - reject_progress)), 2.0)
