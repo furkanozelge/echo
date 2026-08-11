@@ -1,34 +1,37 @@
 class_name Exit
 extends Area2D
 
+## V4 redesign: replaces the old plain concentric-circle "target/bullseye"
+## (explicitly called out as generic-technical-target imagery, not the
+## editorial-geometric destination language the product target calls for)
+## with an APERTURE — two square frames, offset in rotation, that read as
+## slightly "unresolved" at idle and align cleanly into one shape the
+## instant the Player arrives. The idle misalignment IS the idle motion
+## cue (DESIGN.md: "motion, not light, carries personality") — no glow,
+## no bloom, no pulsing ring.
+##
 ## Only the current Player completes a level — collision_mask is scoped to
 ## the PlayerBody layer alone, so Echoes (EchoSensor layer) can never
 ## trigger it even if one passes through the same space.
-##
-## Deliberately not a filled disc: Player/Echo are solid tokens, so a
-## matching solid Exit would fight them for silhouette. A flat concentric
-## target mark reads as a destination, not another actor — distinct
-## hierarchy per DESIGN.md's "silhouette must help, not color alone." No
-## glow, no bloom: motion (a slow, small scale breathe) carries the idle
-## cue instead.
 
 signal player_reached
 
 const EXIT_COLOR := Color(0.247, 0.478, 0.361) # DESIGN.md success #3F7A5C.
+const IDLE_OFFSET_DEGREES := 12.0 # how far the two frames sit apart at rest.
+const RESOLVE_DURATION := 0.4
 
 @export var radius: float = 46.0
 
 var _t: float = 0.0
-var _completion_pulse: float = 0.0 # 0 idle; briefly 1 on reaching the Exit.
+var _resolve_progress: float = 0.0 # 0 idle (frames offset); 1 resolved (frames aligned + filled).
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(_body: Node2D) -> void:
-	_completion_pulse = 1.0
-	if is_inside_tree(): # guards direct/unit-test calls made before the node ever entered a tree.
+	if is_inside_tree():
 		var tween := create_tween()
-		tween.tween_property(self, "_completion_pulse", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(self, "_resolve_progress", 1.0, RESOLVE_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	player_reached.emit()
 
 func _process(delta: float) -> void:
@@ -36,11 +39,25 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var idle_pulse := 0.97 + 0.03 * sin(_t * 1.4) # extremely subtle — no bloom, just quiet life.
-	var scale := idle_pulse + _completion_pulse * 0.25
-	var r := radius * scale
+	# Idle breathing narrows the offset slightly — subtle, not a spin.
+	var idle_breathe := 1.0 + 0.06 * sin(_t * 1.2)
+	var offset_deg: float = lerpf(IDLE_OFFSET_DEGREES * idle_breathe, 0.0, _resolve_progress)
+	var r := radius
 
-	# Flat concentric target mark: two rings + a small solid center dot.
-	draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, EXIT_COLOR, 4.0)
-	draw_arc(Vector2.ZERO, r * 0.62, 0.0, TAU, 40, Color(EXIT_COLOR.r, EXIT_COLOR.g, EXIT_COLOR.b, 0.7), 3.0)
-	draw_circle(Vector2.ZERO, r * 0.16, Color(EXIT_COLOR.r, EXIT_COLOR.g, EXIT_COLOR.b, 0.85 + _completion_pulse * 0.15))
+	_draw_square_frame(r, deg_to_rad(offset_deg / 2.0))
+	_draw_square_frame(r * 0.72, deg_to_rad(-offset_deg / 2.0))
+
+	# Center resolves from empty to a small filled core only once aligned —
+	# completion reads as "the two frames became one thing," not a burst.
+	if _resolve_progress > 0.0:
+		draw_circle(Vector2.ZERO, r * 0.14 * _resolve_progress, EXIT_COLOR)
+
+func _draw_square_frame(size: float, angle: float) -> void:
+	var half := size * 0.62
+	var pts := PackedVector2Array([
+		Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half), Vector2(-half, -half),
+	])
+	for i in pts.size():
+		pts[i] = pts[i].rotated(angle)
+	var alpha: float = lerpf(0.85, 1.0, _resolve_progress)
+	draw_polyline(pts, Color(EXIT_COLOR.r, EXIT_COLOR.g, EXIT_COLOR.b, alpha), 3.0, true)

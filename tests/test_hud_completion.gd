@@ -33,6 +33,38 @@ func test_complete_label_hidden_until_level_completed() -> bool:
 
 	return hidden_before and still_hidden_after_bind and visible_after_completion
 
+## V4 regression guard: the completion label's scale/fade-in tween was
+## previously stranded as dead code after a `return` statement (moved to
+## the wrong function during a refactor) and never actually ran — visible
+## flipped true instantly with no animation. Confirms the tween is now
+## really wired: scale starts compressed and visibly grows within a few
+## frames, not staying frozen at its initial value.
+func test_completion_label_actually_animates_not_just_becomes_visible() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var hud: Control = HUD_SCENE.instantiate()
+	tree.root.add_child(hud)
+	await tree.process_frame
+
+	var complete_label: Label = hud.get_node("CompleteLabel")
+
+	var session := GameSession.new()
+	session.start_level()
+	hud.bind_session(session)
+	session.complete_level()
+	var scale_immediately_after: float = complete_label.scale.x
+
+	for i in range(6):
+		await tree.process_frame
+	var scale_after_a_few_frames: float = complete_label.scale.x
+
+	session.free()
+	hud.queue_free()
+	await tree.process_frame
+
+	# Starts compressed (0.7) and must have visibly grown toward 1.0 —
+	# a frozen/dead tween would leave both readings identical at 0.7.
+	return scale_immediately_after < 0.9 and scale_after_a_few_frames > scale_immediately_after
+
 func test_complete_label_hides_again_on_full_restart() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var hud: Control = HUD_SCENE.instantiate()
