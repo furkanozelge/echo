@@ -32,7 +32,9 @@ func show_progress(progress: CampaignProgress) -> void:
 	_rebuild()
 
 func _ready() -> void:
-	_home_button.pressed.connect(func() -> void: home_requested.emit())
+	_home_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		home_requested.emit())
 
 func _rebuild() -> void:
 	for child in _sections.get_children():

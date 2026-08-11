@@ -15,8 +15,12 @@ signal home_requested
 func _ready() -> void:
 	GameAudio.play(&"campaign_complete")
 	_style_primary_button()
-	_levels_button.pressed.connect(func() -> void: levels_requested.emit())
-	_home_button.pressed.connect(func() -> void: home_requested.emit())
+	_levels_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_primary")
+		levels_requested.emit())
+	_home_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		home_requested.emit())
 
 func _style_primary_button() -> void:
 	_levels_button.flat = false

@@ -23,10 +23,19 @@ signal settings_requested
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_style_primary_button()
-	_resume_button.pressed.connect(func() -> void: resume_requested.emit())
-	_restart_button.pressed.connect(func() -> void: restart_requested.emit())
-	_levels_button.pressed.connect(func() -> void: levels_requested.emit())
-	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
+	_resume_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_primary")
+		GameHaptics.pulse(&"ui_primary")
+		resume_requested.emit())
+	_restart_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		restart_requested.emit())
+	_levels_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		levels_requested.emit())
+	_settings_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		settings_requested.emit())
 
 func _style_primary_button() -> void:
 	_resume_button.flat = false

@@ -31,9 +31,16 @@ func show_progress(progress: CampaignProgress) -> void:
 
 func _ready() -> void:
 	_style_primary_button()
-	_continue_button.pressed.connect(func() -> void: continue_requested.emit(_progress.current))
-	_levels_button.pressed.connect(func() -> void: levels_requested.emit())
-	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
+	_continue_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_primary")
+		GameHaptics.pulse(&"ui_primary")
+		continue_requested.emit(_progress.current))
+	_levels_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		levels_requested.emit())
+	_settings_button.pressed.connect(func() -> void:
+		GameAudio.play(&"ui_back")
+		settings_requested.emit())
 
 ## Continue/Start is the one dominant action on this screen (Phase 2:
 ## "Continue is dominant") — everything else stays a quiet text link.
