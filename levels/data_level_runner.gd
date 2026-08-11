@@ -39,6 +39,7 @@ func _build_level() -> void:
 	level_id = definition.id
 	challenge_max_echoes = definition.challenge_max_echoes
 	challenge_no_death = definition.challenge_no_death
+	loop_control_relevant = definition.loop_control_relevant
 
 	_add_room_walls(definition.arena_rect)
 	for rect in definition.extra_walls:

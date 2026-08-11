@@ -14,3 +14,4 @@ lasers = Array[LevelLaserDef]([])
 spawn_position = Vector2(540, 420)
 exit_position = Vector2(540, 1080)
 exit_requires_loop = false
+loop_control_relevant = false

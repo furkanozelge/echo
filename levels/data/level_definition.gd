@@ -47,6 +47,12 @@ extends Resource
 ## Never gates progression — informational only.
 @export var echo_par: int = -1
 
+## V4.2 Phase 14 — End Loop is meaningless on a level with no cooperation
+## (nothing gates on a committed Echo). Defaults true so every existing
+## level keeps showing the control unchanged; only the movement tutorial
+## sets this false.
+@export var loop_control_relevant: bool = true
+
 ## Small, targeted development-time checks — not a generic validation
 ## framework. Returns a human-readable error per problem found; empty
 ## means the definition is structurally sound (says nothing about whether
