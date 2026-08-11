@@ -6,12 +6,12 @@
 
 [sub_resource type="Resource" id="Divider_1"]
 script = ExtResource("2")
-y = 950.0
+y = 1050.0
 gap_width = 220.0
 
 [sub_resource type="Resource" id="Plate_EchoOnly"]
 script = ExtResource("3")
-position = Vector2(760, 550)
+position = Vector2(820, 620)
 radius = -1.0
 controls_door_indices = Array[int]([0])
 actor_filter = 2
@@ -21,12 +21,12 @@ script = ExtResource("1")
 id = &"v2_l10"
 loop_duration_ticks = 480
 arena_rect = Rect2(90, 300, 900, 1400)
-extra_walls = Array[Rect2]([])
+extra_walls = Array[Rect2]([Rect2(440, 480, 200, 280)])
 dividers = Array[LevelDivider]([SubResource("Divider_1")])
 plates = Array[LevelPlateDef]([SubResource("Plate_EchoOnly")])
 toggles = Array[LevelToggleDef]([])
 lasers = Array[LevelLaserDef]([])
 windows = Array[LevelWindowDef]([])
-spawn_position = Vector2(300, 500)
-exit_position = Vector2(540, 1400)
+spawn_position = Vector2(300, 420)
+exit_position = Vector2(540, 1600)
 exit_requires_loop = false

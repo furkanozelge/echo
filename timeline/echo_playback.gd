@@ -5,12 +5,16 @@ extends Area2D
 ## tick — it never advances its own counter, so it can never drift from
 ## GameSession's clock. No AI, no solid collision (Area2D by construction).
 
+@onready var _visual: Node2D = $EchoVisual
+
 var _frames: PackedVector2Array = PackedVector2Array()
 
 func set_recording(frames: PackedVector2Array) -> void:
 	_frames = frames
 	visible = not _frames.is_empty()
 	set_tick(0)
+	if visible and _visual:
+		_visual.materialize()
 
 func clear_recording() -> void:
 	_frames = PackedVector2Array()

@@ -87,15 +87,26 @@ path (`levels/scenes/main.tscn` now boots into Campaign v2). Campaign v1
 remains fully intact and testable via `levels/campaign_registry.gd` /
 its existing scenes and tests — nothing was deleted.
 
-- **L1 — Move** — I can move, and I can reach the Exit.
-- **L2 — Loop** — time resets, and that's safe.
-- **L3 — Echo** — that is my own past movement, replaying exactly.
-- **L4 — Cooperation** — my past self can hold something open while I go elsewhere.
-- **L5 — Latch** — a brief touch is enough; my past self doesn't have to stay.
-- **L6 — Order** — I need to flip this before I flip that; sequence, not just occupancy.
-- **L7 — Window** — my Echo creates a window that only stays open for a while; I have to be there in time.
-- **L8 — Two Jobs** — two different past selves, two different jobs, open at once.
-- **L9 — Hazard** — the world has its own rhythm; I read it and cross when it's safe.
-- **L10 — Who** — the exact same spot does nothing for me live, but works for my Echo.
-- **L11 — Roles** — one job can only ever be mine, live; another can only ever be a past self's.
-- **L12 — Capstone** — everything I've learned, once, in one board.
+- **L1 — Move** — I can move, and I can reach the Exit. *(open room)*
+- **L2 — Loop** — time resets, and that's safe. *(open room)*
+- **L3 — Echo** — that is my own past movement, replaying exactly. *(open diagonal room)*
+- **L4 — Cooperation** — my past self can hold something open while I go elsewhere. *(side pocket — a walled alcove notched into the room, entered from one side)*
+- **L5 — Latch** — a brief touch is enough; my past self doesn't have to stay. *(open field + central obstacle — small toggle room up top, one large lower field with a detour block)*
+- **L6 — Order** — I need to flip this before I flip that; sequence, not just occupancy. *(obstacle route)*
+- **L7 — Window** — my Echo creates a window that only stays open for a while; I have to be there in time. *(corridor pinch)*
+- **L8 — Two Jobs** — two different past selves, two different jobs, open at once. *(crossroads — a vertical spine wall splits the upper room into twin chambers, one Toggle each)*
+- **L9 — Hazard** — the world has its own rhythm; I read it and cross when it's safe. *(timing corridor)*
+- **L10 — Who** — the exact same spot does nothing for me live, but works for my Echo. *(split path — an off-center block forces a route choice to an off-center plate)*
+- **L11 — Roles** — one job can only ever be mine, live; another can only ever be a past self's. *(zigzag ledges — two offset diagonal ledges, not a single centered wall)*
+- **L12 — Capstone** — Toggle + Window together, once, in one board. *(corridor pinch, staged)* — simplified from three combined systems to two (dropped the trailing hazard) after a density review found three-at-once tested object-count tolerance more than understanding; Toggle+Window is the newer, more novel pairing and better tests whether the reboot's two new mechanics actually combine.
+
+### Spatial diversity pass (post-launch refinement)
+The initial Campaign v2 build technically shipped 12 levels but L4/L5/L8/L10/L11
+all reused the same silhouette: rectangle + horizontal divider + off-center
+interactable + Door in the gap + Exit below. Screenshot review confirmed they
+were not reliably distinguishable by geometry alone. Each was rebuilt to a
+distinct spatial archetype (noted above) while preserving its central
+temporal idea — same mechanic, same lesson, different room. L1-L3, L6, L7, L9
+were reviewed and kept as-is (already distinct: open room / obstacle route /
+corridor pinch / timing corridor). No mechanic was added or removed from the
+level grammar; this was geometry-only.

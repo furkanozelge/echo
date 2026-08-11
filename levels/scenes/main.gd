@@ -14,7 +14,7 @@ extends Node2D
 ## campaign progress, for repeatable local playtesting.
 
 const LEVEL_SELECT_SCENE: PackedScene = preload("res://ui/level_select.tscn")
-const COMPLETION_PAUSE_SECONDS := 1.2
+const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
 
 var _progress: CampaignProgress
 var _current_level: Node = null

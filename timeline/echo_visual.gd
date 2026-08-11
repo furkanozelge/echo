@@ -11,11 +11,20 @@ extends Node2D
 @export var outline_width: float = 2.5
 
 const TURN_SPEED := 8.0
+const MATERIALIZE_DURATION := 0.22 # DESIGN.md loop-reset feedback window (0.15-0.25s).
 
 var _t: float = 0.0
 var _facing: float = 0.0
 var _prev_position: Vector2 = Vector2.ZERO
 var _has_prev: bool = false
+var _materialize_t: float = 1.0 # 1.0 = settled; 0.0 on fresh appearance, ramps back up.
+
+## "My previous movement just became another actor" should read as a
+## motion event, not a value change — a quick settle-in pop + fade rather
+## than a glow, so the signature Echo moment stays inside DESIGN.md's
+## "motion over light" rule.
+func materialize() -> void:
+	_materialize_t = 0.0
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -27,14 +36,19 @@ func _process(delta: float) -> void:
 	_prev_position = current
 	_has_prev = true
 	rotation = _facing
+	if _materialize_t < 1.0:
+		_materialize_t = minf(_materialize_t + delta / MATERIALIZE_DURATION, 1.0)
+		var settle := 1.0 - pow(1.0 - _materialize_t, 3.0) # ease-out
+		scale = Vector2.ONE * lerpf(1.5, 1.0, settle)
 	queue_redraw()
 
 func _draw() -> void:
 	var breathe := 0.85 + 0.15 * sin(_t * 1.6)
+	var appear := 1.0 - pow(1.0 - _materialize_t, 3.0)
 	var pts := _body_points()
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe), outline_width, true)
+	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe * appear), outline_width, true)
 
 ## Identical construction to PlayerVisual's token silhouette — kept as a
 ## short local copy rather than a shared dependency, since the two draw

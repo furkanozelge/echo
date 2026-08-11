@@ -11,7 +11,7 @@ gap_width = 220.0
 
 [sub_resource type="Resource" id="Plate_1"]
 script = ExtResource("3")
-position = Vector2(760, 550)
+position = Vector2(880, 560)
 radius = -1.0
 controls_door_indices = Array[int]([0])
 actor_filter = 0
@@ -21,7 +21,7 @@ script = ExtResource("1")
 id = &"v2_l4"
 loop_duration_ticks = 480
 arena_rect = Rect2(90, 300, 900, 1400)
-extra_walls = Array[Rect2]([])
+extra_walls = Array[Rect2]([Rect2(750, 450, 240, 28), Rect2(750, 650, 240, 28)])
 dividers = Array[LevelDivider]([SubResource("Divider_1")])
 plates = Array[LevelPlateDef]([SubResource("Plate_1")])
 toggles = Array[LevelToggleDef]([])
