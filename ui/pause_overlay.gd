@@ -15,6 +15,7 @@ signal restart_requested
 signal levels_requested
 signal settings_requested
 
+@onready var _sheet: PanelContainer = $SafeAreaRoot/Sheet
 @onready var _resume_button: Button = $SafeAreaRoot/Sheet/VBox/ResumeButton
 @onready var _restart_button: Button = $SafeAreaRoot/Sheet/VBox/RestartButton
 @onready var _levels_button: Button = $SafeAreaRoot/Sheet/VBox/LevelsButton
@@ -22,7 +23,28 @@ signal settings_requested
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_style_sheet()
 	_style_primary_button()
+
+## V5.1 bug fix: the Sheet PanelContainer never had an explicit background,
+## so it fell back to Godot's default gray panel stylebox — a real,
+## screenshot-confirmed contrast bug, since RestartButton/LevelsButton/
+## SettingsButton use Palette.TEXT_MUTED, a tone tuned to sit on
+## Palette.SURFACE/BACKGROUND, not on that default gray (crushed them to
+## near-illegible). Also happened to be exactly the "default Godot UI"
+## look the project's design direction avoids everywhere else.
+func _style_sheet() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Palette.SURFACE
+	style.corner_radius_top_left = 18
+	style.corner_radius_top_right = 18
+	style.corner_radius_bottom_left = 18
+	style.corner_radius_bottom_right = 18
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 20
+	style.content_margin_bottom = 20
+	_sheet.add_theme_stylebox_override("panel", style)
 	_resume_button.pressed.connect(func() -> void:
 		GameAudio.play(&"ui_primary")
 		GameHaptics.pulse(&"ui_primary")
