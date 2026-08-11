@@ -97,6 +97,7 @@ func _build_plates() -> void:
 			plate.activated.connect(_on_gate_changed.bind(door_idx, plate, true))
 			plate.deactivated.connect(_on_gate_changed.bind(door_idx, plate, false))
 			register_resettable(_reset_gate.bind(door_idx, plate))
+			_add_causal_link(plate.position, _doors[door_idx].position, plate)
 
 func _build_toggles() -> void:
 	var toggles: Array[ToggleSwitch] = []
@@ -113,6 +114,7 @@ func _build_toggles() -> void:
 			toggle.activated.connect(_on_gate_changed.bind(door_idx, toggle, true))
 			toggle.deactivated.connect(_on_gate_changed.bind(door_idx, toggle, false))
 			register_resettable(_reset_gate.bind(door_idx, toggle))
+			_add_causal_link(toggle.position, _doors[door_idx].position, toggle)
 
 	# ORDER wiring: a toggle with requires_before starts locked and stays
 	# locked until every required sibling toggle is active. Event-driven so
@@ -162,6 +164,16 @@ func _update_door(door_idx: int) -> void:
 				should_open = false
 				break
 	_doors[door_idx].set_open(should_open)
+
+## V5 Phase 3: one CausalLink per (trigger, door) pair, pulsing on the
+## trigger's own `activated` signal — a second, independent connection
+## alongside `_on_gate_changed`'s gameplay bookkeeping, never replacing it.
+func _add_causal_link(from_point: Vector2, to_point: Vector2, source: Node) -> void:
+	var link := CausalLink.new()
+	link.from_point = from_point
+	link.to_point = to_point
+	add_child(link)
+	source.activated.connect(link.pulse)
 
 func _build_lasers() -> void:
 	for laser_def in definition.lasers:
