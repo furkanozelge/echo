@@ -231,12 +231,26 @@ gameplay-authoritative state advance, drift, or complete while the app isn't act
 
 - On `NOTIFICATION_APPLICATION_FOCUS_OUT` / `NOTIFICATION_APPLICATION_PAUSED` (backgrounded,
   interrupted, loses focus): the campaign controller (`levels/scenes/main.gd`) sets
-  `get_tree().paused = true`. Since gameplay nodes use the default `PROCESS_MODE_INHERIT`,
-  `_physics_process` simply stops everywhere — `LoopClock`, Echo recording/playback, `TimedLaser`
-  phase, and Plate/Door state all freeze exactly where they were. No custom per-system pause
-  logic; this is the standard Godot mechanism, deliberately not reinvented.
-- On `NOTIFICATION_APPLICATION_FOCUS_IN` / `NOTIFICATION_APPLICATION_RESUMED`: unpause. Nothing
-  was simulated in the background, so there is nothing to reconcile or catch up.
+  `_app_backgrounded = true` and calls `_update_pause()`. Since gameplay nodes use the default
+  `PROCESS_MODE_INHERIT`, `_physics_process` simply stops everywhere — `LoopClock`, Echo
+  recording/playback, `TimedLaser` phase, and Plate/Door state all freeze exactly where they were.
+  No custom per-system pause logic; this is the standard Godot mechanism, deliberately not
+  reinvented.
+- On `NOTIFICATION_APPLICATION_FOCUS_IN` / `NOTIFICATION_APPLICATION_RESUMED`: `_app_backgrounded
+  = false`, then `_update_pause()`. Nothing was simulated in the background, so there is nothing
+  to reconcile or catch up.
+- **Pause ownership split (V4.1)**: `get_tree().paused` is never written directly except inside
+  `_update_pause()`, which sets it to `_manual_paused or _app_backgrounded`. This is what makes a
+  player-facing manual Pause (`ui/pause_overlay.tscn`, entered via the HUD's Pause icon) compose
+  correctly with OS backgrounding: backgrounding while manually paused, or manually pausing while
+  already backgrounded, both resolve without a stuck-paused or silently-auto-resumed state.
+  Backgrounding never clears `_manual_paused` — the player asked to pause; an unrelated OS focus
+  cycle must not silently resume gameplay for them. `_notification()` itself only ever writes
+  `_app_backgrounded`; `_update_pause()` guards with `is_inside_tree()` since a startup focus-out
+  can fire before the controller node has entered the tree (a real null-`get_tree()` crash found
+  running the project live this pass, not a hypothetical — see git history / STATUS.md).
+- The Pause overlay is presentation-only and owns no pause state itself; its `process_mode` is
+  `PROCESS_MODE_ALWAYS` so Resume/Restart/Levels/Settings stay clickable while the tree is paused.
 - `MovementInput` clears its held-touch state (`_notification()` on
   `NOTIFICATION_APPLICATION_FOCUS_OUT`/`_PAUSED`/`NOTIFICATION_WM_CLOSE_REQUEST`) independently of
   the pause above. The OS does not reliably deliver a touch-up event when the app is

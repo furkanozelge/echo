@@ -18,15 +18,30 @@ const MECHANIC_LAB_SCENE: PackedScene = preload("res://levels/scenes_lab/mechani
 const PROTOTYPE_SELECT_SCENE: PackedScene = preload("res://ui/prototype_select.tscn")
 const DEBUG_INSPECTOR_SCENE: PackedScene = preload("res://ui/debug_timeline_inspector.tscn")
 const ANOMALOUS_ECHO_LAB_SCENE: PackedScene = preload("res://levels/experiments/anomalous_echo_lab.tscn")
+const HOME_SCENE: PackedScene = preload("res://ui/home.tscn")
+const PAUSE_SCENE: PackedScene = preload("res://ui/pause_overlay.tscn")
+const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_overlay.tscn")
 const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
 
 var _progress: CampaignProgress
 var _current_level: Node = null
 var _select: CanvasLayer = null
+var _home: CanvasLayer = null
+
+## V4.1 Phase 4/41 — pause ownership split: two independent reasons the
+## game can be paused, combined rather than toggled, so a manual Pause and
+## an OS background/foreground cycle can never leave the game stuck paused
+## or double-unpaused. Effective pause is always `_manual_paused or
+## _app_backgrounded`; only _update_pause() ever writes get_tree().paused.
+var _manual_paused: bool = false
+var _app_backgrounded: bool = false
+var _pause_overlay: CanvasLayer = null
+var _settings_overlay: CanvasLayer = null
+var _settings_return: Callable = Callable()
 
 func _ready() -> void:
 	_progress = CampaignProgress.load_or_default()
-	_show_select()
+	_show_home()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
@@ -58,23 +73,67 @@ func _unhandled_input(event: InputEvent) -> void:
 ## permanently pause the game — normal desktop/editor launch must never break.
 ## NOTIFICATION_APPLICATION_PAUSED (the real mobile OS background signal) and
 ## unpausing on FOCUS_IN/RESUMED are unconditional; unpausing is always safe.
+##
+## V4.1: this only ever writes _app_backgrounded and defers to
+## _update_pause() for the actual get_tree().paused write, so it composes
+## correctly with a simultaneous manual Pause (Phase 41) — backgrounding
+## while manually paused, or manually pausing while already backgrounded,
+## both resolve correctly without a stuck or double-unpause state.
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if OS.has_feature("mobile"):
-				get_tree().paused = true
+				_app_backgrounded = true
+				_update_pause()
 		NOTIFICATION_APPLICATION_PAUSED:
-			get_tree().paused = true
+			_app_backgrounded = true
+			_update_pause()
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
-			get_tree().paused = false
+			_app_backgrounded = false
+			_update_pause()
+
+func _update_pause() -> void:
+	# _notification() can fire (e.g. a startup focus-out) before this node is
+	# actually inside the tree — a real crash found running the project live
+	# this pass, not a hypothetical: get_tree() is null at that point.
+	if is_inside_tree():
+		get_tree().paused = _manual_paused or _app_backgrounded
+
+func _show_home() -> void:
+	if _current_level:
+		_current_level.queue_free()
+		_current_level = null
+	if _select:
+		_select.queue_free()
+		_select = null
+	_home = HOME_SCENE.instantiate()
+	add_child(_home)
+	_home.continue_requested.connect(_on_home_continue)
+	_home.levels_requested.connect(_on_home_levels)
+	_home.settings_requested.connect(func() -> void: _open_settings_hiding(_home))
+	_home.show_progress(_progress)
+
+func _on_home_continue(id: StringName) -> void:
+	_home.queue_free()
+	_home = null
+	_play_level(id)
+
+func _on_home_levels() -> void:
+	_home.queue_free()
+	_home = null
+	_show_select()
 
 func _show_select() -> void:
 	if _current_level:
 		_current_level.queue_free()
 		_current_level = null
+	if _home:
+		_home.queue_free()
+		_home = null
 	_select = LEVEL_SELECT_SCENE.instantiate()
 	add_child(_select)
 	_select.level_selected.connect(_on_level_selected)
+	_select.home_requested.connect(_show_home)
 	_select.show_progress(_progress)
 
 func _on_level_selected(id: StringName) -> void:
@@ -91,7 +150,61 @@ func _play_level(id: StringName) -> void:
 	_current_level = scene.instantiate()
 	_current_level.level_finished.connect(_on_level_finished.bind(id))
 	_current_level.exit_requested.connect(_show_select) # deliberately no mark_completed(): leaving early is not finishing.
+	_current_level.pause_requested.connect(_request_manual_pause)
 	add_child(_current_level)
+
+## Manual Pause (Phase 4/12/15) — distinct from _app_backgrounded, see
+## _notification()/_update_pause(). The overlay is purely presentational;
+## it owns no pause state of its own.
+func _request_manual_pause() -> void:
+	if _manual_paused:
+		return
+	_manual_paused = true
+	_update_pause()
+	_pause_overlay = PAUSE_SCENE.instantiate()
+	add_child(_pause_overlay)
+	_pause_overlay.resume_requested.connect(_resume_from_pause)
+	_pause_overlay.restart_requested.connect(_on_pause_restart)
+	_pause_overlay.levels_requested.connect(_on_pause_levels)
+	_pause_overlay.settings_requested.connect(func() -> void: _open_settings_hiding(_pause_overlay))
+
+func _resume_from_pause() -> void:
+	_manual_paused = false
+	_update_pause()
+	if _pause_overlay:
+		_pause_overlay.queue_free()
+		_pause_overlay = null
+
+func _on_pause_restart() -> void:
+	_resume_from_pause()
+	if _current_level and _current_level.has_method("get_session"):
+		_current_level.get_session().full_restart()
+
+func _on_pause_levels() -> void:
+	_manual_paused = false
+	_update_pause()
+	if _pause_overlay:
+		_pause_overlay.queue_free()
+		_pause_overlay = null
+	_show_select()
+
+## Shared by Home and Pause: hide (don't free) the caller, show Settings on
+## top, and restore the caller's visibility on close — avoids rebuilding
+## Home/re-instancing Pause just to open/close Settings, and Settings never
+## needs to know which context it was opened from.
+func _open_settings_hiding(caller: CanvasLayer) -> void:
+	caller.visible = false
+	_settings_return = func() -> void: caller.visible = true
+	_settings_overlay = SETTINGS_SCENE.instantiate()
+	_settings_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_settings_overlay)
+	_settings_overlay.closed.connect(_close_settings)
+
+func _close_settings() -> void:
+	_settings_overlay.queue_free()
+	_settings_overlay = null
+	if _settings_return.is_valid():
+		_settings_return.call()
 
 ## PHASE 9 — Mechanic Lab: development-only sandbox showing every accepted
 ## mechanic in one walkthrough, reachable by F8 from anywhere (select or
@@ -105,6 +218,9 @@ func _open_mechanic_lab() -> void:
 	if _select:
 		_select.queue_free()
 		_select = null
+	if _home:
+		_home.queue_free()
+		_home = null
 	if _current_level:
 		_current_level.queue_free()
 		_current_level = null
@@ -141,6 +257,9 @@ func _open_experiment_scene(scene: PackedScene) -> void:
 	if _select:
 		_select.queue_free()
 		_select = null
+	if _home:
+		_home.queue_free()
+		_home = null
 	if _current_level:
 		_current_level.queue_free()
 		_current_level = null
@@ -159,6 +278,9 @@ func _open_prototype_select() -> void:
 	if _select:
 		_select.queue_free()
 		_select = null
+	if _home:
+		_home.queue_free()
+		_home = null
 	if _current_level:
 		_current_level.queue_free()
 		_current_level = null

@@ -16,6 +16,7 @@ extends Node2D
 
 signal level_finished
 signal exit_requested ## Player asked to return to level select without completing — never gameplay logic.
+signal pause_requested ## V4.1: HUD's Pause icon — main.gd owns actual pause state/overlay, this is just intent.
 
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
@@ -68,7 +69,7 @@ func _ready() -> void:
 	_hud.bind_session(_session)
 	_hud.set_echo_par(echo_par)
 	_hud.set_challenge(challenge_max_echoes, challenge_no_death)
-	_hud.back_to_select_requested.connect(func() -> void: exit_requested.emit())
+	_hud.pause_requested.connect(func() -> void: pause_requested.emit())
 
 func _physics_process(_delta: float) -> void:
 	_session.advance_tick(_player.global_position)
