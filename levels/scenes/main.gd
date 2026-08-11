@@ -21,12 +21,15 @@ const ANOMALOUS_ECHO_LAB_SCENE: PackedScene = preload("res://levels/experiments/
 const HOME_SCENE: PackedScene = preload("res://ui/home.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://ui/pause_overlay.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_overlay.tscn")
+const CHAPTER_CARD_SCENE: PackedScene = preload("res://ui/chapter_card.tscn")
+const CAMPAIGN_COMPLETE_SCENE: PackedScene = preload("res://ui/campaign_complete.tscn")
 const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
 
 var _progress: CampaignProgress
 var _current_level: Node = null
 var _select: CanvasLayer = null
 var _home: CanvasLayer = null
+var _campaign_complete: CanvasLayer = null
 
 ## V4.1 Phase 4/41 — pause ownership split: two independent reasons the
 ## game can be paused, combined rather than toggled, so a manual Pause and
@@ -106,6 +109,9 @@ func _show_home() -> void:
 	if _select:
 		_select.queue_free()
 		_select = null
+	if _campaign_complete:
+		_campaign_complete.queue_free()
+		_campaign_complete = null
 	_home = HOME_SCENE.instantiate()
 	add_child(_home)
 	_home.continue_requested.connect(_on_home_continue)
@@ -130,6 +136,9 @@ func _show_select() -> void:
 	if _home:
 		_home.queue_free()
 		_home = null
+	if _campaign_complete:
+		_campaign_complete.queue_free()
+		_campaign_complete = null
 	_select = LEVEL_SELECT_SCENE.instantiate()
 	add_child(_select)
 	_select.level_selected.connect(_on_level_selected)
@@ -308,8 +317,39 @@ func _on_level_finished(id: StringName) -> void:
 	await get_tree().create_timer(COMPLETION_PAUSE_SECONDS).timeout
 	var next_id := CampaignRegistryFinal.next_after(id)
 	if next_id == &"":
-		_show_select() # whole campaign finished for now; select shows full completion.
-	else:
+		_show_campaign_complete() # V4.2 Phase 30: intentional end state, not a silent drop to Select.
+		return
+
+	_current_level.queue_free()
+	_current_level = null
+
+	var from_chapter := CampaignRegistryFinal.chapter_for(id)
+	var to_chapter := CampaignRegistryFinal.chapter_for(next_id)
+	if from_chapter != to_chapter:
+		var card: CanvasLayer = CHAPTER_CARD_SCENE.instantiate()
+		add_child(card)
+		await card.show_chapter(to_chapter)
+		card.queue_free()
+
+	_play_level(next_id)
+
+func _show_campaign_complete() -> void:
+	if _current_level:
 		_current_level.queue_free()
 		_current_level = null
-		_play_level(next_id)
+	_campaign_complete = CAMPAIGN_COMPLETE_SCENE.instantiate()
+	add_child(_campaign_complete)
+	_campaign_complete.levels_requested.connect(_on_campaign_complete_levels)
+	_campaign_complete.home_requested.connect(_on_campaign_complete_home)
+
+func _on_campaign_complete_levels() -> void:
+	if _campaign_complete:
+		_campaign_complete.queue_free()
+		_campaign_complete = null
+	_show_select()
+
+func _on_campaign_complete_home() -> void:
+	if _campaign_complete:
+		_campaign_complete.queue_free()
+		_campaign_complete = null
+	_show_home()
