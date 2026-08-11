@@ -14,6 +14,8 @@ extends Node2D
 ## campaign progress, for repeatable local playtesting.
 
 const LEVEL_SELECT_SCENE: PackedScene = preload("res://ui/level_select.tscn")
+const MECHANIC_LAB_SCENE: PackedScene = preload("res://levels/scenes_lab/mechanic_lab.tscn")
+const PROTOTYPE_SELECT_SCENE: PackedScene = preload("res://ui/prototype_select.tscn")
 const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
 
 var _progress: CampaignProgress
@@ -25,10 +27,16 @@ func _ready() -> void:
 	_show_select()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_F9:
 		_progress.reset_campaign()
 		if _select:
 			_select.show_progress(_progress)
+	elif event.keycode == KEY_F8:
+		_open_mechanic_lab() # dev-only: not part of the player-facing campaign flow.
+	elif event.keycode == KEY_F7:
+		_open_prototype_select() # dev-only jump list into Campaign v3's prototype pool.
 
 ## Mobile lifecycle policy: pause the whole tree on real backgrounding,
 ## unpause on return. This is deliberately the simplest safe option — it
@@ -77,6 +85,64 @@ func _play_level(id: StringName) -> void:
 	_current_level = scene.instantiate()
 	_current_level.level_finished.connect(_on_level_finished.bind(id))
 	_current_level.exit_requested.connect(_show_select) # deliberately no mark_completed(): leaving early is not finishing.
+	add_child(_current_level)
+
+## PHASE 9 — Mechanic Lab: development-only sandbox showing every accepted
+## mechanic in one walkthrough, reachable by F8 from anywhere (select or
+## mid-level). Deliberately bypasses CampaignRegistry/CampaignProgress
+## entirely — it is not a campaign level, has no id in the player-facing
+## progression, and never calls mark_completed(). Reuses the same
+## LevelRunner contract (level_finished/exit_requested) as real levels
+## purely because that contract already does exactly what's needed here:
+## tear down cleanly and hand control back.
+func _open_mechanic_lab() -> void:
+	if _select:
+		_select.queue_free()
+		_select = null
+	if _current_level:
+		_current_level.queue_free()
+		_current_level = null
+	var lab: Node = MECHANIC_LAB_SCENE.instantiate()
+	lab.level_finished.connect(func() -> void: _close_mechanic_lab(lab))
+	lab.exit_requested.connect(func() -> void: _close_mechanic_lab(lab))
+	_current_level = lab
+	add_child(lab)
+
+func _close_mechanic_lab(lab: Node) -> void:
+	if _current_level == lab:
+		_current_level = null
+	lab.queue_free()
+	_show_select()
+
+## Phase 11/15 — dev-only entry into Campaign v3's prototype pool. Same
+## bypass-CampaignProgress reasoning as the Mechanic Lab: these are
+## candidates, not shipped content, so no unlock/completion state.
+var _prototype_select: CanvasLayer = null
+
+func _open_prototype_select() -> void:
+	if _select:
+		_select.queue_free()
+		_select = null
+	if _current_level:
+		_current_level.queue_free()
+		_current_level = null
+	_prototype_select = PROTOTYPE_SELECT_SCENE.instantiate()
+	add_child(_prototype_select)
+	_prototype_select.level_selected.connect(_on_prototype_selected)
+	_prototype_select.closed.connect(_show_select)
+
+func _on_prototype_selected(id: StringName) -> void:
+	if _prototype_select:
+		_prototype_select.queue_free()
+		_prototype_select = null
+	var path := CampaignRegistryV3.scene_path_for(id)
+	if path.is_empty():
+		_show_select()
+		return
+	var scene: PackedScene = load(path)
+	_current_level = scene.instantiate()
+	_current_level.level_finished.connect(_open_prototype_select) # loop back to the jump list, not the real campaign.
+	_current_level.exit_requested.connect(_open_prototype_select)
 	add_child(_current_level)
 
 func _on_level_finished(id: StringName) -> void:

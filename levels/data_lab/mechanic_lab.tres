@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_laser_def.gd" id="5"]
+[ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="6"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="7"]
+[ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="8"]
+[ext_resource type="Script" path="res://levels/data/level_one_way_def.gd" id="9"]
+
+[sub_resource type="Resource" id="Divider_1"]
+script = ExtResource("2")
+y = 2000.0
+gap_width = 220.0
+
+[sub_resource type="Resource" id="Plate_Any"]
+script = ExtResource("3")
+position = Vector2(540, 480)
+radius = -1.0
+controls_door_indices = Array[int]([])
+actor_filter = 0
+
+[sub_resource type="Resource" id="Plate_PlayerOnly"]
+script = ExtResource("3")
+position = Vector2(350, 820)
+radius = -1.0
+controls_door_indices = Array[int]([])
+actor_filter = 1
+
+[sub_resource type="Resource" id="Plate_EchoOnly"]
+script = ExtResource("3")
+position = Vector2(730, 820)
+radius = -1.0
+controls_door_indices = Array[int]([])
+actor_filter = 2
+
+[sub_resource type="Resource" id="Plate_AndDemo"]
+script = ExtResource("3")
+position = Vector2(350, 1900)
+radius = -1.0
+controls_door_indices = Array[int]([0])
+actor_filter = 0
+
+[sub_resource type="Resource" id="Toggle_1"]
+script = ExtResource("4")
+position = Vector2(540, 650)
+controls_door_indices = Array[int]([])
+requires_before = Array[int]([])
+
+[sub_resource type="Resource" id="Laser_Static"]
+script = ExtResource("5")
+position = Vector2(540, 980)
+beam_length = -1.0
+cycle_ticks = -1
+safe_ticks = -1
+warning_ticks = -1
+
+[sub_resource type="Resource" id="Laser_Moving"]
+script = ExtResource("6")
+position = Vector2(540, 1150)
+travel_offset = Vector2(300, 0)
+period_ticks = 240
+beam_radius = 22.0
+
+[sub_resource type="Resource" id="Window_1"]
+script = ExtResource("7")
+position = Vector2(540, 1330)
+pad_offset = Vector2(-200, 0)
+gate_size = Vector2(300, 28)
+window_ticks = 240
+
+[sub_resource type="Resource" id="Sensor_1"]
+script = ExtResource("8")
+position = Vector2(540, 1520)
+sensor_offset = Vector2(-200, 0)
+gate_size = Vector2(300, 28)
+delay_ticks = 90
+open_ticks = 200
+actor_filter = 0
+
+[sub_resource type="Resource" id="OneWay_1"]
+script = ExtResource("9")
+position = Vector2(540, 1710)
+size = Vector2(900, 28)
+passable_direction = Vector2(0, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"lab_mechanic_lab"
+loop_duration_ticks = 3600
+arena_rect = Rect2(90, 300, 900, 2000)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Divider_1")])
+door_logic = Array[int]([])
+plates = Array[LevelPlateDef]([SubResource("Plate_Any"), SubResource("Plate_PlayerOnly"), SubResource("Plate_EchoOnly"), SubResource("Plate_AndDemo")])
+toggles = Array[LevelToggleDef]([SubResource("Toggle_1")])
+lasers = Array[LevelLaserDef]([SubResource("Laser_Static")])
+moving_lasers = Array[LevelMovingLaserDef]([SubResource("Laser_Moving")])
+windows = Array[LevelWindowDef]([SubResource("Window_1")])
+sensors = Array[LevelSensorDef]([SubResource("Sensor_1")])
+one_ways = Array[LevelOneWayDef]([SubResource("OneWay_1")])
+spawn_position = Vector2(540, 380)
+exit_position = Vector2(540, 2200)
+exit_requires_loop = false
+echo_par = -1
