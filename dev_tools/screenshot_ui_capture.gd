@@ -31,8 +31,14 @@ func _initialize() -> void:
 			root.add_child(instance)
 			await process_frame
 			var progress := CampaignProgress._default()
-			progress.completed = [&"l1", &"l2", &"l3"]
-			progress.current = &"l4"
+			# Real CampaignRegistryFinal ids (v2_l*/v3_l*), not placeholder
+			# "l1".."l4" — using the wrong id format here previously made
+			# every card except the very first look identical (locked),
+			# which was misread as a card-design gap rather than a bad
+			# fixture. See docs/AUTONOMOUS_QUEUE.md.
+			progress.completed = [&"v2_l1", &"v2_l2", &"v2_l3", &"v2_l4"]
+			progress.unlocked = [&"v2_l1", &"v2_l2", &"v2_l3", &"v2_l4", &"v2_l5"]
+			progress.current = &"v2_l5"
 			instance.show_progress(progress)
 		_:
 			push_error("Unknown screen: %s" % screen)

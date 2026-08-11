@@ -7,34 +7,19 @@ P6 campaign structure > P7 UX/audio/haptics/a11y > P8 performance > P9 mobile
 production readiness.
 
 ## NOW
-- Level Select card redesign: real, confirmed gap. Cards are plain uniform
-  rounded-rect outlines for all 26 levels — completed/current/locked states
-  barely differ (only the current level gets a colored border; completed
-  vs. locked look identical). Exactly the "generic rounded-rectangle SaaS
-  card" pattern the brief warns against. Needs real design thought (state
-  via fill/notch/outline-weight, not just a border color swap) — deliberately
-  left for a dedicated pass rather than a rushed half-fix.
+(empty — see NEXT)
 
 ## NEXT
-- CampaignComplete screen: not yet re-screenshotted this pass.
 - Core 13-frame storyboard: blocked on not having a scripted movement
   driver — `screenshot_capture.gd` only captures static initial state.
+  Building one is real work: needs to drive PlayerController input
+  programmatically across a loop boundary, not just wait N frames.
 - Temporal Router deepening: a second candidate level with genuinely
   different wiring (e.g. Router+Sync, or Router feeding a Sensor).
-- Echo-crossing-MovingObstacle capture: still needs the scripted driver
-  above to be meaningful (static capture can't show the crossing).
-
-## RESOLVED THIS PASS (cont'd 4)
-- Pause overlay: REAL BUG FOUND AND FIXED — RestartButton/LevelsButton/
-  SettingsButton were nearly illegible (TEXT_MUTED tuned for the cream
-  palette, rendered against Godot's uncustomized default gray panel
-  since Sheet had no explicit stylebox). Fixed by giving Sheet a
-  Palette.SURFACE stylebox. Screenshot-verified before/after.
-- Settings overlay: re-screenshotted, confirmed clean (toggles legible,
-  no contrast issues).
+- Echo-crossing-MovingObstacle capture: needs the scripted driver above.
+- World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
 
 ## LATER
-- World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
 - Difficulty metadata pass on the existing 26-level campaign (currently
   only the 13 V5 levels are rated).
 - Campaign curation pass (V5 candidates vs. existing 26) — do once V5
@@ -51,6 +36,21 @@ production readiness.
 - Player/Echo/Door/Plate/Toggle "designed" feel.
 - All prior V4.x/V5/V5.1 gates.
 
+## CORRECTED FINDING (important — read before touching Level Select again)
+Level Select's card states were earlier reported as a real gap ("plain
+uniform rounded-rect outlines, no completed/current/locked distinction").
+That was WRONG — caused by feeding `screenshot_ui_capture.gd` a fake
+CampaignProgress with placeholder ids ("l1".."l4") that don't match
+CampaignRegistryFinal's real ids ("v2_l1", "v3_l1", ...), so every card
+except the very first evaluated as locked regardless of actual state.
+Re-verified with correct ids
+(dev_tools/screenshots/ui_level_select_fixed.png): the design already
+has three clearly distinct states — completed (SUCCESS-green fill +
+border), current/unlocked (PLAYER-indigo border), locked (faint muted
+outline, dimmed number). No redesign needed. Lesson: when a dev
+screenshot harness needs seeded data, verify the seed data matches the
+real system's id format before trusting what the screenshot shows.
+
 ## DONE THIS CONTINUOUS-MODE SESSION (summary; see git log for detail)
 - V5 candidate pool: 9 -> 13 levels (v5_sync4, v5_si4, v5_ea5,
   v5_router1 — each a genuinely distinct temporal thought).
@@ -60,7 +60,7 @@ production readiness.
   (not just code review) — all held up, no redesign needed.
 - Home screen primary button: faceted corner nod to the Player token.
 - New dev tool: `dev_tools/screenshot_ui_capture.gd` for
-  controller-fed UI screens (found the Level Select gap with it).
+  controller-fed UI screens.
 - Temporal Router: re-evaluated from REJECT-for-now to accepted, then
   fully implemented (gameplay + visual + audio + haptics + reset +
   6 tests + 1 level) — see docs/BACKLOG.md.
@@ -69,5 +69,10 @@ production readiness.
   param); a GDScript lambda-capture-by-value gotcha that silently
   broke two of the router's own first-draft tests (documented in
   tests/test_temporal_router.gd for future reference).
+- Real bug found and fixed: Pause overlay's secondary buttons were
+  nearly illegible (TEXT_MUTED against an unstyled default-gray panel).
 - `LevelDivider.gap_center_x_offset` (additive, default 0.0).
-- Full suite: 238/238 clean as of commit 6ee5a06.
+- CampaignComplete screen re-verified clean via screenshot.
+- Level Select "gap" finding retracted after fixing bad test fixture
+  data — design was already correct.
+- Full suite: 238/238 clean as of commit 090f195.
