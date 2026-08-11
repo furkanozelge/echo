@@ -15,8 +15,8 @@ func _clear_save() -> void:
 		DirAccess.remove_absolute(CampaignProgress.SAVE_PATH)
 
 func test_all_campaign_scenes_exist_and_are_registered() -> bool:
-	for id in CampaignRegistryV2.ORDER:
-		var path: String = CampaignRegistryV2.scene_path_for(id)
+	for id in CampaignRegistryFinal.ORDER:
+		var path: String = CampaignRegistryFinal.scene_path_for(id)
 		if path.is_empty():
 			return false
 		var scene: PackedScene = load(path)
@@ -65,7 +65,7 @@ func test_boots_to_level_select_with_only_first_level_unlocked() -> bool:
 
 	var select: Node = main.get("_select")
 	var progress: CampaignProgress = main.get("_progress")
-	var ok: bool = select != null and progress.unlocked == [CampaignRegistryV2.ORDER[0]]
+	var ok: bool = select != null and progress.unlocked == [CampaignRegistryFinal.ORDER[0]]
 
 	main.queue_free()
 	await tree.physics_frame
@@ -80,7 +80,7 @@ func test_selecting_first_level_starts_it_and_hides_select() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryV2.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -104,7 +104,7 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	await tree.physics_frame
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryV2.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -134,8 +134,8 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	var no_leaked_echoes: bool = advanced and (second.get("_echoes") as Array).is_empty()
 
 	var saved_progress := CampaignProgress.load_or_default()
-	var save_updated: bool = saved_progress.is_completed(CampaignRegistryV2.ORDER[0]) \
-		and saved_progress.is_unlocked(CampaignRegistryV2.ORDER[1])
+	var save_updated: bool = saved_progress.is_completed(CampaignRegistryFinal.ORDER[0]) \
+		and saved_progress.is_unlocked(CampaignRegistryFinal.ORDER[1])
 
 	main.queue_free()
 	await tree.physics_frame
@@ -155,7 +155,7 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryV2.ORDER[0]) # l1
+	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0]) # l1
 	await tree.physics_frame
 	await tree.physics_frame
 

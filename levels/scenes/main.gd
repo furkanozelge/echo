@@ -83,7 +83,7 @@ func _on_level_selected(id: StringName) -> void:
 	_play_level(id)
 
 func _play_level(id: StringName) -> void:
-	var path := CampaignRegistryV2.scene_path_for(id)
+	var path := CampaignRegistryFinal.scene_path_for(id)
 	if path.is_empty():
 		_show_select() # unknown id: fail safe back to select rather than crash.
 		return
@@ -184,7 +184,7 @@ func _on_prototype_selected(id: StringName) -> void:
 func _on_level_finished(id: StringName) -> void:
 	_progress.mark_completed(id)
 	await get_tree().create_timer(COMPLETION_PAUSE_SECONDS).timeout
-	var next_id := CampaignRegistryV2.next_after(id)
+	var next_id := CampaignRegistryFinal.next_after(id)
 	if next_id == &"":
 		_show_select() # whole campaign finished for now; select shows full completion.
 	else:

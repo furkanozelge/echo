@@ -4,9 +4,12 @@ extends RefCounted
 ## Owns campaign progression state ONLY: which levels are unlocked/
 ## completed, and which was last played — never a level run's internal
 ## state (that's GameSession's job) and never scene paths (that's
-## CampaignRegistryV2's job). Tracks Campaign v2 (the live default,
-## product-reboot campaign) — Campaign v1 (CampaignRegistry, L1-L20)
-## remains intact for reference/regression but is no longer player-facing.
+## CampaignRegistryFinal's job). Tracks the curated candidate final
+## campaign (CampaignRegistryFinal — 26 levels selected/reordered from
+## the Campaign v2 + v3 prototype pool during campaign curation).
+## Campaign v1, Campaign v2, and the full v3 prototype pool all remain
+## intact for reference/dev access but are no longer the player-facing
+## progression path.
 ##
 ## Persisted locally via a small versioned JSON file. Corrupt, missing, or
 ## unsupported-future-version save data fails safely to a fresh baseline
@@ -17,9 +20,11 @@ extends RefCounted
 ## unknown level ids (e.g. a level removed/renamed after a campaign
 ## reorder) are now dropped instead of trusted blindly, since an
 ## unrecognized id reaching CampaignRegistry could otherwise point
-## level-select or "current" at nothing. A v1 (or version-less legacy)
-## save is migrated by parsing it normally and then applying that same
-## sanitization — no field-shape change, so nothing else to migrate.
+## level-select or "current" at nothing. This same sanitization is what
+## makes switching the live registry from V2 to Final safe: any save
+## written against the old V2 order simply has its now-foreign ids
+## dropped and falls back to a fresh baseline — no bespoke migration code
+## needed for the registry swap itself.
 
 const SAVE_PATH := "user://campaign_progress.json"
 const SAVE_VERSION := 2
@@ -83,15 +88,15 @@ static func load_or_default() -> CampaignProgress:
 ## migration safe, and also protects every future load against a
 ## partially-foreign save (e.g. copied from a different build).
 func _sanitize_against_registry() -> void:
-	unlocked = unlocked.filter(func(id: StringName) -> bool: return CampaignRegistryV2.has_level(id))
-	completed = completed.filter(func(id: StringName) -> bool: return CampaignRegistryV2.has_level(id))
-	if not CampaignRegistryV2.has_level(current) or not unlocked.has(current):
+	unlocked = unlocked.filter(func(id: StringName) -> bool: return CampaignRegistryFinal.has_level(id))
+	completed = completed.filter(func(id: StringName) -> bool: return CampaignRegistryFinal.has_level(id))
+	if not CampaignRegistryFinal.has_level(current) or not unlocked.has(current):
 		current = unlocked.back() if not unlocked.is_empty() else &""
 
 static func _default() -> CampaignProgress:
 	var progress := CampaignProgress.new()
-	progress.unlocked = [CampaignRegistryV2.ORDER[0]]
-	progress.current = CampaignRegistryV2.ORDER[0]
+	progress.unlocked = [CampaignRegistryFinal.ORDER[0]]
+	progress.current = CampaignRegistryFinal.ORDER[0]
 	return progress
 
 func save() -> void:
@@ -120,7 +125,7 @@ func mark_completed(id: StringName) -> void:
 	if not completed.has(id):
 		completed.append(id)
 	current = id # always true even if this is the last campaign level (no "next" to move to).
-	var next_id := CampaignRegistryV2.next_after(id)
+	var next_id := CampaignRegistryFinal.next_after(id)
 	if next_id != &"":
 		if not unlocked.has(next_id):
 			unlocked.append(next_id)
@@ -135,7 +140,7 @@ func set_current(id: StringName) -> void:
 ## A full in-level restart (GameSession.full_restart) must never reach this;
 ## GameSession has no reference to CampaignProgress at all.
 func reset_campaign() -> void:
-	unlocked = [CampaignRegistryV2.ORDER[0]]
+	unlocked = [CampaignRegistryFinal.ORDER[0]]
 	completed = []
-	current = CampaignRegistryV2.ORDER[0]
+	current = CampaignRegistryFinal.ORDER[0]
 	save()
