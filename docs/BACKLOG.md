@@ -34,15 +34,36 @@ implementation cost.
   see `hazards/rotating_hazard.gd`). Only worth building with a generously
   wide tolerance window and should be treated as a mid-late-campaign
   mechanic, never an early one.
-- **TEMPORAL ROUTER — REJECT for now.** "Configure now, changes where a
-  future signal goes" is conceptually the strongest idea in the brief's own
-  list, but it requires the router's CURRENT routing state to be visible at
-  a glance or it becomes exactly the "invisible rule" this project's own
-  design principle forbids (Phase 68 of the V5 brief, and DESIGN.md's
-  existing no-color-only-and-no-hidden-state rules). That visual language
-  doesn't exist yet and is a real design project on its own, not a
-  same-session add-on. Revisit once CausalLink and Door-requirement
-  visualization (V5 Phase 16-18) are actually built.
+- **TEMPORAL ROUTER — RE-EVALUATED (V5.1 continuous pass): now CAUTIOUSLY
+  ACCEPTED for prototyping, with a concrete visual concept.** The original
+  rejection's own condition ("revisit once CausalLink and Door-requirement
+  visualization are actually built") is now satisfied — both shipped in
+  the V5 main pass. Concrete concept, reusing only existing, already-
+  verified visual primitives rather than inventing a new language:
+    - RouterNode sits on a CausalLink path with two (or three) named exit
+      branches, drawn as a physical rail switch — a solid connecting
+      line/arm from the router to whichever branch is CURRENTLY selected,
+      the unselected branch(es) drawn faint/dashed (same faint-vs-solid
+      convention hazards already use for "reference vs. active").
+    - The router's selection is live, player-set state (via an adjacent
+      Plate/Toggle the player touches), not memory that persists across a
+      loop boundary — so it never touches the rejected TEMPORAL DOOR
+      MEMORY pattern, and it resets naturally at the loop boundary like
+      every other mechanic (GAME.md's world-reset invariant untouched).
+    - A signal reaching the router (the existing CausalLink pulse
+      animation) visually travels down whichever branch is currently
+      solid — reusing the pulse-travel visual already built for every
+      other trigger->target link, not inventing new signal language.
+    - Central thought: "I set the switch NOW, and it's still set that way
+      when a LATER event's signal arrives" — genuinely different from
+      every accepted V5 mechanic (Anchor=position, Inverter=absence,
+      Sync=simultaneity, Sensor=delay): this one is about a live decision
+      persisting through to a future consequence, i.e. real "configure
+      now for later" temporal reasoning.
+    - NOT implemented this pass — this is the paper verdict only, per the
+      brief's own "prototype only if visually understandable" gate. Actual
+      gameplay/visual/audio/reset implementation + at least 2 levels is
+      real follow-up work, tracked in docs/AUTONOMOUS_QUEUE.md.
 - **DELAY RELAY — REJECT, duplicate.** `TimedSensorGate.delay_ticks`
   already IS a delay relay (event-time gate with a deterministic delay
   before opening) — a separate visible "Relay" object would just be the

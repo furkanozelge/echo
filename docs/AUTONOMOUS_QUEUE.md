@@ -77,13 +77,13 @@ production readiness.
   ui/home.gd `_style_primary_button()`.
 
 ## NEXT
-- Level Select / Pause / Settings / CampaignComplete: NOT yet re-screenshotted
-  this pass — home.tscn screenshotted cleanly standalone, but
-  level_select.tscn rendered blank when instantiated standalone (it
-  likely needs populate() called by campaign_controller.gd, not just bare
-  instantiation) — screenshotting it meaningfully needs either a small
-  dev harness that feeds it real CampaignProgress data, or capturing
-  through the real navigation flow instead of a bare scene load.
+- Temporal Router: RE-EVALUATED and now cautiously accepted on paper (see
+  docs/BACKLOG.md) with a concrete rail-switch visual concept reusing
+  existing CausalLink pulse + faint/solid conventions. NOT implemented
+  yet — full gameplay/visual/audio/reset + >=2 candidate levels is real
+  follow-up work, same bar as Sync Node got.
+- Pause / Settings / CampaignComplete: still not re-screenshotted this
+  pass (Home done, Level Select done and found wanting — see NOW).
 - Core 13-frame storyboard: still blocked on not having a scripted
   movement driver.
 
