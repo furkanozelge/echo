@@ -40,7 +40,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# Idle breathing narrows the offset slightly — subtle, not a spin.
-	var idle_breathe := 1.0 + 0.06 * sin(_t * 1.2)
+	# V4.1 Reduced Motion (Phase 7): decorative only, safe to flatten to 1.0;
+	## the resolve tween on arrival is a real state change and is untouched.
+	var idle_breathe := 1.0 if AppSettings.settings.reduced_motion else 1.0 + 0.06 * sin(_t * 1.2)
 	var offset_deg: float = lerpf(IDLE_OFFSET_DEGREES * idle_breathe, 0.0, _resolve_progress)
 	var r := radius
 

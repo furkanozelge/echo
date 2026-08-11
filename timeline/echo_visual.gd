@@ -24,7 +24,10 @@ var _materialize_t: float = 1.0 # 1.0 = settled; 0.0 on fresh appearance, ramps 
 ## than a glow, so the signature Echo moment stays inside DESIGN.md's
 ## "motion over light" rule.
 func materialize() -> void:
-	_materialize_t = 0.0
+	# V4.1 Reduced Motion (Phase 7): skip the scale-pop, keep the Echo's
+	## appearance itself as the state cue (it's already a real state change —
+	## a new actor exists at a specific position — independent of the pop).
+	_materialize_t = 1.0 if AppSettings.settings.reduced_motion else 0.0
 
 func _process(delta: float) -> void:
 	_t += delta

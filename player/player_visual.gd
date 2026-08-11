@@ -29,18 +29,26 @@ func _process(delta: float) -> void:
 	var body := get_parent() as CharacterBody2D
 	var speed := body.velocity.length() if body != null else 0.0
 	var moving := speed > TRAIL_MIN_SPEED
-	if moving:
+	# V4.1 Reduced Motion (Phase 7): the trail and squash/stretch are pure
+	## decoration, never gameplay-communicating state, so they're the safe
+	## things to cut — never LoopClock/hazard/collision timing.
+	var reduced := AppSettings.settings.reduced_motion
+	if moving and not reduced:
 		var target_facing: float = body.velocity.angle()
 		_facing = lerp_angle(_facing, target_facing, clampf(TURN_SPEED * delta, 0.0, 1.0))
 		_trail.append(body.global_position)
 		if _trail.size() > TRAIL_LENGTH:
 			_trail.pop_front()
+	elif moving:
+		_facing = body.velocity.angle() # still track facing without the trail.
 	elif not _trail.is_empty():
 		_trail.pop_front() # fades out quickly once stopped, never lingers idle.
 	rotation = _facing
 	# Kinetic squash/stretch along the facing direction — motion carries
 	# personality without any gameplay-truth delay; settles back to 1.0 at rest.
 	var stretch := clampf(speed / MAX_STRETCH_SPEED, 0.0, 1.0) * MAX_STRETCH
+	if reduced:
+		stretch = 0.0
 	scale = Vector2(1.0 + stretch, 1.0 - stretch)
 	queue_redraw()
 
