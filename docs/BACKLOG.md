@@ -2,6 +2,83 @@
 
 Nothing here is active scope. Do not implement unless promoted by ROADMAP + explicit need/approval.
 
+## V5 New Mechanic Candidates — evaluated on paper, NOT prototyped this pass
+
+This session's effort budget went to the visual/causal-language work (wrong-actor
+feedback, CausalLink) that directly answers the human feedback driving V5. The
+following candidates from the V5 brief were reasoned through but not implemented —
+implementation is real future work, not a rubber-stamp of the brief's own suggested
+list. Scored for: new temporal thought, visual/readability risk, determinism,
+implementation cost.
+
+- **ECHO ANCHOR — ACCEPT, prototype next.** Manual early-commit (`GameSession.
+  commit_loop()`) already exists but currently has no puzzle payoff beyond
+  "shorter Echo path." An Anchor that only accepts an Echo whose recording
+  *ends* inside it creates a genuinely new question — "where should my past
+  self finish?" — using zero new architecture (the recording's last frame is
+  already known; see `timeline/echo_final_marker.gd`). Low risk, cheap, real
+  new thought. Strongest candidate.
+- **SIGNAL INVERTER — ACCEPT, prototype next.** A Door condition that reads
+  "open while Plate NOT occupied" is architecturally a one-line change to
+  `DataLevelRunner._update_door()`'s existing AND/OR evaluation (add an
+  `invert` flag per input) — genuinely new thought ("my Echo must LEAVE at
+  the right moment"), very low implementation cost. Visual risk is real but
+  bounded: the Plate's own occupied/unoccupied state is already visible, an
+  inverted Door just needs its own requirement-slot language (see Door V5
+  section of DESIGN.md, not yet built).
+- **SYNC NODE — CONDITIONAL ACCEPT, prototype cautiously.** "Player and Echo
+  arrive within a forgiving window" is a real new temporal thought
+  (synchrony, not sequence) but risks becoming execution/reflex-heavy, which
+  cuts against this project's established policy (RotatingHazard is
+  deliberately slow specifically so "planning matters more than reflex" —
+  see `hazards/rotating_hazard.gd`). Only worth building with a generously
+  wide tolerance window and should be treated as a mid-late-campaign
+  mechanic, never an early one.
+- **TEMPORAL ROUTER — REJECT for now.** "Configure now, changes where a
+  future signal goes" is conceptually the strongest idea in the brief's own
+  list, but it requires the router's CURRENT routing state to be visible at
+  a glance or it becomes exactly the "invisible rule" this project's own
+  design principle forbids (Phase 68 of the V5 brief, and DESIGN.md's
+  existing no-color-only-and-no-hidden-state rules). That visual language
+  doesn't exist yet and is a real design project on its own, not a
+  same-session add-on. Revisit once CausalLink and Door-requirement
+  visualization (V5 Phase 16-18) are actually built.
+- **DELAY RELAY — REJECT, duplicate.** `TimedSensorGate.delay_ticks`
+  already IS a delay relay (event-time gate with a deterministic delay
+  before opening) — a separate visible "Relay" object would just be the
+  same mechanic wearing a different shape for no new temporal thought.
+- **PHASE GATE — REJECT.** Alternating actor acceptance by time-phase is a
+  hidden rule unless the current phase is always visible, and no cheap
+  visual language for "which actor this gate currently accepts, and when
+  that changes" was found during this evaluation. Revisit only with a
+  concrete visual concept in hand, not before.
+- **ECHO SEQUENCE NODE — REJECT.** The brief's own text names the failure
+  mode precisely: "if it becomes arbitrary numbering, reject." Generational
+  ordering (Echo 1, then Echo 2, then Player) has no visual language that
+  doesn't reduce to reading numbers off objects.
+- **TEMPORAL DOOR MEMORY — REJECT.** State that persists across a loop
+  boundary contradicts the core reset contract every other mechanic in the
+  game obeys (GAME.md's "world state resets at loop boundaries" invariant).
+  The brief itself flags this as dangerous; agreeing with that caution, not
+  overriding it.
+- **TIME-SHIFTED ECHO — REJECT.** Changes the core Echo trust rule ("my past
+  self repeats exactly what I did, at the tick I did it") — the brief's own
+  stop condition ("if it feels like breaking trust: reject") applies
+  directly. The exact-replay guarantee is the single most load-bearing
+  promise in this game's design (TECH.md's "Core Decision: Record Resolved
+  Trajectory").
+- **ECHO FREEZE/PAUSE ZONE — REJECT.** Would require Echo playback timing to
+  become conditional on world state, directly threatening deterministic
+  replay. No safe formulation was found in this pass's evaluation; the
+  brief's own default ("likely reject unless perfectly deterministic") applies.
+
+**Net result: 3 candidates worth prototyping (Echo Anchor, Signal Inverter,
+Sync Node — cautiously), 6 rejected with reasoning.** None were actually
+implemented this session — this is a paper evaluation only, honestly
+short of the brief's Phase 60 ask ("mechanics are designed as complete
+interactions" before campaign work) because the session's effort budget
+went to the visual/causal-language work instead.
+
 ## High-Value Experiments — resolved in the breadth-first prototype session
 - **Early rewind/manual commit:** **ACCEPTED, prototyped.** `GameSession.commit_loop()`
   reused verbatim, just called from a HUD button instead of the clock — see
