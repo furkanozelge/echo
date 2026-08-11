@@ -29,6 +29,7 @@ const ROOM_FILL_COLOR := Color(0.988, 0.980, 0.965) # DESIGN.md V3 surface — n
 @export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
 
 var spawn_position: Vector2 = Vector2.ZERO
+var echo_par: int = -1 # -1 = no par authored; set by subclasses/_build_level() before _ready() binds the HUD.
 
 var _session: GameSession
 var _player: CharacterBody2D
@@ -54,12 +55,14 @@ func _ready() -> void:
 	_session.loop_reset.connect(_on_loop_reset)
 	_session.full_restarted.connect(_on_full_restarted)
 	_session.level_completed.connect(_on_level_completed)
+	_session.echo_undone.connect(_on_echo_undone)
 	_session.start_level()
 
 	var ui_root := UI_ROOT_SCENE.instantiate()
 	add_child(ui_root)
 	var hud: Control = ui_root.get_node("SafeAreaRoot/HUD")
 	hud.bind_session(_session)
+	hud.set_echo_par(echo_par)
 	hud.back_to_select_requested.connect(func() -> void: exit_requested.emit())
 
 func _physics_process(_delta: float) -> void:
@@ -115,6 +118,16 @@ func _on_player_died() -> void:
 
 func _on_loop_reset() -> void:
 	_reset_world_baseline()
+
+## PHASE 5 — undo last Echo: mirrors _on_full_restarted's node cleanup but
+## only frees the single most-recently-committed EchoPlayback, since
+## GameSession already popped just that one recording. Remaining Echoes
+## (and their nodes) are untouched.
+func _on_echo_undone(_removed_loop_index: int) -> void:
+	_reset_world_baseline()
+	if not _echoes.is_empty():
+		var last: EchoPlayback = _echoes.pop_back()
+		last.queue_free()
 
 func _on_full_restarted() -> void:
 	_reset_world_baseline()

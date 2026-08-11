@@ -25,6 +25,8 @@ signal loop_reset ## Current-loop retry (e.g. death): uncommitted progress disca
 signal player_died ## Fires immediately before loop_reset specifically when the cause was a hazard, so presentation can tell "I died" apart from a voluntary/manual retry.
 signal full_restarted ## Entire timeline cleared; back to Loop 1.
 signal level_completed
+signal echo_undone(removed_loop_index: int) ## Most recent committed recording removed; world resets like loop_reset.
+signal death_occurred_this_attempt ## Fires once, the first time player_died happens after start_level()/full_restart() — drives the no-death mastery indicator. Never re-fires until the next full restart.
 
 @export var loop_duration_ticks: int = 720 # 12s @ 60 ticks/s.
 
@@ -33,6 +35,7 @@ var loop_index: int = 0
 var clock: LoopClock
 var recorder: TimelineRecorder
 var committed_recordings: Array[PackedVector2Array] = []
+var had_death_this_attempt: bool = false ## Reset only by start_level()/full_restart() — a NO-DEATH clear needs the whole attempt clean, not just the current loop.
 
 func _init() -> void:
 	clock = LoopClock.new()
@@ -41,6 +44,7 @@ func _init() -> void:
 func start_level() -> void:
 	loop_index = 0
 	committed_recordings.clear()
+	had_death_this_attempt = false
 	recorder.start()
 	clock.configure(loop_duration_ticks)
 	_set_state(State.LOOP_ACTIVE)
@@ -81,6 +85,9 @@ func retry_current_loop() -> void:
 func die_and_retry() -> void:
 	if state == State.LEVEL_COMPLETE:
 		return
+	if not had_death_this_attempt:
+		had_death_this_attempt = true
+		death_occurred_this_attempt.emit()
 	player_died.emit()
 	retry_current_loop()
 
@@ -89,8 +96,34 @@ func full_restart() -> void:
 	loop_index = 0
 	recorder.discard()
 	committed_recordings.clear()
+	had_death_this_attempt = false
 	clock.reset()
 	full_restarted.emit()
+	_set_state(State.LOOP_ACTIVE)
+
+## PHASE 4 — manual early commit: identical to the automatic end-of-loop
+## commit, just player-triggered instead of clock-triggered. commit_loop()
+## already guards on state == LOOP_ACTIVE, so calling it early is safe;
+## Echo behavior after its recorded frames run out is already defined by
+## EchoPlayback.set_tick() clamping to the last frame (see timeline/
+## echo_playback.gd) — a manually-shortened Echo simply holds its final
+## position once the (now-shorter) recording plays out, same as any Echo.
+
+## PHASE 5 — undo the most recently committed Echo, recovering from one bad
+## loop without a full restart. Removes the last recording, rewinds
+## loop_index, and resets exactly like a normal loop_reset (LevelRunner
+## frees the corresponding EchoPlayback node via echo_undone).
+func undo_last_echo() -> void:
+	if committed_recordings.is_empty():
+		return
+	if state == State.LEVEL_COMPLETE:
+		return
+	_set_state(State.RETRYING)
+	committed_recordings.pop_back()
+	loop_index -= 1
+	recorder.discard()
+	clock.reset()
+	echo_undone.emit(loop_index)
 	_set_state(State.LOOP_ACTIVE)
 
 func complete_level() -> void:

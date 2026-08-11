@@ -91,6 +91,36 @@ theme_override_colors/font_hover_color = Color(0.169, 0.149, 0.133, 1.0)
 theme_override_font_sizes/font_size = 17
 text = "Levels"
 
+[node name="CommitButton" type="Button" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -152.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 60.0
+grow_horizontal = 0
+flat = true
+theme_override_colors/font_color = Color(0.196, 0.42, 0.63, 1.0)
+theme_override_colors/font_hover_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "End Loop"
+
+[node name="UndoButton" type="Button" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -152.0
+offset_top = 66.0
+offset_right = -24.0
+offset_bottom = 102.0
+grow_horizontal = 0
+flat = true
+theme_override_colors/font_color = Color(0.612, 0.494, 0.325, 1.0)
+theme_override_colors/font_hover_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "Undo Echo"
+
 [node name="CompletePanel" type="Panel" parent="."]
 visible = false
 layout_mode = 0
