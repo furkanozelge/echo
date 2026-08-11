@@ -14,10 +14,15 @@ production readiness.
   driver — `screenshot_capture.gd` only captures static initial state.
   Building one is real work: needs to drive PlayerController input
   programmatically across a loop boundary, not just wait N frames.
-- Temporal Router deepening: a second candidate level with genuinely
-  different wiring (e.g. Router+Sync, or Router feeding a Sensor).
 - Echo-crossing-MovingObstacle capture: needs the scripted driver above.
 - World material language doc (STATIC/CONDITION/TIME-CONTROLLED/etc.).
+- Router+Sync or Router+OneWay: a third router level if a genuinely new
+  thought turns up (router1=live-held Plate, router2=delayed Sensor —
+  don't force a third variant just to hit a number).
+
+## RESOLVED THIS PASS (cont'd 5)
+- Temporal Router generalized to wrap a Sensor source, not just a Plate
+  (v5_router2_sensor_source, 14th V5 level) — see git log 6f2f806.
 
 ## LATER
 - Difficulty metadata pass on the existing 26-level campaign (currently
