@@ -87,19 +87,22 @@ func _draw_trail() -> void:
 		var a := lerpf(0.0, 0.16, t)
 		draw_circle(offset, r, Color(color.r, color.g, color.b, a))
 
-## Rounded chevron/teardrop pointing along local +X (the facing direction):
-## a pointed front tip, rounded back — identifiable by silhouette alone.
+## V5 Part C: faceted cut-token pointing along local +X — a sharp nose and
+## a concave notch at the back, all straight edges. Replaces the old
+## rounded teardrop, which read as a soft blob rather than a designed
+## object once actually compared against real world geometry (screenshot
+## review this pass). Still identifiable by silhouette alone, still no
+## literal character/arrow-cursor/spaceship — just a more deliberate,
+## faceted shape. This exact point set is also reused by
+## EchoVisual._body_points() (same DNA) and by PLATE_MOTIF-style
+## actor-cavity marks — keep the three in sync if this ever changes again.
 func _body_points() -> PackedVector2Array:
 	var r := body_radius
-	var pts: PackedVector2Array = []
-	pts.append(Vector2(r * 1.2, 0.0))
-	pts.append(Vector2(r * 0.3, r * 0.92))
-	var back_center := Vector2(-r * 0.22, 0.0)
-	var back_r := r * 0.8
-	var steps := 10
-	for i in range(steps + 1):
-		var t := float(i) / float(steps)
-		var angle: float = lerp(PI * 0.62, PI * 1.38, t)
-		pts.append(back_center + back_r * Vector2(cos(angle), sin(angle)))
-	pts.append(Vector2(r * 0.3, -r * 0.92))
-	return pts
+	return PackedVector2Array([
+		Vector2(r * 1.3, 0.0), # nose
+		Vector2(r * 0.35, r * 0.85), # right shoulder
+		Vector2(-r * 0.15, r * 0.5), # right notch-in
+		Vector2(-r * 0.6, 0.0), # concave back point
+		Vector2(-r * 0.15, -r * 0.5), # left notch-in
+		Vector2(r * 0.35, -r * 0.85), # left shoulder
+	])

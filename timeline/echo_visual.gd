@@ -51,29 +51,42 @@ func _process(delta: float) -> void:
 		scale = Vector2.ONE * lerpf(1.5, 1.0, settle)
 	queue_redraw()
 
+## V5 Part D/13: "past self," not "transparent clone." The newest Echo
+## draws a DOUBLE contour (main outline + a smaller inset echo of itself,
+## the temporal-offset motif) — the second line reads as "this shape a
+## moment ago." Older Echoes (age_alpha_scale below the threshold) drop
+## to a single contour so 2-3 Echoes stay readable rather than turning
+## into a field of doubled outlines. Age is communicated by stroke
+## structure (double vs single line) as well as opacity, not opacity alone.
+const DOUBLE_CONTOUR_AGE_THRESHOLD := 0.5
+const INNER_CONTOUR_SCALE := 0.78
+
 func _draw() -> void:
 	var breathe := 0.85 + 0.15 * sin(_t * 1.6)
 	var appear := 1.0 - pow(1.0 - _materialize_t, 3.0)
+	var age := lerpf(AGE_ALPHA_FLOOR, 1.0, age_alpha_scale)
+	var final_alpha := color.a * breathe * appear * age
 	var pts := _body_points()
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	var age := lerpf(AGE_ALPHA_FLOOR, 1.0, age_alpha_scale)
-	draw_polyline(closed, Color(color.r, color.g, color.b, color.a * breathe * appear * age), outline_width, true)
+	draw_polyline(closed, Color(color.r, color.g, color.b, final_alpha), outline_width, true)
+	if age_alpha_scale >= DOUBLE_CONTOUR_AGE_THRESHOLD:
+		var inner := PackedVector2Array()
+		for p in pts:
+			inner.append(p * INNER_CONTOUR_SCALE)
+		inner.append(inner[0])
+		draw_polyline(inner, Color(color.r, color.g, color.b, final_alpha * 0.6), outline_width * 0.75, true)
 
-## Identical construction to PlayerVisual's token silhouette — kept as a
-## short local copy rather than a shared dependency, since the two draw
-## calls differ (fill vs. outline) and the shape is only ~15 lines.
+## Same faceted cut-token silhouette as PlayerVisual — kept as a short
+## local copy (not a shared dependency) since the two draw calls differ
+## (fill vs. double-outline). Keep in sync with PlayerVisual._body_points().
 func _body_points() -> PackedVector2Array:
 	var r := body_radius
-	var pts: PackedVector2Array = []
-	pts.append(Vector2(r * 1.2, 0.0))
-	pts.append(Vector2(r * 0.3, r * 0.92))
-	var back_center := Vector2(-r * 0.22, 0.0)
-	var back_r := r * 0.8
-	var steps := 10
-	for i in range(steps + 1):
-		var t := float(i) / float(steps)
-		var angle: float = lerp(PI * 0.62, PI * 1.38, t)
-		pts.append(back_center + back_r * Vector2(cos(angle), sin(angle)))
-	pts.append(Vector2(r * 0.3, -r * 0.92))
-	return pts
+	return PackedVector2Array([
+		Vector2(r * 1.3, 0.0),
+		Vector2(r * 0.35, r * 0.85),
+		Vector2(-r * 0.15, r * 0.5),
+		Vector2(-r * 0.6, 0.0),
+		Vector2(-r * 0.15, -r * 0.5),
+		Vector2(r * 0.35, -r * 0.85),
+	])
