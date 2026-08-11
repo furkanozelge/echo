@@ -61,6 +61,12 @@ campaign_complete.gd).
 ## Current Blockers
 None technical. Screenshot verification of the new screens (chapter card,
 campaign complete) is blocked by sandbox permissions, not by the code.
+One minor unresolved finding: a fresh full-suite run now ends with "WARNING:
+8 ObjectDB instances were leaked at exit" (211/211 still pass). Not chased
+down this pass — most likely queue_free()'d test nodes not yet swept before
+`quit()` in run_tests.gd fires (a common benign Godot artifact when many
+tests instantiate/free scenes in one process), but not confirmed. Worth a
+`--verbose` pass next session before assuming it's benign.
 
 ## Human Validation Pending
 - [H] Does the audio/haptic feedback actually feel coherent and restrained on
