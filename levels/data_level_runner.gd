@@ -11,8 +11,11 @@ extends LevelRunner
 const PLATE_SCENE: PackedScene = preload("res://interactions/pressure_plate.tscn")
 const TOGGLE_SCENE: PackedScene = preload("res://interactions/toggle_switch.tscn")
 const DOOR_SCENE: PackedScene = preload("res://interactions/door.tscn")
+const ONE_WAY_SCENE: PackedScene = preload("res://interactions/one_way_gate.tscn")
 const LASER_SCENE: PackedScene = preload("res://hazards/timed_laser.tscn")
+const MOVING_LASER_SCENE: PackedScene = preload("res://hazards/moving_laser.tscn")
 const WINDOW_SCENE: PackedScene = preload("res://hazards/timed_window_gate.tscn")
+const SENSOR_SCENE: PackedScene = preload("res://hazards/timed_sensor_gate.tscn")
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 
 @export var definition: LevelDefinition
@@ -29,6 +32,7 @@ func _build_level() -> void:
 
 	loop_duration_ticks = definition.loop_duration_ticks
 	spawn_position = definition.spawn_position
+	echo_par = definition.echo_par
 
 	_add_room_walls(definition.arena_rect)
 	for rect in definition.extra_walls:
@@ -38,7 +42,10 @@ func _build_level() -> void:
 	_build_plates()
 	_build_toggles()
 	_build_lasers()
+	_build_moving_lasers()
 	_build_windows()
+	_build_sensors()
+	_build_one_ways()
 	_build_exit()
 
 func _build_dividers_and_doors() -> void:
@@ -82,17 +89,42 @@ func _build_plates() -> void:
 			register_resettable(_reset_gate.bind(door_idx, plate))
 
 func _build_toggles() -> void:
+	var toggles: Array[ToggleSwitch] = []
 	for toggle_def in definition.toggles:
 		var toggle: ToggleSwitch = TOGGLE_SCENE.instantiate()
 		toggle.position = toggle_def.position
 		add_child(toggle)
 		register_resettable(toggle.force_reset)
+		toggles.append(toggle)
 
 		for door_idx in toggle_def.controls_door_indices:
 			_door_gates[door_idx][toggle] = false
 			toggle.activated.connect(_on_gate_changed.bind(door_idx, toggle, true))
 			toggle.deactivated.connect(_on_gate_changed.bind(door_idx, toggle, false))
 			register_resettable(_reset_gate.bind(door_idx, toggle))
+
+	# ORDER wiring: a toggle with requires_before starts locked and stays
+	# locked until every required sibling toggle is active. Event-driven so
+	# it stays correct through any reset ordering — once every required
+	# toggle has force_reset() back to inactive, this toggle relocks.
+	for i in definition.toggles.size():
+		var req: Array[int] = definition.toggles[i].requires_before
+		if req.is_empty():
+			continue
+		var dependent := toggles[i]
+		dependent.locked = true
+		for req_idx in req:
+			var required := toggles[req_idx]
+			required.activated.connect(_recompute_lock.bind(dependent, toggles, req))
+			required.deactivated.connect(_recompute_lock.bind(dependent, toggles, req))
+
+func _recompute_lock(dependent: ToggleSwitch, all_toggles: Array[ToggleSwitch], required_indices: Array[int]) -> void:
+	var all_active := true
+	for idx in required_indices:
+		if not all_toggles[idx].is_active:
+			all_active = false
+			break
+	dependent.set_locked(not all_active)
 
 func _on_gate_changed(door_idx: int, source: Node, active: bool) -> void:
 	_door_gates[door_idx][source] = active
@@ -104,12 +136,21 @@ func _reset_gate(door_idx: int, source: Node) -> void:
 
 func _update_door(door_idx: int) -> void:
 	var gate: Dictionary = _door_gates[door_idx]
-	var all_active := not gate.is_empty()
-	for active in gate.values():
-		if not active:
-			all_active = false
-			break
-	_doors[door_idx].set_open(all_active)
+	var is_or := door_idx < definition.door_logic.size() and definition.door_logic[door_idx] == 1
+	var should_open: bool
+	if is_or:
+		should_open = false
+		for active in gate.values():
+			if active:
+				should_open = true
+				break
+	else:
+		should_open = not gate.is_empty()
+		for active in gate.values():
+			if not active:
+				should_open = false
+				break
+	_doors[door_idx].set_open(should_open)
 
 func _build_lasers() -> void:
 	for laser_def in definition.lasers:
@@ -136,6 +177,38 @@ func _build_windows() -> void:
 		add_child(window)
 		register_resettable(window.force_reset)
 		register_hazard(window) # needs the same per-tick driving Echoes/TimedLaser get.
+
+func _build_moving_lasers() -> void:
+	for laser_def in definition.moving_lasers:
+		var laser: MovingLaser = MOVING_LASER_SCENE.instantiate()
+		laser.position = laser_def.position
+		laser.travel_offset = laser_def.travel_offset
+		laser.period_ticks = laser_def.period_ticks
+		laser.beam_radius = laser_def.beam_radius
+		laser.player_killed.connect(_session.die_and_retry)
+		add_child(laser)
+		register_hazard(laser) # position is a pure function of tick; no force_reset needed.
+
+func _build_sensors() -> void:
+	for sensor_def in definition.sensors:
+		var sensor: TimedSensorGate = SENSOR_SCENE.instantiate()
+		sensor.position = sensor_def.position
+		sensor.sensor_offset = sensor_def.sensor_offset
+		sensor.gate_size = sensor_def.gate_size
+		sensor.delay_ticks = sensor_def.delay_ticks
+		sensor.open_ticks = sensor_def.open_ticks
+		sensor.actor_filter = sensor_def.actor_filter as TimedSensorGate.ActorFilter
+		add_child(sensor)
+		register_resettable(sensor.force_reset)
+		register_hazard(sensor)
+
+func _build_one_ways() -> void:
+	for one_way_def in definition.one_ways:
+		var gate: OneWayGate = ONE_WAY_SCENE.instantiate()
+		gate.position = one_way_def.position
+		gate.size = one_way_def.size
+		gate.passable_direction = one_way_def.passable_direction
+		add_child(gate) # purely static geometry: no resettable, no hazard tick-driving.
 
 func _build_exit() -> void:
 	var exit_node: Exit = EXIT_SCENE.instantiate()

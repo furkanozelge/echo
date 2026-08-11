@@ -23,6 +23,12 @@ const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443)
 const FLIP_DURATION := 0.18
 
 var is_active: bool = false
+## ORDER enforcement (DataLevelRunner's requires_before): while locked, a
+## contact is silently ignored — no flip, no signal — same as if the actor
+## had never touched it. Unlocked externally once the required toggles are
+## all active. Defaults unlocked so most toggles (no ordering requirement)
+## behave exactly as before.
+var locked: bool = false
 var _flip_progress: float = 0.0 # 0 = off pose, 1 = on pose.
 
 func _ready() -> void:
@@ -30,11 +36,15 @@ func _ready() -> void:
 	area_entered.connect(_on_entered)
 
 func _on_entered(_who: Node) -> void:
-	if is_active:
+	if is_active or locked:
 		return
 	is_active = true
 	_play_flip(1.0)
 	activated.emit()
+
+func set_locked(value: bool) -> void:
+	locked = value
+	queue_redraw()
 
 ## Authoritative loop-boundary reset — same contract as PressurePlate.force_reset().
 func force_reset() -> void:
@@ -64,3 +74,8 @@ func _draw() -> void:
 	# Faint base ring, always present, so the switch reads as an object
 	# even before it's ever touched.
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, 0.35), 1.5)
+	if locked:
+		# ORDER cue: a short diagonal slash — "not yet" — distinct from the
+		# plain unlocked-but-untouched ring, no color-only signal.
+		var slash := radius * 0.6
+		draw_line(Vector2(-slash, -slash), Vector2(slash, slash), INACTIVE_RING_COLOR, 2.0, true)

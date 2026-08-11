@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://hazards/moving_laser.gd" id="1_movinglaser"]
+
+[node name="MovingLaser" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = false
+script = ExtResource("1_movinglaser")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
