@@ -13,3 +13,6 @@ builds/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Dev-only internal viewport captures (see dev_tools/screenshot_capture.gd) — throwaway, not source.
+dev_tools/screenshots/
