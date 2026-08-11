@@ -2,6 +2,70 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## Product Shell V4.1 (candidate — Home/Pause/Settings/HUD hierarchy/Reduced Motion)
+
+**Also a candidate for human review, not approved** — same open gates as V4 below
+(visual approval, real-device feel). This pass adds the game-shell pieces V4's own
+report flagged as real gaps: a Home screen, a manual Pause system, a Settings
+overlay, Reduced Motion, and a HUD hierarchy cleanup (Restart/Levels moved off the
+permanent HUD, End Loop/Undo/Pause redesigned as small circular icon controls
+instead of text buttons).
+
+**Home** (`ui/home.tscn`/`.gd`): the smallest worthwhile front door — a wordmark
+(duplicated/offset "ECHO" behind the solid one, a lightweight "temporal echo"
+treatment built from two Labels, no external asset) plus one dominant primary
+action (Continue, or Start on a fresh save with zero completed levels) and two
+quiet secondary text links (Levels, Settings). No accounts/news/store/social —
+nothing that doesn't already exist. Now the app's actual root screen;
+Level Select gained a small "‹ Home" link back to it since it's no longer the root.
+
+**Pause** (`ui/pause_overlay.tscn`/`.gd`): a compact centered sheet (not a
+full-bleed modal), reachable only from the HUD's Pause icon during gameplay.
+Resume is the one primary (filled) action; Restart Level/Levels/Settings are
+quiet secondary links — this is also where Restart and Levels moved to from the
+permanent HUD (see HUD hierarchy below). Owns no pause state itself; see
+`docs/TECH.md`'s "Pause ownership split" for how `main.gd` combines manual pause
+with OS-lifecycle background pause without either state getting stuck.
+
+**Settings** (`ui/settings_overlay.tscn`/`.gd`): three toggles — Sound, Haptics,
+Reduced Motion — because nothing else exists yet (no music system, no other
+accessibility options). Persisted via `core/settings.gd` (own save file,
+`user://settings.json`, deliberately separate from `CampaignProgress` — a
+corrupt/reset settings file must never touch campaign unlock/completion state).
+Exposed at runtime via the `AppSettings` autoload (documented exception to
+"avoid autoloads" — `reduced_motion` is read by deeply nested leaf presentation
+nodes like `PlayerVisual`/`EchoVisual`/`Exit` with no natural constructor
+argument path back to `main.gd`).
+
+**Reduced Motion**: cuts only decorative motion that never carries gameplay
+state — Player trail + squash/stretch, Echo's materialize scale-pop, Exit's
+idle breathing offset. Never touches `LoopClock`, hazard phase, collision, or
+any timing a player must read to solve a puzzle. The completion label's
+fade-in is kept even under Reduced Motion (only the scale-pop is skipped) —
+the fade is the actual "you completed this" state signal, not decoration.
+
+**HUD hierarchy (V4.1)**: Restart and Levels — previously two of five
+permanent-HUD text buttons — now live only inside Pause. What remains on the
+gameplay HUD: loop progress (the top edge line), a small Pause icon, and the
+two temporal controls (End Loop primary/filled, Undo secondary/outlined),
+redesigned as circular icon-buttons (`ui/glyph_icon.gd`, a small shared vector
+glyph drawer) instead of plain text — "End Loop" as literal text read as a
+developer control; a filled circular icon in the Player color reads as a real
+mobile control.
+
+**Deliberately NOT done in V4.1** (real gaps, not oversights): audio
+architecture/event families (Phase 8-10 of the brief), haptic hierarchy wiring
+(Phase 11 — `haptics_enabled` is persisted and available but nothing calls
+`Input.vibrate_handheld()` yet), formal accessibility/contrast audit beyond the
+existing shape+color rule, per-mechanic V4.1 visual-verb redesign (Plate/Toggle/
+Sensor/Window/One-Way/hazard families — judged out of scope for this pass),
+chapter-transition presentation, campaign-completion end state, mastery UI
+placement beyond the existing completion-label lines, multi-device responsive
+matrix testing, real-device screenshot verification (this pass's screenshot
+attempt was blocked by the sandbox lacking window-capture/Accessibility
+permission — see STATUS.md), contextual End Loop visibility tied to mechanic
+metadata (Phase 12's "hidden before loop mechanic is introduced" idea).
+
 ## Art Direction V4 (candidate — supersedes V3's Player/HUD/Exit specifics)
 
 **This is a candidate for human visual review, not an approved direction.**
