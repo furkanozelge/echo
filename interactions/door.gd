@@ -15,12 +15,31 @@ extends StaticBody2D
 
 const CLOSED_COLOR := Color(0.612, 0.494, 0.325) # darker shade of the interactive accent family.
 const EDGE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
+const SOCKET_COLOR := Color(0.157, 0.137, 0.114, 0.35) # V5: faint ink notch at the resting socket — "this panel goes IN somewhere," not just fades away.
+const SLOT_FILLED_COLOR := Color(0.851, 0.557, 0.298) # matches EDGE_COLOR.
+const SLOT_EMPTY_COLOR := Color(0.541, 0.506, 0.443) # muted text family, same language as PressurePlate's inactive ring.
 const SLIDE_DURATION := 0.2 # DESIGN.md motion: short and deliberate.
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
 var is_open: bool = false
 var _open_amount: float = 0.0 # 0 fully closed, 1 fully retracted.
+
+## V5 Phase 16-18: multi-condition requirement visualization. required<2
+## draws nothing extra — a single-input Door is already fully explained by
+## its own CausalLink + open/close motion; slot pips would just be noise.
+## OR-controlled doors collapse to ONE shared acceptance mark (Phase 18:
+## "inputs converge into one acceptance point") rather than N slots, since
+## OR semantically means "any one is enough," not "fill N slots."
+var _required: int = 0
+var _satisfied: int = 0
+var _is_or: bool = false
+
+func set_condition_state(required: int, satisfied: int, is_or: bool) -> void:
+	_required = required
+	_satisfied = satisfied
+	_is_or = is_or
+	queue_redraw()
 
 func _ready() -> void:
 	var shape := RectangleShape2D.new()
@@ -60,10 +79,17 @@ func _apply_state() -> void:
 func _draw() -> void:
 	var half := size / 2.0
 	var panel_w := half.x
-	var slide := _open_amount * (panel_w + 16.0) # panels retract into the flanking walls.
+	var socket_reach := panel_w + 16.0
+	var slide := _open_amount * socket_reach # panels retract into the flanking walls.
+
+	# V5: a faint notch at the socket the panel retracts into — "this
+	# panel goes somewhere," architecture rather than a fade-to-nothing.
+	draw_rect(Rect2(Vector2(-half.x - socket_reach, -half.y * 0.3), Vector2(6.0, size.y * 0.6)), SOCKET_COLOR)
+	draw_rect(Rect2(Vector2(half.x + socket_reach - 6.0, -half.y * 0.3), Vector2(6.0, size.y * 0.6)), SOCKET_COLOR)
 
 	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, size.y))
 	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, size.y))
+	_draw_condition_marks(half)
 
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
@@ -73,3 +99,37 @@ func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	# as a real gate without a glowing edge treatment.
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
 	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), EDGE_COLOR, 2.0)
+
+## V5 Phase 16-18: requirement-state marks above the door frame. Fades out
+## as the door opens (_open_amount) so it never competes with the
+## panel-retract motion itself.
+func _draw_condition_marks(half: Vector2) -> void:
+	if _required < 2:
+		return
+	var alpha_scale := 1.0 - _open_amount
+	if alpha_scale <= 0.01:
+		return
+	var y := -half.y - 14.0
+	if _is_or:
+		var filled := _satisfied > 0
+		var c := Color(SLOT_FILLED_COLOR.r, SLOT_FILLED_COLOR.g, SLOT_FILLED_COLOR.b, alpha_scale) if filled \
+			else Color(SLOT_EMPTY_COLOR.r, SLOT_EMPTY_COLOR.g, SLOT_EMPTY_COLOR.b, alpha_scale)
+		# One shared diamond acceptance mark, not N slots — OR means "any one is enough."
+		var pts := PackedVector2Array([Vector2(0, y - 6), Vector2(6, y), Vector2(0, y + 6), Vector2(-6, y)])
+		if filled:
+			draw_colored_polygon(pts, c)
+		else:
+			pts.append(pts[0])
+			draw_polyline(pts, c, 2.0, true)
+		return
+	var spacing := 16.0
+	var start_x := -spacing * (_required - 1) / 2.0
+	for i in _required:
+		var x := start_x + spacing * i
+		var filled := i < _satisfied
+		var c := Color(SLOT_FILLED_COLOR.r, SLOT_FILLED_COLOR.g, SLOT_FILLED_COLOR.b, alpha_scale) if filled \
+			else Color(SLOT_EMPTY_COLOR.r, SLOT_EMPTY_COLOR.g, SLOT_EMPTY_COLOR.b, alpha_scale)
+		if filled:
+			draw_circle(Vector2(x, y), VisualMetrics.CONDITION_SLOT_RADIUS, c)
+		else:
+			draw_arc(Vector2(x, y), VisualMetrics.CONDITION_SLOT_RADIUS, 0.0, TAU, 16, c, 1.5)

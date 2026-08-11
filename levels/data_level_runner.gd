@@ -48,6 +48,15 @@ func _build_level() -> void:
 	_build_dividers_and_doors()
 	_build_plates()
 	_build_toggles()
+	# V5: force each Door's condition-slot visualization to its real initial
+	# state immediately — _update_door() previously only ran reactively
+	# (first _on_gate_changed/_reset_gate call), which never happens before
+	# a source first activates, since PressurePlate/ToggleSwitch.force_reset()
+	# only emits `deactivated` if already active. Left every Door showing
+	# ZERO required slots until first touched — the one moment a player most
+	# needs to see "this needs 2 things," a real bug found via screenshot.
+	for door_idx in _doors.size():
+		_update_door(door_idx)
 	_build_lasers()
 	_build_moving_lasers()
 	_build_windows()
@@ -150,20 +159,17 @@ func _reset_gate(door_idx: int, source: Node) -> void:
 func _update_door(door_idx: int) -> void:
 	var gate: Dictionary = _door_gates[door_idx]
 	var is_or := door_idx < definition.door_logic.size() and definition.door_logic[door_idx] == 1
+	var satisfied_count := 0
+	for active in gate.values():
+		if active:
+			satisfied_count += 1
 	var should_open: bool
 	if is_or:
-		should_open = false
-		for active in gate.values():
-			if active:
-				should_open = true
-				break
+		should_open = satisfied_count > 0
 	else:
-		should_open = not gate.is_empty()
-		for active in gate.values():
-			if not active:
-				should_open = false
-				break
+		should_open = not gate.is_empty() and satisfied_count == gate.size()
 	_doors[door_idx].set_open(should_open)
+	_doors[door_idx].set_condition_state(gate.size(), satisfied_count, is_or) # V5 Phase 16-18.
 
 ## V5 Phase 3: one CausalLink per (trigger, door) pair, pulsing on the
 ## trigger's own `activated` signal — a second, independent connection
