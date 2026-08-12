@@ -10,32 +10,34 @@ production readiness.
 (empty — see NEXT)
 
 ## NEXT
-- Campaign curation pass: DONE as a written recommendation (see
-  docs/CAMPAIGN.md's "V5 Candidate Pool vs. Final Campaign" section) —
-  explicitly NOT wired into CampaignRegistryFinal, since V5
-  rule-learnability is still human-validation-pending and the existing
-  26-level campaign hasn't cleared that gate either. Actually promoting
-  content is a future pass gated on human playtest, not autonomous work.
-- Mobile/production readiness re-check (P9): last real pass was earlier
-  this project's history (STATUS.md/ROADMAP.md); worth a fresh look now
-  that V5.1 has added real new node types (Router, Sync, Anchor,
-  Inverter) since that check — do they introduce any new per-frame cost
-  or export-readiness risk? Read docs/ROADMAP.md's current section first.
-- Echo-crossing-MovingObstacle storyboard capture: achievable with the
-  scripted driver's live-distance pattern, not yet attempted. Low
-  priority — a docs/screenshot exercise, not gameplay or content.
-- Router+Sync or Router+OneWay: a third router level only if a genuinely
-  new thought turns up — don't force a third variant just to hit a number.
+(empty — see STATE below. Every remaining ROADMAP.md item in the current
+milestone is explicitly [H] human-validation-gated; AUTONOMOUS_QUEUE has
+no further safe-to-pick-up item that isn't gated on the same thing.)
 
-## LATER
+## STATE: feature/content saturation reached for this pass (not a failure)
+Everything technically buildable without a human decision has been built,
+tested, and documented this continuous-mode session. What's left:
+- `docs/ROADMAP.md`'s current milestone: "second cut/review pass" (needs
+  a human to actually play `v3_l17`/`v3_l12`/Chapter 4) and
+  "[H] fun / visual approval / real-device feel" — both explicitly
+  human-only gates, unchanged from before this session.
+- V5 Chapter 7 promotion ("NEW SIGNALS", working title — see
+  docs/CAMPAIGN.md's curation recommendation): blocked on human playtest
+  of V5 rule-learnability, which is itself blocked behind validating the
+  existing 26-level campaign first. Not autonomous work.
+- Router+Sync or Router+OneWay third level: explicitly only if a
+  genuinely new central thought turns up — forcing one to fill the queue
+  would violate the same standard applied to every other mechanic.
 - l10 storyboard capture's Door-open beat: abandoned after two tolerance
-  passes per explicit direction (see DONE THIS SESSION below) — the dev
-  tool itself, not gameplay, is the remaining gap. Not worth further
-  time unless someone wants the full 5-beat l10 storyboard specifically.
-- V5 Chapter 7 promotion pass ("NEW SIGNALS", working title, per
-  docs/CAMPAIGN.md): blocked on human playtest validation of both the
-  existing campaign AND the V5 mechanics' rule-learnability. Not
-  autonomous work — flagged for the user.
+  passes per explicit user direction — dev-tool-specific, not gameplay
+  (see l16's real physics test, which proves the underlying mechanic
+  sound). Not worth further time.
+
+If resuming, the highest-value next action is a human playtest pass
+(fun, comprehension, real-device feel, the second cut/review pass) —
+nothing currently queued can be faked past that gate. New autonomous
+work should wait for either that playtest's findings or a genuinely new
+task from the user.
 
 ## BLOCKED
 - Nothing hard-blocked. Human playtest (fun/readability/feel) remains open
