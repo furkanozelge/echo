@@ -63,3 +63,40 @@ func test_plate_referencing_out_of_range_door_is_rejected() -> bool:
 	def.plates = [plate]
 	var errors := def.validate()
 	return errors.size() == 1 and errors[0].contains("door index")
+
+## l16 is a SHIPPED campaign level (CampaignRegistryFinal) whose whole
+## puzzle rests on an ECHO_ONLY plate. Every other ECHO_ONLY-plate test in
+## this codebase (test_pressure_plate.gd) calls _on_area_entered(null)
+## directly — a structural stub, never a real EchoPlayback Area2D actually
+## overlapping the Plate's Area2D through the physics server. This is the
+## first test that drives the real pipeline end to end: Player stands on
+## the plate for a full loop (recorded, not stubbed), the loop commits
+## naturally, and the replaying Echo must overlap the Plate for real and
+## open the Door — same pattern as v5_ea1's anchor test.
+func test_l16_echo_only_plate_opens_door_via_real_echo_overlap() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var level: Node = load("res://levels/scenes/l16_echo_only_intro.tscn").instantiate()
+	tree.root.add_child(level)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var plate: Node = null
+	for child in level.get_children():
+		if child.get_script() != null and child.get_script().resource_path.ends_with("pressure_plate.gd"):
+			plate = child
+	var door: Node = null
+	for child in level.get_children():
+		if child.get_script() != null and child.get_script().resource_path.ends_with("door.gd"):
+			door = child
+
+	var player: CharacterBody2D = level.get("_player")
+	player.global_position = plate.position
+	for i in range(500): # past l16's 480-tick loop duration -> auto-commit -> Echo replays Loop 2.
+		await tree.physics_frame
+		player.global_position = plate.position # hold in place every tick; movement/physics could nudge it off.
+
+	var ok: bool = door.is_open
+
+	level.queue_free()
+	await tree.physics_frame
+	return ok

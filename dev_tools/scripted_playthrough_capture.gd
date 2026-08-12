@@ -24,26 +24,33 @@ extends SceneTree
 ##         (actor_filter=2) — intended to capture the beats l4 cannot: an
 ##         Echo-specific interaction actually accepting the Echo, and the
 ##         causal pulse/Door response that follows.
-##         MOSTLY WORKING. Root cause of the original stall diagnosed by
-##         instrumenting MovementInput directly (not guessed): the held
-##         drag's `_active` flag silently flips to false once, early
-##         (~frame 20-50), via MovementInput._stop()'s ONE call site —
-##         `_notification()` on FOCUS_OUT/PAUSED/WM_CLOSE_REQUEST — which
-##         only l4's shorter early holds happen to avoid. A single
-##         recovery re-press after the stall window fixes it. Then
-##         replaced hand-tuned frame counts entirely with a live-distance
-##         approach (watch player/echo.global_position vs. the Plate's own
-##         position+radius, stop input once actually within range) —
-##         robust to exact speed instead of a guessed tick count. The
-##         Player now visibly stands ON the Plate (screenshot-confirmed);
-##         the replaying Echo in Loop 2 lands essentially on top of it too
-##         (screenshot-confirmed) but the Door was not yet confirmed
-##         opening in the last run — either the distance tolerance
-##         (plate.radius * 1.5) is still a touch too loose/tight, or
-##         EchoPlayback's collision-relevant position differs slightly
-##         from its root global_position. Close enough that the next
-##         attempt is a small tolerance tweak, not another architecture
-##         change.
+##         PARTIALLY WORKING, TUNING ABANDONED (by explicit decision, not
+##         an architecture problem). Root cause of the original stall
+##         diagnosed by instrumenting MovementInput directly (not
+##         guessed): the held drag's `_active` flag silently flips to
+##         false once, early (~frame 20-50), via MovementInput._stop()'s
+##         ONE call site — `_notification()` on FOCUS_OUT/PAUSED/
+##         WM_CLOSE_REQUEST — which only l4's shorter early holds happen
+##         to avoid. A single recovery re-press after the stall window
+##         fixes it. Then replaced hand-tuned frame counts entirely with a
+##         live-distance approach (watch player/echo.global_position vs.
+##         the Plate's own position+radius, stop input once actually
+##         within range) — robust to exact speed instead of a guessed
+##         tick count. Result: both the live Player (beat 2) and the
+##         replaying Echo (beat 4) visibly land on the Plate's exact
+##         recorded position (760,600), screenshot-confirmed. The Door
+##         (beat 5) is STILL not confirmed opening after two tolerance
+##         passes (plate.radius * 0.6, then 0.3) — tried and stopped per
+##         explicit direction not to chase pixel precision further. Likely
+##         cause (untested): EchoPlayback's monitorable Area2D shape/
+##         layer may not actually be positioned/sized to match its visual
+##         root at capture time, or the Plate's actor_filter=2 check reads
+##         a body/area type EchoPlayback doesn't present the same way a
+##         live Player CharacterBody2D does — a real question for whoever
+##         next touches Echo/Plate collision layers, NOT something this
+##         driver script should keep guessing at via tolerance numbers.
+##         The first 4 beats (rejection, commit, Echo approach) remain
+##         valid and captured.
 
 const TouchInputSimulator = preload("res://tests/touch_input_helper.gd")
 
@@ -175,7 +182,7 @@ func _run_l10() -> void:
 	TouchInputSimulator.press_and_hold_drag(input, Vector2(500, 500), Vector2(618, 512)) # recovery re-press.
 	for i in 200:
 		await physics_frame
-		if player.global_position.distance_to(plate.global_position) <= plate.radius * 0.6:
+		if player.global_position.distance_to(plate.global_position) <= plate.radius * 0.3:
 			break
 	TouchInputSimulator.release(input, Vector2(618, 512))
 	for i in 10:
