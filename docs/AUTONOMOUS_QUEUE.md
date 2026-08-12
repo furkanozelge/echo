@@ -10,25 +10,23 @@ production readiness.
 (empty — see NEXT)
 
 ## NEXT
-- Fix the l10 scripted-driver route: still doesn't reach the Plate after
-  3 tuning attempts, root cause not found (not just under-tuned timing —
-  see the honest note in dev_tools/scripted_playthrough_capture.gd).
-  Worth checking whether v3_l10's actual runtime spawn/arena coordinates
-  differ from a plain read of the .tres before guessing pixel offsets
-  again.
-- Once l10 (or another Echo-only level) works: extend to the true
-  ~13-beat core storyboard. The working l4 route (7 beats, commit
-  887ceb8) already proves the tool and the core fantasy end-to-end —
-  this is refinement, not a blocker.
-- Echo-crossing-MovingObstacle capture: achievable with the driver now,
-  not yet attempted.
+- l10 route final tuning: Player now stands on the Echo-only Plate and
+  the replaying Echo lands essentially on top of it too (both
+  screenshot-confirmed), but the Door wasn't confirmed opening in the
+  last run — likely a small distance-tolerance tweak
+  (`plate.radius * 1.5` in the Echo-approach check), not an architecture
+  problem. See dev_tools/scripted_playthrough_capture.gd's doc comment.
+- Once l10 fully works: extend to the true ~13-beat core storyboard.
+  The working l4 route (7 beats, commit 887ceb8) already proves the
+  tool and the core fantasy end-to-end — this is refinement.
+- Echo-crossing-MovingObstacle capture: achievable with the driver now
+  (the live-distance pattern generalizes), not yet attempted.
 - Router+Sync or Router+OneWay: a third router level only if a genuinely
-  new thought turns up (router1=live-held Plate, router2=delayed Sensor
-  — don't force a third variant just to hit a number).
+  new thought turns up — don't force a third variant just to hit a number.
 
 ## LATER
 - Difficulty metadata pass on the existing 26-level campaign (currently
-  only the 13 V5 levels are rated).
+  only the 14 V5 levels are rated).
 - Campaign curation pass (V5 candidates vs. existing 26) — do once V5
   candidate pool and visual language are both far enough along that
   curation decisions won't be immediately invalidated by further redesign.
@@ -45,16 +43,28 @@ production readiness.
 
 ## CORRECTED FINDINGS LOG (read before re-litigating these)
 - Level Select card states: earlier reported as "no completed/current/
-  locked distinction" — WRONG, caused by a bad test fixture (placeholder
-  ids that don't match CampaignRegistryFinal's real ids). Re-verified
-  correct: the design already has three clearly distinct states. No
-  redesign needed.
+  locked distinction" — WRONG, caused by a bad test fixture. Re-verified
+  correct: three clearly distinct states already exist. No redesign
+  needed.
 - CausalLink pulse color: DESIGN.md's first draft claimed the pulse uses
-  the source's own family color. Checked causal_link.gd directly before
-  committing — it's actually a fixed amber regardless of source. Fixed
-  before commit, not after.
+  the source's own family color — checked causal_link.gd directly before
+  committing and found it's actually a fixed amber. Fixed before commit.
 
-## DONE THIS CONTINUOUS-MODE SESSION (summary; see git log 090f195..7a87c1f for detail)
+## GDSCRIPT GOTCHAS FOUND THIS SESSION (real, non-obvious, worth remembering)
+- Lambdas capture local PRIMITIVES (bool/int) by value, not reference —
+  reassigning a captured bool inside a lambda never propagates out.
+  Arrays/Dictionaries work because they're reference types. See
+  tests/test_temporal_router.gd's comment.
+- A typed local variable (or `is ClassName` check) referencing a global
+  class that itself references an autoload (e.g. PressurePlate/Door,
+  which call GameAudio) forces Godot to eagerly compile that class at
+  the REFERENCING script's own parse time — fatal if that script is
+  itself a `--script` entry point run before autoloads are registered.
+  Fix: compare `node.get_script().resource_path` instead of using typed
+  vars/`is` for those specific classes in standalone dev scripts. See
+  dev_tools/scripted_playthrough_capture.gd's comment.
+
+## DONE THIS CONTINUOUS-MODE SESSION (summary; see git log 090f195..29c0df1 for detail)
 - V5 candidate pool: 9 -> 14 levels (v5_sync4, v5_si4, v5_ea5,
   v5_router1, v5_router2 — each a genuinely distinct temporal thought).
 - Temporal Router: re-evaluated from REJECT-for-now to accepted, then
@@ -64,10 +74,11 @@ production readiness.
 - Real bugs found and fixed: `_add_causal_link` assumed a single generic
   `activated` signal (now takes an optional signal-name param); a
   GDScript lambda-capture-by-value gotcha that silently broke two
-  first-draft tests (documented in tests/test_temporal_router.gd);
-  Pause overlay's secondary buttons were nearly illegible against an
-  unstyled default-gray panel (fixed with an explicit Palette.SURFACE
-  stylebox).
+  first-draft tests; Pause overlay's secondary buttons were nearly
+  illegible against an unstyled default-gray panel (fixed with an
+  explicit Palette.SURFACE stylebox); a MovementInput._active stall
+  traced to a one-time `_notification()` call, fixed with a recovery
+  re-press; a class-eager-compile gotcha in dev scripts.
 - Hazard family, CyclingWall, MovingObstacle, Door 3-condition stress
   case, CausalLink for every new source, CampaignComplete: all
   re-verified via real screenshots (not code review) — held up, no
@@ -75,12 +86,13 @@ production readiness.
 - Built the scripted gameplay driver (dev_tools/scripted_playthrough_
   capture.gd) — resolves the storyboard blocker deferred across
   multiple prior sessions. Verified end-to-end on l4_first_cooperation:
-  7 real story beats, genuine level completion.
+  7 real story beats, genuine level completion. Second route (l10,
+  Echo-only Plate) mostly working, final door-open confirmation pending.
 - Formalized the World Material Language in DESIGN.md (grepped from
-  real code, not invented).
+  real code, not invented; one factual claim self-caught and fixed
+  before commit).
 - `LevelDivider.gap_center_x_offset` (additive, default 0.0).
 - Home screen primary button: faceted corner nod to the Player token.
 - New dev tool: `dev_tools/screenshot_ui_capture.gd` for controller-fed
   UI screens.
-- Full suite: 240/240 clean as of commit 3c26590 (docs commit 7a87c1f
-  after that didn't touch gameplay code).
+- Full suite: 240/240 clean as of commit 29c0df1.
