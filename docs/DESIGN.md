@@ -99,6 +99,77 @@ and TimedWindow remain self-contained gates with no separate Door to link
 to, so the existing generalization was judged sufficient rather than
 forced onto mechanics where it doesn't structurally apply.
 
+## World Material Language (V5.1 — formalized, not new design)
+
+This is a naming pass over color choices that already exist consistently
+across the codebase — grepped from the actual `_COLOR` consts in every
+world-object script, not invented. Nothing here changes a visual; it's
+the vocabulary for judging whether a *future* object's color choice
+belongs to an existing family or is drifting into "random per-mechanic
+styling" (the thing V5.1's brief explicitly asked to avoid).
+
+**STATIC WORLD** — ink `#282419` (`Palette.WALL`). Room walls, and
+MovingObstacle's solid body/trail. Never interactive, never changes
+state. If a Player can't ever pass through it and it isn't lethal, it's
+this color.
+
+**CONDITION/TIME-CONTROLLED WORLD** — wood-brown `#9C7E53` (closed) +
+amber `#D98E4C` (edge/open-adjacent), the exact pair `Door`,
+`CyclingWall`, and the physical gates on `TimedSensorGate`/
+`TimedWindowGate` all use. One shared visual family for "a barrier that
+opens because *something* — occupancy, a toggle, a timer, a delayed
+crossing — currently says so," regardless of what that something is.
+The gate itself never encodes *why* it's open; that's the trigger's job
+(see INPUT below) and CausalLink's job (the line between them).
+
+**INPUT — occupancy family** — amber `#D98E4C` (`Palette.INTERACTIVE`).
+PressurePlate. A trigger whose state is simple physical presence: on
+while occupied by an allowed actor, off the instant it isn't. No memory,
+no timer.
+
+**INPUT — state/event family** — cobalt `#32699F` (`Palette.STATE_ACCENT`).
+ToggleSwitch, TimedWindowGate's pad, TimedSensorGate's threshold. A
+trigger whose state is NOT simple occupancy — it flips and holds
+(Toggle), or it's a time-bounded window (Window), or it fires on a
+crossing EVENT with a delayed consequence (Sensor). The shared hue is
+deliberate: all three ask the player to reason about *when*, not just
+*where*, in a way Plate doesn't.
+
+Every trigger, in both families, uses the same muted tan `#8A8171`
+(`Palette.TEXT_MUTED`) for its own "currently inactive/empty" state —
+one universal "nothing here yet" color across the whole game, never
+reused for anything else.
+
+**TEMPORAL — actor family**. Deep indigo `#232942` (`Palette.PLAYER`)
+for the live Player; the same hue at reduced opacity with a
+double-contour outline for Echoes (age communicated by dropping to a
+single contour). `ActorMark` (`presentation/actor_mark.gd`) is the
+one shared component for "this object only accepts Player" /
+"...only accepts Echo" / "...accepts either" — every actor-filtered
+trigger (Plate, Sensor, Sync, Router) draws its filter through it
+rather than inventing its own mark.
+
+**HAZARD** — coral `#D1524A` (`Palette.HAZARD`). TimedLaser, MovingLaser,
+RotatingHazard. Always paired with a faint version of itself as the
+"reference/danger-zone" element (SAFE line, travel trail, sweep-hint
+ring) when not immediately lethal — a hazard is never just suddenly
+solid coral with no warning shape.
+
+**DESTINATION / RESOLUTION** — green `#3F7A5C` (`Palette.SUCCESS`). Exit,
+and the "something resolved" pulse/flash family (EchoAnchor's settle,
+SyncNode's resolve ring, mastery/completion text). Never used for an
+in-progress or reversible state — only for "this is now settled."
+
+**CausalLink** (`presentation/causal_link.gd`) is not itself a material
+family — it's a faint always-visible ink line (`LINE_COLOR`, same hue as
+walls at low alpha) between any trigger and the target it gates, with a
+short bright pulse that travels the line on activation. The pulse itself
+is a fixed amber (`PULSE_COLOR`, matching the INTERACTIVE/edge color
+above) regardless of which family the source belongs to — it marks
+"a causal signal is moving," not "which family caused it." What tells
+the player *why* is the trigger's own color at the line's start, not the
+pulse.
+
 ## V5 — Causal Language + Actor Feedback (candidate, first slice)
 
 **Also a candidate, not approved.** This is the first slice of a much
