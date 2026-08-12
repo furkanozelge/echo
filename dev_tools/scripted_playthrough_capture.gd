@@ -13,13 +13,26 @@ extends SceneTree
 ##
 ## Usage (must run WITHOUT --headless — see screenshot_capture.gd's own
 ## note on why):
-##   godot --path . --script dev_tools/scripted_playthrough_capture.gd -- <out_dir>
+##   godot --path . --script dev_tools/scripted_playthrough_capture.gd -- <out_dir> [route]
 ##
-## Hardcoded to res://levels/scenes/l4_first_cooperation.tscn: spawn(300,650),
-## Plate(760,700) gates Door0(divider y=1050), Exit(540,1500). Chosen because
-## it is the smallest level that exercises the full core loop (Player action
-## -> committed Echo -> Echo's frozen action -> live Player uses the
-## consequence -> Exit) with nothing else competing for attention.
+## route: "l4" (default) or "l10".
+##   l4  = res://levels/scenes/l4_first_cooperation.tscn. ANY-actor Plate.
+##         Full loop: Player action -> committed Echo -> Echo holds the
+##         Plate -> live Player takes a different route through the now-
+##         open Door -> Exit. Verified to reach genuine level completion.
+##   l10 = res://levels/scenes_v3/v3_l10_undo_echo.tscn. ECHO-ONLY Plate
+##         (actor_filter=2) — intended to capture the beats l4 cannot: an
+##         Echo-specific interaction actually accepting the Echo, and the
+##         causal pulse/Door response that follows.
+##         NOT YET WORKING — three tuning attempts (see git history) all
+##         left the Player short of the Plate for reasons not yet root-
+##         caused (the same press/drag/frame-count math that reliably
+##         reaches l4's Plate does not reach this one; investigate
+##         whether v3_l10's spawn/arena coordinates actually differ from
+##         a plain read of the .tres, e.g. via SafeAreaRoot or a camera
+##         transform, rather than continuing to guess pixel offsets
+##         blind). Left in as real starting infrastructure for whoever
+##         picks this up next, not deleted.
 
 const TouchInputSimulator = preload("res://tests/touch_input_helper.gd")
 
@@ -29,12 +42,23 @@ var _frame_num: int = 0
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 1:
-		push_error("Usage: scripted_playthrough_capture.gd -- <out_dir>")
+		push_error("Usage: scripted_playthrough_capture.gd -- <out_dir> [route]")
 		quit(1)
 		return
 	_out_dir = args[0]
+	var route: String = args[1] if args.size() > 1 else "l4"
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 
+	match route:
+		"l10":
+			await _run_l10()
+		_:
+			await _run_l4()
+
+	print("Done. %d frames captured to %s" % [_frame_num, _out_dir])
+	quit(0)
+
+func _run_l4() -> void:
 	var scene: PackedScene = load("res://levels/scenes/l4_first_cooperation.tscn")
 	var level: Node = scene.instantiate()
 	root.add_child(level)
@@ -99,8 +123,49 @@ func _initialize() -> void:
 		await physics_frame
 	await _capture("07_exit_resolves")
 
-	print("Done. %d frames captured to %s" % [_frame_num, _out_dir])
-	quit(0)
+func _run_l10() -> void:
+	var scene: PackedScene = load("res://levels/scenes_v3/v3_l10_undo_echo.tscn")
+	var level: Node = scene.instantiate()
+	root.add_child(level)
+	for i in 10:
+		await process_frame
+
+	await _capture("l10_01_spawn")
+
+	var player: CharacterBody2D = level.get("_player")
+	var input: MovementInput = player.get_node("MovementInput")
+	var session: GameSession = level.get("_session")
+
+	# Beat 2: live Player walks straight at the Plate (760,600) from spawn
+	# (300,450) and stands on it — since it's Echo-only, this should
+	# produce a visible WRONG-ACTOR rejection, not activation.
+	TouchInputSimulator.press_and_hold_drag(input, Vector2(500, 500), Vector2(618, 512))
+	for i in 100:
+		await physics_frame
+	TouchInputSimulator.release(input, Vector2(618, 512))
+	for i in 10:
+		await physics_frame
+	await _capture("l10_02_player_touches_echo_only_plate_rejected")
+
+	# Beat 3: commit the loop right here — the Echo will replay this exact
+	# "walk to the plate, stand on it" path.
+	session.commit_loop()
+	for i in 8:
+		await physics_frame
+	await _capture("l10_03_loop_committed_echo_appears")
+
+	# Beat 4: do nothing with the live Player (fresh at spawn) and just
+	# watch the Echo retrace its path toward the Plate. The Echo takes the
+	# same ~110 physics ticks the live Player took in Loop 1 to get there.
+	for i in 70:
+		await physics_frame
+	await _capture("l10_04_echo_approaches_plate")
+
+	# Beat 5: the Echo reaches the Plate — this time it IS the accepted
+	# actor. Causal pulse should be visible, Door should open.
+	for i in 40:
+		await physics_frame
+	await _capture("l10_05_echo_accepted_causal_pulse_door_opens")
 
 func _capture(name: String) -> void:
 	for i in 3:
