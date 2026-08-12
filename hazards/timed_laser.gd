@@ -26,13 +26,20 @@ enum Phase { SAFE, WARNING, ACTIVE }
 @export var beam_length: float = 900.0
 @export var beam_width: float = 24.0
 
-## Visually a clean timing barrier, not a sci-fi weapon: SAFE is a faint
-## reference line, WARNING adds weight/a restrained pulse, ACTIVE is a
-## solid flat coral bar — no glow, no decorative emitter caps.
+## V6 (visual rebuild): the previous SAFE/WARNING/ACTIVE bar plus 4px end
+## dots read, honestly, as exactly "laser = red line" — the specific
+## anti-pattern this rebuild's brief calls out by name. Kept the same
+## deterministic tick-driven phase logic (untouched, this is presentation
+## only) but gave the beam real endpoints: two solid ink emitter posts
+## (Phase 33/34, "sharp, active, tense... not a neon beam") that the beam
+## visibly runs BETWEEN, so it reads as a barrier mounted to the
+## architecture rather than a floating line. SAFE now nearly disappears
+## (Phase 34: "dormant: almost absent") and ACTIVE gets real weight.
 const ACTIVE_COLOR := Color(0.82, 0.322, 0.29, 0.95) # DESIGN.md hazard #D1524A, exact lethal area.
-const SAFE_COLOR := Color(0.82, 0.322, 0.29, 0.28) # same hue, dimmed: clearly non-lethal.
-const WARNING_COLOR := Color(0.82, 0.322, 0.29, 0.6) # same hue, mid-weight buildup.
-const END_CAP_RADIUS := 4.0
+const SAFE_COLOR := Color(0.82, 0.322, 0.29, 0.14) # dormant — almost absent, not just dimmed.
+const WARNING_COLOR := Color(0.82, 0.322, 0.29, 0.65) # same hue, mid-weight buildup.
+const EMITTER_COLOR := Palette.WALL # posts read as architecture, not part of the hazard's own color family.
+const EMITTER_SIZE := Vector2(14.0, 22.0)
 
 var phase: Phase = Phase.SAFE
 
@@ -89,24 +96,26 @@ func _try_kill() -> void:
 
 func _draw() -> void:
 	var half := Vector2(beam_length, beam_width) / 2.0
-	var end_color: Color
+	_draw_emitter(Vector2(-half.x, 0.0))
+	_draw_emitter(Vector2(half.x, 0.0))
 
 	match phase:
 		Phase.SAFE:
-			# Faint thin reference line only — reads as "off", not a barrier.
-			draw_rect(Rect2(Vector2(-half.x, -2.0), Vector2(beam_length, 4.0)), SAFE_COLOR)
-			end_color = SAFE_COLOR
+			# Almost absent — a hairline reference, not a barrier.
+			draw_rect(Rect2(Vector2(-half.x, -1.5), Vector2(beam_length, 3.0)), SAFE_COLOR)
 		Phase.WARNING:
 			# Building up: restrained pulse in weight, not glow.
 			var pulse := 0.6 + 0.4 * sin(_t * 8.0)
 			var w := beam_width * 0.5
 			draw_rect(Rect2(Vector2(-half.x, -w / 2.0), Vector2(beam_length, w)),
 				Color(WARNING_COLOR.r, WARNING_COLOR.g, WARNING_COLOR.b, WARNING_COLOR.a * pulse))
-			end_color = WARNING_COLOR
 		Phase.ACTIVE:
 			# Solid flat bar — the exact lethal region, no glow band.
 			draw_rect(Rect2(-half, Vector2(beam_length, beam_width)), ACTIVE_COLOR)
-			end_color = ACTIVE_COLOR
 
-	draw_circle(Vector2(-half.x, 0.0), END_CAP_RADIUS, end_color)
-	draw_circle(Vector2(half.x, 0.0), END_CAP_RADIUS, end_color)
+## Two fixed architectural posts the beam runs between — the thing that
+## turns "a red line" into "a barrier mounted between two points."
+## Deliberately drawn in wall ink, not the hazard's own hue: these are the
+## fixed structure; the beam is the part that changes.
+func _draw_emitter(at: Vector2) -> void:
+	draw_rect(Rect2(at - EMITTER_SIZE / 2.0, EMITTER_SIZE), EMITTER_COLOR)

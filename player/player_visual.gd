@@ -87,22 +87,28 @@ func _draw_trail() -> void:
 		var a := lerpf(0.0, 0.16, t)
 		draw_circle(offset, r, Color(color.r, color.g, color.b, a))
 
-## V5 Part C: faceted cut-token pointing along local +X — a sharp nose and
-## a concave notch at the back, all straight edges. Replaces the old
-## rounded teardrop, which read as a soft blob rather than a designed
-## object once actually compared against real world geometry (screenshot
-## review this pass). Still identifiable by silhouette alone, still no
-## literal character/arrow-cursor/spaceship — just a more deliberate,
-## faceted shape. This exact point set is also reused by
-## EchoVisual._body_points() (same DNA) and by PLATE_MOTIF-style
-## actor-cavity marks — keep the three in sync if this ever changes again.
+## V6 (visual rebuild), second pass: the first flat-backed/single-notch
+## revision of this shape had a real, serious problem caught only by
+## actually zooming into a real screenshot at gameplay scale (not by code
+## review) — a sharp symmetric nose plus a flat back reads exactly as a
+## "play"/media chevron, one of a small number of silhouettes this
+## rebuild's own brief explicitly prohibits by name. Fixed by (1)
+## blunting the nose into a short flat facet instead of a single spike —
+## play/media icons are always a clean point, this now is not — and
+## (2) breaking top/bottom symmetry (the two shoulders and the notch
+## position all differ top vs. bottom), which a symmetric arrow can never
+## do. Still directional, still faceted, still no primitive-shape
+## equivalent. Same point set reused by EchoVisual._body_points() (same
+## DNA, different draw treatment) and Exit's resolving core — keep all in
+## sync if this ever changes again.
 func _body_points() -> PackedVector2Array:
 	var r := body_radius
 	return PackedVector2Array([
-		Vector2(r * 1.3, 0.0), # nose
-		Vector2(r * 0.35, r * 0.85), # right shoulder
-		Vector2(-r * 0.15, r * 0.5), # right notch-in
-		Vector2(-r * 0.6, 0.0), # concave back point
-		Vector2(-r * 0.15, -r * 0.5), # left notch-in
-		Vector2(r * 0.35, -r * 0.85), # left shoulder
+		Vector2(r * 0.95, r * 0.28), # nose, upper corner (blunt facet, not a spike)
+		Vector2(r * 0.95, -r * 0.28), # nose, lower corner
+		Vector2(r * 0.25, -r * 0.78), # lower shoulder
+		Vector2(-r * 0.55, -r * 0.6), # lower back corner
+		Vector2(-r * 0.22, 0.0), # carved notch, off-center toward the nose
+		Vector2(-r * 0.55, r * 0.6), # upper back corner
+		Vector2(r * 0.15, r * 0.68), # upper shoulder — deliberately NOT the mirror of the lower one
 	])

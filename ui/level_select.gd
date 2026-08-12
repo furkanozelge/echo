@@ -20,7 +20,7 @@ extends CanvasLayer
 signal level_selected(id: StringName)
 signal home_requested ## V4.1: back to the title/Home screen — Home is now the root screen, not this one.
 
-const CARD_SIZE := Vector2(64, 64)
+const CARD_SIZE := Vector2(64, 80)
 
 @onready var _sections: VBoxContainer = $SafeAreaRoot/Scroll/VBox/Sections
 @onready var _home_button: Button = $SafeAreaRoot/Scroll/VBox/HomeButton
@@ -59,48 +59,49 @@ func _rebuild() -> void:
 			_sections.add_child(grid)
 		grid.add_child(_make_card(id, i + 1))
 
-func _make_card(id: StringName, number: int) -> Button:
+## V6 (visual rebuild): replaces the old numbered rounded-rect-with-
+## border-color button (read as a settings/dashboard grid in this pass's
+## BEFORE audit — the single worst offender found) with the game's own
+## token silhouette (see ui/level_token.gd) plus a small quiet caption
+## number underneath for orientation. State is now communicated by SHAPE
+## FILL (hollow/indigo/green), matching how Player/Echo/Exit already
+## communicate state elsewhere, not by button chrome.
+const TOKEN_SIZE := Vector2(48, 48)
+
+func _make_card(id: StringName, number: int) -> Control:
 	var unlocked := _progress.is_unlocked(id)
 	var completed := _progress.is_completed(id)
 
 	var button := Button.new()
 	button.custom_minimum_size = CARD_SIZE
-	# NOT flat: flat=true suppressed the custom stylebox overrides below
-	# entirely when this was screenshotted — the whole point of a "card"
-	# state (locked/available/completed as a distinct filled/outlined
-	# shape, not just font color) depends on the stylebox actually drawing.
-	button.flat = false
-	button.text = str(number)
+	button.flat = true
+	button.text = ""
 	button.disabled = not unlocked
-	button.add_theme_font_size_override("font_size", 20)
+	button.focus_mode = Control.FOCUS_ALL
 
-	var style := StyleBoxFlat.new()
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_left = 12
-	style.corner_radius_bottom_right = 12
-	# Alpha values tuned for visibility at real screen size, not just in
-	# isolation — an earlier pass at lower alpha rendered as plain text
-	# with no visible card at all once actually screenshotted.
+	var token := Control.new()
+	token.set_script(preload("res://ui/level_token.gd"))
+	token.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	token.custom_minimum_size = TOKEN_SIZE
+	token.size = TOKEN_SIZE
+	token.position = (CARD_SIZE - TOKEN_SIZE) / 2.0 - Vector2(0, 8)
 	if completed:
-		style.bg_color = Color(Palette.SUCCESS.r, Palette.SUCCESS.g, Palette.SUCCESS.b, 0.14)
-		style.border_color = Color(Palette.SUCCESS.r, Palette.SUCCESS.g, Palette.SUCCESS.b, 0.9)
-		button.add_theme_color_override("font_color", Palette.SUCCESS)
+		token.state = 2 # LevelToken.State.COMPLETED
 	elif unlocked:
-		style.bg_color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.06)
-		style.border_color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.85)
-		button.add_theme_color_override("font_color", Palette.TEXT_PRIMARY)
+		token.state = 1 # LevelToken.State.AVAILABLE
 	else:
-		style.bg_color = Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.03)
-		style.border_color = Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.22)
-		button.add_theme_color_override("font_disabled_color", Palette.TEXT_MUTED)
-	style.border_width_left = 3
-	style.border_width_top = 3
-	style.border_width_right = 3
-	style.border_width_bottom = 3
-	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("disabled", style)
-	button.add_theme_stylebox_override("hover", style)
+		token.state = 0 # LevelToken.State.LOCKED
+	button.add_child(token)
+
+	var caption := Label.new()
+	caption.text = str(number)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 12)
+	caption.add_theme_color_override("font_color", Palette.TEXT_MUTED if unlocked else Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.5))
+	caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	caption.position.y = CARD_SIZE.y - 18
+	button.add_child(caption)
 
 	if unlocked:
 		button.pressed.connect(level_selected.emit.bind(id))

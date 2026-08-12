@@ -13,7 +13,15 @@ extends StaticBody2D
 
 @export var size: Vector2 = Vector2(200, 40)
 
-const CLOSED_COLOR := Color(0.612, 0.494, 0.325) # darker shade of the interactive accent family.
+## V6 (visual rebuild): CLOSED_COLOR was a mid-value warm brown that read
+## as the single brightest mass on almost every board in this pass's
+## BEFORE contact sheet — a Door should read as "architecture, temporarily
+## interrupted" (Phase 26), not as the most visually dominant object in
+## the room, ahead of the Player. Pulled it much closer to WALL's own ink
+## value so a closed Door recedes into the structure; EDGE_COLOR (the
+## brighter interactive accent) now carries the ENTIRE "this is special"
+## signal on its own, as a thin line, rather than filling the whole panel.
+const CLOSED_COLOR := Color(0.235, 0.196, 0.145) # near-wall ink, warmed slightly — architecture, not a mechanic.
 const EDGE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
 const SOCKET_COLOR := Color(0.157, 0.137, 0.114, 0.35) # V5: faint ink notch at the resting socket — "this panel goes IN somewhere," not just fades away.
 const SLOT_FILLED_COLOR := Color(0.851, 0.557, 0.298) # matches EDGE_COLOR.

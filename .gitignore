@@ -16,3 +16,5 @@ builds/
 
 # Dev-only internal viewport captures (see dev_tools/screenshot_capture.gd) — throwaway, not source.
 dev_tools/screenshots/
+dev_tools/design_before/
+dev_tools/design_after_*/

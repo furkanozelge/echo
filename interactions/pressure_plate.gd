@@ -125,12 +125,16 @@ func _play_press_response() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "_press_scale", 1.0, PRESS_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-## V5 Part H: a rounded-diamond pad instead of a plain circle — "circle on
-## floor" read too generic once compared against Toggle (circle+bar) and
-## Sensor (circle+X) side by side, all three sharing the same base
-## silhouette with only their center glyph differing. A tile shape gives
-## Plate its own family identity: PRESSABLE TILE, not "a circle that
-## happens to be the pressure one."
+## V6 (visual rebuild): a recessed SQUARE slab, not a rotated diamond.
+## The V5 "rounded-diamond tile" shared its silhouette family with the
+## Player/Echo token (also diamond-derived) closely enough that a
+## thumbnail-scale audit this pass read Plate as "a smaller, fainter
+## Echo," not its own object — exactly the "nearly identical silhouettes"
+## failure mode this rebuild exists to fix. An axis-aligned square with
+## clipped corners reads as a floor fixture (Phase 20: "recess in floor")
+## specifically BECAUSE it does not share the Player family's diagonal,
+## pointed geometry — the eye can tell "world fixture" from "actor" by
+## shape alone before ever reading color or motif.
 func _draw() -> void:
 	var pts := _tile_points(radius * _press_scale)
 	if is_active:
@@ -146,15 +150,16 @@ func _draw() -> void:
 		draw_polyline(closed, INACTIVE_RING_COLOR, 2.5, true)
 	_draw_actor_mark()
 
-## Rounded diamond: a square rotated 45deg with the corners cut back
-## slightly — reads as a tile/pad, not a raw square or a circle.
+## Axis-aligned square with clipped corners — a recessed floor slab, not
+## a rotated diamond. `r` is the half-extent (same scale contract the
+## caller already uses for the diamond it replaces).
 func _tile_points(r: float) -> PackedVector2Array:
-	var cut := r * 0.32
+	var s := r * 0.82 # slightly smaller than the diamond's reach so it still fits the same footprint.
+	var cut := s * 0.28
 	return PackedVector2Array([
-		Vector2(0, -r), Vector2(cut, -r + cut),
-		Vector2(r, 0), Vector2(r - cut, cut),
-		Vector2(0, r), Vector2(-cut, r - cut),
-		Vector2(-r, 0), Vector2(-r + cut, -cut),
+		Vector2(-s + cut, -s), Vector2(s - cut, -s), Vector2(s, -s + cut),
+		Vector2(s, s - cut), Vector2(s - cut, s), Vector2(-s + cut, s),
+		Vector2(-s, s - cut), Vector2(-s, -s + cut),
 	])
 
 ## V5.1 Part 2: delegates to the shared ActorMark component instead of a

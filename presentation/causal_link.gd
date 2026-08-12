@@ -8,13 +8,20 @@ extends Node2D
 ## target Door's position, from LevelDefinition's controls_door_indices)
 ## and never influences DataLevelRunner's own AND/OR gate logic in any way.
 ##
-## Policy (Phase 41): faint always, short bright pulse on activation —
-## chosen over "always bright" (clutter) or "hidden until activation"
-## (a player would never notice the relationship exists at all). A very
-## faint always-visible line is enough to answer "is there a connection
-## here?" without competing with gameplay-critical geometry.
+## V6 policy revision (visual rebuild, Phase 29/73): previously drew a
+## faint always-visible line between every trigger and its target. Once
+## reviewed at thumbnail scale against real screenshots, that line was the
+## one thing on several boards that read as "engineering schematic" — a
+## thin diagonal line cutting across empty space toward nothing else. The
+## brief's own Direction C ("interactions expressed by alignment and
+## movement, almost no decorative color") and explicit permission to
+## remove presentation aids that hurt the design (Phase 73) apply
+## directly. Pulse-only now: causality is communicated by WHEN things
+## react to each other (input motion -> transfer -> output motion), not
+## by a permanent wire. The relationship still exists in silence; it
+## announces itself only at the moment it actually fires.
 
-const LINE_COLOR := Color(0.157, 0.137, 0.114, 0.1) # same ink as walls, very faint.
+const LINE_COLOR := Color(0.157, 0.137, 0.114, 0.1) # kept only for a possible future reduced-motion fallback; unused by _draw() below.
 const PULSE_COLOR := Color(0.851, 0.557, 0.298, 0.95) # DESIGN.md interactive accent.
 const PULSE_DURATION := 0.22 # Phase 34 "causal transfer" timing family.
 const PULSE_RADIUS := 6.0
@@ -48,7 +55,6 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	draw_line(from_point, to_point, LINE_COLOR, 2.0)
 	if _pulse_t >= 0.0:
 		var t := clampf(_pulse_t / PULSE_DURATION, 0.0, 1.0)
 		var p := from_point.lerp(to_point, t)
