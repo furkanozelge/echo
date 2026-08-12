@@ -171,6 +171,69 @@ the first aha land), L9-10 (does Sensor's delayed reaction read as
 sensible or confusing), L15 (does the routing capstone feel dense or
 rich), L26 (does the final capstone feel like a worthy close).
 
+### V5 Candidate Pool vs. Final Campaign (curation recommendation — NOT wired in yet)
+The V5/V5.1 sessions built 14 levels across 4 new mechanic families —
+Echo Anchor (`v5_ea1-5`), Signal Inverter (`v5_si1-4`), Sync Node
+(`v5_sync1-4`), Temporal Router (`v5_router1-2`) — all reachable today via
+the dev-only Prototype Select (F7, `CampaignRegistryV3`), none in the
+mandatory `CampaignRegistryFinal` path. This section is the same kind of
+curation pass Cuts and Why did for the original 38-level pool, applied to
+these 14 against the difficulty metadata added this session.
+
+**Central thought per family** (each genuinely distinct, per BACKLOG.md's
+paper evaluation): Anchor = *where* a recording ends, not just that it
+existed; Inverter = a Door that wants absence, not presence; Sync = Player
+and Echo arriving together, not in sequence; Router = a live decision now
+that a later signal inherits.
+
+**Strongest single representative per family** (the level to promote
+first if/when this gets wired in — same "pick the sharpest teaching
+moment, not every variant" logic as the original selection pass):
+- `v5_ea1` (reasoning 2, execution 1, depth 2) — cleanest possible "ends
+  inside" statement, no second mechanic competing for attention.
+- `v5_si1` (reasoning 2, execution 1, depth 1) — the inversion read in
+  isolation, lowest execution cost in the whole V5 pool.
+- `v5_sync1` (reasoning 3, execution 2, depth 3) — intro-tier by the V5
+  batch's own naming convention, but note it's already denser than either
+  Anchor or Inverter's intro — consistent with BACKLOG.md's own caution
+  that Sync risks skewing execution/reflex-heavy and belongs mid-late
+  campaign, not early.
+- `v5_router1` (reasoning 4, execution 2, depth 4) — by far the highest
+  temporal_depth in the entire rated pool (26 + 14 = 40 levels); this is
+  advanced-tier content even as an "intro," never a candidate for an
+  early chapter.
+
+**Recommendation: do not merge into `CampaignRegistryFinal` this pass.**
+Two independent reasons, both already on record rather than newly
+invented for this writeup:
+1. `docs/AUTONOMOUS_QUEUE.md`'s own HUMAN VALIDATION PENDING list already
+   flags "Sync/Anchor/Inverter/Sensor/Router rule-learnability from
+   layout alone" as unconfirmed. Splicing new mechanics into the
+   *mandatory* path changes every future player's first-time
+   comprehension experience — exactly the kind of human-only gate
+   CLAUDE.md says must never be faked, and the existing 26-level campaign
+   has not yet had that gate cleared either (see Human Playtest Priority
+   above). Wiring in unvalidated content ahead of validating the
+   existing content would compound the open risk, not reduce it.
+2. Difficulty math: the current campaign has zero levels above
+   temporal_depth 3 area outside the deliberate final capstone
+   (`v3_l24`, depth 4). `v5_router1`/`v5_router2` (depth 4) and
+   `v5_sync4` (depth 4) are already at or past that ceiling as "intro"
+   material for their own families — they read as end-of-campaign or
+   optional/advanced content, not as insertable mid-campaign levels,
+   without a real pacing redesign this pass didn't attempt.
+
+**If/when promotion is approved:** treat this exactly like the existing
+12-level optional/advanced bucket — the 14 V5 levels are already fully
+playable and already non-mandatory, so no further action is needed to
+keep them "cut but not lost." A future **Chapter 7 — NEW SIGNALS**
+(working title) built from `v5_ea1`, `v5_si1`, and `v5_sync1` as the
+three intro-tier picks, with the remaining 11 combo/capstone levels
+following the same "earn a slot or stay optional" scrutiny the original
+12-level cut list applied, is the shape a future promotion pass should
+take — but that pass needs its own human validation first, not a
+carried-over assumption from this one.
+
 ---
 
 # ECHO LOOP — Campaign v2 (Product Reboot) + Campaign v3 (Prototype Pool)
