@@ -70,6 +70,8 @@ func _initialize() -> void:
 	match route:
 		"l10":
 			await _run_l10()
+		"l17":
+			await _run_l17()
 		_:
 			await _run_l4()
 
@@ -221,6 +223,76 @@ func _run_l10() -> void:
 			if door.is_open:
 				break
 	await _capture("l10_05_echo_accepted_causal_pulse_door_opens")
+
+## l17 = res://levels/scenes_v3/v3_l17_movingobstacle_intro.tscn. Not a
+## cooperation puzzle (no plate/door) — this route exists to put a real
+## screenshot behind an already-documented invariant: MovingObstacle.gd's
+## own doc comment says the obstacle's position is a pure function of
+## tick, so a committed Echo's recorded position at tick T can never
+## visually contradict where the obstacle currently is when that Echo
+## replays. Beat 1: live Player dodges it for real (waits for the gap,
+## crosses). Beat 2: commit. Beat 3: do nothing and watch the replaying
+## Echo cross the same corridor at the same ticks — it should read as
+## exactly as safe as the live crossing did, never snagging or fighting
+## the obstacle's current position.
+func _run_l17() -> void:
+	var scene: PackedScene = load("res://levels/scenes_v3/v3_l17_movingobstacle_intro.tscn")
+	var level: Node = scene.instantiate()
+	root.add_child(level)
+	for i in 10:
+		await process_frame
+
+	await _capture("l17_01_spawn")
+
+	var player: CharacterBody2D = level.get("_player")
+	var input: MovementInput = player.get_node("MovementInput")
+	var session: GameSession = level.get("_session")
+	var obstacle: Node = null
+	for child in level.get_children():
+		if child.get_script() != null and child.get_script().resource_path.ends_with("moving_obstacle.gd"):
+			obstacle = child
+
+	# Beat 2: wait for the obstacle to clear the player's straight-down
+	# corridor (both centered on x=540), then dash through. Live-distance
+	# driven, same pattern as l10 — robust to exact obstacle speed/phase
+	# rather than a guessed tick count.
+	for i in 300:
+		await physics_frame
+		if absf(obstacle.global_position.x - player.global_position.x) > 160.0:
+			break
+	TouchInputSimulator.press_and_hold_drag(input, Vector2(500, 500), Vector2(500, 640))
+	for i in 90:
+		await physics_frame
+		if player.global_position.y >= 900.0:
+			break
+	TouchInputSimulator.release(input, Vector2(500, 640))
+	for i in 10:
+		await physics_frame
+	await _capture("l17_02_player_crossed_live")
+
+	# Beat 3: commit right here — the Echo will replay "wait, then dash
+	# through the corridor" at the exact same ticks.
+	session.commit_loop()
+	for i in 8:
+		await physics_frame
+	await _capture("l17_03_loop_committed_echo_appears")
+
+	# Beat 4: do nothing with the live Player and watch the Echo retrace
+	# its crossing. Capture the moment it's nearest the obstacle's current
+	# footprint — the interesting frame for the invariant this route exists
+	# to document.
+	var echoes: Array = level.get("_echoes")
+	var echo: Node = echoes[0] if echoes.size() > 0 else null
+	if echo != null and obstacle != null:
+		var closest := INF
+		for i in 400:
+			await physics_frame
+			var d: float = echo.global_position.distance_to(obstacle.global_position)
+			if d < closest:
+				closest = d
+			elif d > closest + 40.0: # past the closest approach — stop.
+				break
+	await _capture("l17_04_echo_crosses_near_obstacle")
 
 func _capture(name: String) -> void:
 	for i in 3:
