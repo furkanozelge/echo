@@ -10,16 +10,20 @@ production readiness.
 (empty — see NEXT)
 
 ## NEXT
-- Campaign curation pass (V5 candidates vs. existing 26): both
-  prerequisites are now done (V5 visual language formalized in
-  DESIGN.md's World Material Language section; all 26 live levels now
-  have difficulty metadata to curate against). Decide which of the 14
-  V5 candidates (Echo Anchor/Inverter/Sync/Router families) are worth
-  promoting into the campaign, and where.
+- Campaign curation pass: DONE as a written recommendation (see
+  docs/CAMPAIGN.md's "V5 Candidate Pool vs. Final Campaign" section) —
+  explicitly NOT wired into CampaignRegistryFinal, since V5
+  rule-learnability is still human-validation-pending and the existing
+  26-level campaign hasn't cleared that gate either. Actually promoting
+  content is a future pass gated on human playtest, not autonomous work.
+- Mobile/production readiness re-check (P9): last real pass was earlier
+  this project's history (STATUS.md/ROADMAP.md); worth a fresh look now
+  that V5.1 has added real new node types (Router, Sync, Anchor,
+  Inverter) since that check — do they introduce any new per-frame cost
+  or export-readiness risk? Read docs/ROADMAP.md's current section first.
 - Echo-crossing-MovingObstacle storyboard capture: achievable with the
-  scripted driver's live-distance pattern, not yet attempted. Lower
-  priority than curation — it's a docs/screenshot exercise, not
-  gameplay or content.
+  scripted driver's live-distance pattern, not yet attempted. Low
+  priority — a docs/screenshot exercise, not gameplay or content.
 - Router+Sync or Router+OneWay: a third router level only if a genuinely
   new thought turns up — don't force a third variant just to hit a number.
 
@@ -28,6 +32,10 @@ production readiness.
   passes per explicit direction (see DONE THIS SESSION below) — the dev
   tool itself, not gameplay, is the remaining gap. Not worth further
   time unless someone wants the full 5-beat l10 storyboard specifically.
+- V5 Chapter 7 promotion pass ("NEW SIGNALS", working title, per
+  docs/CAMPAIGN.md): blocked on human playtest validation of both the
+  existing campaign AND the V5 mechanics' rule-learnability. Not
+  autonomous work — flagged for the user.
 
 ## BLOCKED
 - Nothing hard-blocked. Human playtest (fun/readability/feel) remains open
