@@ -24,23 +24,26 @@ extends SceneTree
 ##         (actor_filter=2) — intended to capture the beats l4 cannot: an
 ##         Echo-specific interaction actually accepting the Echo, and the
 ##         causal pulse/Door response that follows.
-##         NOT YET WORKING — root cause now actually diagnosed (not just
-##         guessed): spawn_position/player.global_position match the
-##         .tres exactly (300,450), so it is NOT a coordinate mismatch.
-##         Instrumented MovementInput directly and found `_active` flips
-##         to false partway through the held drag — around frame 20-50 of
-##         a still-held press, with no `release()` ever called — stopping
-##         the Player at roughly (561,477), well short of the Plate at
-##         (760,600). This does NOT happen on l4's route (holds up to 78
-##         frames fine). MovementInput._stop() only has one call site
-##         (`_notification` on FOCUS_OUT/PAUSED/WM_CLOSE_REQUEST), which
-##         should fire identically across scenes if it fires at all — so
-##         either something in v3_l10 specifically triggers one of those
-##         notifications (unlikely, but unconfirmed), or `_active` is
-##         being cleared through some path not yet found. Next step:
-##         connect to MovementInput's own signals/notification handler
-##         directly (not just poll `_active` after the fact) to catch the
-##         exact tick and call site where it flips.
+##         MOSTLY WORKING. Root cause of the original stall diagnosed by
+##         instrumenting MovementInput directly (not guessed): the held
+##         drag's `_active` flag silently flips to false once, early
+##         (~frame 20-50), via MovementInput._stop()'s ONE call site —
+##         `_notification()` on FOCUS_OUT/PAUSED/WM_CLOSE_REQUEST — which
+##         only l4's shorter early holds happen to avoid. A single
+##         recovery re-press after the stall window fixes it. Then
+##         replaced hand-tuned frame counts entirely with a live-distance
+##         approach (watch player/echo.global_position vs. the Plate's own
+##         position+radius, stop input once actually within range) —
+##         robust to exact speed instead of a guessed tick count. The
+##         Player now visibly stands ON the Plate (screenshot-confirmed);
+##         the replaying Echo in Loop 2 lands essentially on top of it too
+##         (screenshot-confirmed) but the Door was not yet confirmed
+##         opening in the last run — either the distance tolerance
+##         (plate.radius * 1.5) is still a touch too loose/tight, or
+##         EchoPlayback's collision-relevant position differs slightly
+##         from its root global_position. Close enough that the next
+##         attempt is a small tolerance tweak, not another architecture
+##         change.
 
 const TouchInputSimulator = preload("res://tests/touch_input_helper.gd")
 
@@ -143,13 +146,37 @@ func _run_l10() -> void:
 	var player: CharacterBody2D = level.get("_player")
 	var input: MovementInput = player.get_node("MovementInput")
 	var session: GameSession = level.get("_session")
+	# Untyped on purpose: a typed PressurePlate/Door/EchoPlayback local
+	# forces Godot to eagerly compile that global class at THIS script's
+	# own parse time, before autoloads are registered as identifiers —
+	# the exact "Identifier not found: GameAudio" compile error hit
+	# earlier with a standalone debug script. `Node` + `.get()`/duck-
+	# typed calls sidesteps it entirely.
+	var plate: Node = null
+	for child in level.get_children():
+		if child.get_script() != null and child.get_script().resource_path.ends_with("pressure_plate.gd"):
+			plate = child
 
 	# Beat 2: live Player walks straight at the Plate (760,600) from spawn
 	# (300,450) and stands on it — since it's Echo-only, this should
 	# produce a visible WRONG-ACTOR rejection, not activation.
+	# Workaround for a diagnosed stall (see the route doc comment above):
+	# MovementInput._active silently flips false once, early (~frame
+	# 20-50) via a `_notification()`-driven _stop() — a single recovery
+	# re-press resumes movement. Rather than guess a fixed frame count to
+	# reach the Plate afterward (four attempts, still landing a few px
+	# short each time — see git history), drive live and watch
+	# player.global_position directly, stopping input once actually
+	# within the Plate's own radius. Robust to exactly how fast the
+	# Player is moving, not to a hand-tuned tick count.
 	TouchInputSimulator.press_and_hold_drag(input, Vector2(500, 500), Vector2(618, 512))
-	for i in 100:
+	for i in 60:
 		await physics_frame
+	TouchInputSimulator.press_and_hold_drag(input, Vector2(500, 500), Vector2(618, 512)) # recovery re-press.
+	for i in 200:
+		await physics_frame
+		if player.global_position.distance_to(plate.global_position) <= plate.radius * 0.6:
+			break
 	TouchInputSimulator.release(input, Vector2(618, 512))
 	for i in 10:
 		await physics_frame
@@ -163,16 +190,29 @@ func _run_l10() -> void:
 	await _capture("l10_03_loop_committed_echo_appears")
 
 	# Beat 4: do nothing with the live Player (fresh at spawn) and just
-	# watch the Echo retrace its path toward the Plate. The Echo takes the
-	# same ~110 physics ticks the live Player took in Loop 1 to get there.
-	for i in 70:
-		await physics_frame
+	# watch the Echo retrace its path toward the Plate. Same live-distance
+	# approach as beat 2 — wait until the Echo is actually getting close,
+	# not a hand-tuned tick count.
+	var echoes: Array = level.get("_echoes")
+	var echo: Node = echoes[0] if echoes.size() > 0 else null
+	if echo != null:
+		for i in 200:
+			await physics_frame
+			if echo.global_position.distance_to(plate.global_position) <= plate.radius * 1.5:
+				break
 	await _capture("l10_04_echo_approaches_plate")
 
 	# Beat 5: the Echo reaches the Plate — this time it IS the accepted
 	# actor. Causal pulse should be visible, Door should open.
-	for i in 40:
-		await physics_frame
+	var door: Node = null
+	for child in level.get_children():
+		if child.get_script() != null and child.get_script().resource_path.ends_with("door.gd"):
+			door = child
+	if echo != null and door != null:
+		for i in 60:
+			await physics_frame
+			if door.is_open:
+				break
 	await _capture("l10_05_echo_accepted_causal_pulse_door_opens")
 
 func _capture(name: String) -> void:
