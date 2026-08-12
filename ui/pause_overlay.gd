@@ -26,20 +26,15 @@ func _ready() -> void:
 	_style_sheet()
 	_style_primary_button()
 
-## V5.1 bug fix: the Sheet PanelContainer never had an explicit background,
-## so it fell back to Godot's default gray panel stylebox — a real,
-## screenshot-confirmed contrast bug, since RestartButton/LevelsButton/
-## SettingsButton use Palette.TEXT_MUTED, a tone tuned to sit on
-## Palette.SURFACE/BACKGROUND, not on that default gray (crushed them to
-## near-illegible). Also happened to be exactly the "default Godot UI"
-## look the project's design direction avoids everywhere else.
+## V6 (visual rebuild): previously an opaque Palette.SURFACE card — a
+## real "quiet interruption" (Phase 55) shouldn't put a white dialog box
+## between the player and their own puzzle board. Now fully transparent:
+## the dimmed Backdrop alone provides the pause read, and the menu is a
+## small typographic column floating directly over the (still faintly
+## visible) level. Content margins kept so the touch targets don't shrink.
 func _style_sheet() -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.SURFACE
-	style.corner_radius_top_left = 18
-	style.corner_radius_top_right = 18
-	style.corner_radius_bottom_left = 18
-	style.corner_radius_bottom_right = 18
+	style.bg_color = Color(0, 0, 0, 0)
 	style.content_margin_left = 20
 	style.content_margin_right = 20
 	style.content_margin_top = 20
