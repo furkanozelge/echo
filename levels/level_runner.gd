@@ -196,6 +196,38 @@ func _spawn_player() -> void:
 	_player.global_position = spawn_position
 	add_child(_player)
 
+## V6 systemic reconstruction (Phase 15/16 "world occupancy" and
+## "negative space composed, not accidental"): previously there was no
+## camera at all — the board rendered at native 1:1 scale regardless of
+## how small it was relative to the viewport, which is the root cause of
+## "tiny objects floating in a giant blank rectangle." This computes a
+## CONTAIN fit (zoom to the tightest ratio that still shows the whole
+## `bounds` rect with `margin` px of breathing room) and centers on it.
+## Pure camera/framing — no topology, no collision, no level geometry
+## changes; explicitly permitted by this pass's own brief.
+## `top_margin` reserves extra space for the fixed HUD bar (loop label +
+## pause icon) at real screen scale — a uniform margin left tall levels'
+## top wall crowding directly under the HUD text once actually verified
+## against a real screenshot (a v3_l12-scale board), not just the
+## smaller canonical scene.
+func _frame_camera(bounds: Rect2, margin: float = 56.0, top_margin: float = 130.0) -> void:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var target_size := bounds.size + Vector2(margin * 2.0, top_margin + margin)
+	var zoom_ratio := maxf(target_size.x / viewport_size.x, target_size.y / viewport_size.y)
+	zoom_ratio = maxf(zoom_ratio, 0.001)
+	# Bias the camera center downward by half the extra top margin (in
+	# WORLD units, i.e. scaled by zoom) so that margin actually lands at
+	# the top of the frame instead of splitting evenly top/bottom.
+	var extra_top_world := (top_margin - margin) * 0.5 * zoom_ratio
+	var camera := Camera2D.new()
+	camera.zoom = Vector2.ONE * zoom_ratio
+	camera.position = bounds.get_center() + Vector2(0, extra_top_world)
+	camera.enabled = true
+	add_child(camera)
+	camera.make_current()
+
 func _add_wall(rect: Rect2) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1 # World
@@ -209,15 +241,12 @@ func _add_wall(rect: Rect2) -> StaticBody2D:
 	collision.shape = shape
 	body.add_child(collision)
 
-	var half := rect.size / 2.0
-	var visual := Polygon2D.new()
-	visual.color = WALL_COLOR
-	visual.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y),
-		Vector2(half.x, -half.y),
-		Vector2(half.x, half.y),
-		Vector2(-half.x, half.y),
-	])
+	# V6 systemic reconstruction: presentation no longer just fills the
+	# collision rect flat — see presentation/wall_visual.gd. The
+	# collision shape above is completely untouched by this.
+	var visual := Node2D.new()
+	visual.set_script(preload("res://presentation/wall_visual.gd"))
+	visual.rect_size = rect.size
 	body.add_child(visual)
 	return body
 

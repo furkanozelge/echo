@@ -6,7 +6,10 @@ extends Node2D
 ## reduced opacity, with a slow, subtle opacity breathing standing in for
 ## "temporal" — no rings, no halo, no pulse animation beyond that.
 
-@export var body_radius: float = 30.0
+## Matches PlayerVisual's new scale (Phase 8/9: same crafted token, scaled
+## consistently) — a smaller Echo next to a bigger Player would read as a
+## different, weaker object rather than "the same self, historically."
+@export var body_radius: float = 44.0
 @export var color: Color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, Palette.ECHO_ALPHA)
 @export var outline_width: float = 2.5
 
@@ -69,6 +72,7 @@ func _draw() -> void:
 	var appear := 1.0 - pow(1.0 - _materialize_t, 3.0)
 	var age := lerpf(AGE_ALPHA_FLOOR, 1.0, age_alpha_scale)
 	var final_alpha := color.a * breathe * appear * age
+	_draw_imprint(final_alpha)
 	var pts := _body_points()
 	if age_alpha_scale >= DOUBLE_CONTOUR_AGE_THRESHOLD:
 		var trace := PackedVector2Array()
@@ -81,6 +85,22 @@ func _draw() -> void:
 	closed.append(pts[0])
 	draw_polyline(closed, Color(color.r, color.g, color.b, final_alpha), outline_width, true)
 	_draw_halo(final_alpha)
+
+## V6 systemic reconstruction (Phase 9/25): "incomplete contact shadow" —
+## a Player casts a real ellipse shadow (see PlayerVisual._draw_shadow);
+## an Echo only leaves a faint, mostly-transparent OUTLINE of that same
+## shadow shape, never a filled one. This is the concrete difference
+## between "solid material, present" and "trace material, historical."
+func _draw_imprint(alpha: float) -> void:
+	var r := Vector2(body_radius * 0.7, body_radius * 0.42)
+	var offset := -VisualMetrics.LIGHT_DIRECTION * (body_radius * 0.2)
+	var pts := PackedVector2Array()
+	var steps := 18
+	for i in steps:
+		var a := TAU * float(i) / float(steps)
+		pts.append(offset + Vector2(cos(a) * r.x, sin(a) * r.y))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(0, 0, 0, alpha * 0.12), 1.2, true)
 
 ## V6 pass 2: a faint dashed ring around the Echo — reads as "a marker
 ## left where this moment happened," reinforcing the temporal-imprint

@@ -118,41 +118,44 @@ func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
 	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)
+	# Lit top edge — same shared light system every wall/token now uses,
+	# so a Door panel reads as the SAME material as the architecture that
+	# holds it, not a separately-lit "mechanic sticker."
+	draw_rect(Rect2(top_left, Vector2(panel_size.x, 2.5)), Color(1.0, 1.0, 1.0, VisualMetrics.ELEVATION_STRUCTURE_HIGHLIGHT_ALPHA))
 	# Thin leading edge — the face the Player actually approaches — reads
 	# as a real gate without a glowing edge treatment.
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
 	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), EDGE_COLOR, 2.0)
 
-## V5 Phase 16-18: requirement-state marks above the door frame. Fades out
-## as the door opens (_open_amount) so it never competes with the
-## panel-retract motion itself.
+## V6 systemic reconstruction (Phase 7): requirement state is now carved
+## INTO the door frame as small inset notches along its top edge, not
+## floating pips hovering above it — "integrate condition state into
+## architecture," not a scoreboard. Each notch is a shallow recess (dark
+## inset, same SOCKET_COLOR-family shading Plate's socket uses) that
+## fills with the interactive accent once satisfied. Fades out as the
+## door opens so it never competes with the panel-retract motion.
 func _draw_condition_marks(half: Vector2) -> void:
 	if _required < 2:
 		return
 	var alpha_scale := 1.0 - _open_amount
 	if alpha_scale <= 0.01:
 		return
-	var y := -half.y - 14.0
+	var y := -half.y + 6.0 # inset into the panel's own top edge, not floating above it.
 	if _is_or:
 		var filled := _satisfied > 0
-		var c := Color(SLOT_FILLED_COLOR.r, SLOT_FILLED_COLOR.g, SLOT_FILLED_COLOR.b, alpha_scale) if filled \
-			else Color(SLOT_EMPTY_COLOR.r, SLOT_EMPTY_COLOR.g, SLOT_EMPTY_COLOR.b, alpha_scale)
-		# One shared diamond acceptance mark, not N slots — OR means "any one is enough."
-		var pts := PackedVector2Array([Vector2(0, y - 6), Vector2(6, y), Vector2(0, y + 6), Vector2(-6, y)])
-		if filled:
-			draw_colored_polygon(pts, c)
-		else:
-			pts.append(pts[0])
-			draw_polyline(pts, c, 2.0, true)
+		_draw_notch(Vector2(0, y), filled, alpha_scale)
 		return
 	var spacing := 16.0
 	var start_x := -spacing * (_required - 1) / 2.0
 	for i in _required:
 		var x := start_x + spacing * i
-		var filled := i < _satisfied
-		var c := Color(SLOT_FILLED_COLOR.r, SLOT_FILLED_COLOR.g, SLOT_FILLED_COLOR.b, alpha_scale) if filled \
-			else Color(SLOT_EMPTY_COLOR.r, SLOT_EMPTY_COLOR.g, SLOT_EMPTY_COLOR.b, alpha_scale)
-		if filled:
-			draw_circle(Vector2(x, y), VisualMetrics.CONDITION_SLOT_RADIUS, c)
-		else:
-			draw_arc(Vector2(x, y), VisualMetrics.CONDITION_SLOT_RADIUS, 0.0, TAU, 16, c, 1.5)
+		_draw_notch(Vector2(x, y), i < _satisfied, alpha_scale)
+
+func _draw_notch(at: Vector2, filled: bool, alpha_scale: float) -> void:
+	var r := VisualMetrics.CONDITION_SLOT_RADIUS
+	var recess := Color(0.0, 0.0, 0.0, 0.18 * alpha_scale)
+	draw_circle(at, r + 1.5, recess) # the carved recess itself, always visible once required >= 2.
+	if filled:
+		draw_circle(at, r, Color(SLOT_FILLED_COLOR.r, SLOT_FILLED_COLOR.g, SLOT_FILLED_COLOR.b, alpha_scale))
+	else:
+		draw_arc(at, r, 0.0, TAU, 16, Color(SLOT_EMPTY_COLOR.r, SLOT_EMPTY_COLOR.g, SLOT_EMPTY_COLOR.b, alpha_scale * 0.7), 1.2)

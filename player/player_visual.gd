@@ -12,14 +12,20 @@ extends Node2D
 ## (#2B2622 vs #282419), a real hierarchy problem once actually compared
 ## side by side rather than in isolation. See presentation/palette.gd.
 
-@export var body_radius: float = 30.0
+## V6 systemic reconstruction (Phase 8: "Player must be much stronger"):
+## 30px read as "a small dark blob" once actually judged at real screen
+## scale against a full board — a direct, named failure in the brief.
+## PRESENTATION radius is now well above the 32px COLLISION radius
+## (player/player.tscn's CircleShape2D) — the two were previously equal,
+## which is exactly the "collision shape dictates visual shape" mistake
+## Phase 6 calls out by name. Physics/collision is completely untouched.
+@export var body_radius: float = 44.0
 @export var color: Color = Palette.PLAYER
 
-const TRAIL_LENGTH := 5
+const TRAIL_LENGTH := 4
 const TRAIL_MIN_SPEED := 60.0
-const TRAIL_SPACING := 22.0 # px between recorded dots — discrete breadcrumbs, not a continuous smear.
+const TRAIL_SPACING := 26.0 # px between recorded dots — discrete breadcrumbs, not a continuous smear.
 const TURN_SPEED := 12.0 # rad/s smoothing toward facing direction.
-const SHADOW_OFFSET := Vector2(3.0, 5.0) # fixed world-space offset, never rotates with the token.
 const MAX_STRETCH_SPEED := 420.0 # speed at which the stretch response caps out.
 const MAX_STRETCH := 0.14 # presentation-only scale delta — never affects the collider/physics.
 
@@ -79,25 +85,39 @@ func _draw() -> void:
 	draw_colored_polygon(_body_points(), color)
 	_draw_highlight()
 
+## V6 systemic reconstruction: ELEVATION 3 (active token) — the strongest
+## contact shadow in the game, an ELLIPSE (a token resting ON a floor,
+## not a circle floating above it) offset along the shared light system's
+## shadow direction. Never rotates with the token — a shadow is cast by
+## the world's light, not by which way the Player is facing.
 func _draw_shadow() -> void:
-	var local_offset := SHADOW_OFFSET.rotated(-rotation)
-	draw_circle(local_offset, body_radius * 0.82, Color(0.0, 0.0, 0.0, 0.08))
+	var offset := -VisualMetrics.LIGHT_DIRECTION * (body_radius * 0.22)
+	var local_offset := offset.rotated(-rotation)
+	var shadow_r := Vector2(body_radius * 0.78, body_radius * 0.5)
+	_draw_ellipse(local_offset, shadow_r, Color(0, 0, 0, VisualMetrics.ELEVATION_TOKEN_SHADOW_ALPHA))
 
-## V6 pass 2: a small lighter inset facet near the nose — the cheapest
-## possible "crafted gem token, not a flat sticker" cue (a hint of the
-## reference's soft-lit material feel) without adding a second draw
-## pass, a gradient texture, or any per-frame animation cost.
-const HIGHLIGHT_COLOR := Color(1.0, 1.0, 1.0, 0.16)
+func _draw_ellipse(center: Vector2, radii: Vector2, c: Color) -> void:
+	var pts := PackedVector2Array()
+	var steps := 20
+	for i in steps:
+		var a := TAU * float(i) / float(steps)
+		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	draw_colored_polygon(pts, c)
 
+## Facet highlight facing the shared light direction (upper-left) — not
+## an arbitrary nose-relative offset like the previous pass. Stronger
+## than before (Phase 8's "strong visual mass"), still a single flat
+## polygon — no gradient texture, no extra draw pass cost.
 func _draw_highlight() -> void:
 	var r := body_radius
+	var lit := VisualMetrics.LIGHT_DIRECTION * r * 0.4
 	var pts := PackedVector2Array([
-		Vector2(r * 0.75, r * 0.16),
-		Vector2(r * 0.3, r * 0.42),
-		Vector2(r * 0.05, r * 0.05),
-		Vector2(r * 0.4, -r * 0.18),
+		lit + Vector2(r * 0.28, -r * 0.05),
+		lit + Vector2(r * 0.02, r * 0.22),
+		lit + Vector2(-r * 0.2, -r * 0.02),
+		lit + Vector2(r * 0.05, -r * 0.26),
 	])
-	draw_colored_polygon(pts, HIGHLIGHT_COLOR)
+	draw_colored_polygon(pts, Color(1.0, 1.0, 1.0, VisualMetrics.ELEVATION_TOKEN_HIGHLIGHT_ALPHA))
 
 ## Discrete breadcrumb dots, not a continuous fading smear — see
 ## TRAIL_SPACING in _process().

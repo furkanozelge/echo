@@ -47,8 +47,11 @@ func _build_level() -> void:
 	loop_control_relevant = definition.loop_control_relevant
 
 	_add_room_walls(definition.arena_rect)
+	var full_bounds := definition.arena_rect
 	for rect in definition.extra_walls:
 		_add_wall(rect)
+		full_bounds = full_bounds.merge(rect) # some levels (e.g. v3_l12) have alcove walls poking outside arena_rect.
+	_frame_camera(full_bounds)
 
 	_build_dividers_and_doors()
 	_build_plates()

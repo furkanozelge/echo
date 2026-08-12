@@ -21,7 +21,10 @@ const EXIT_COLOR := Color(0.247, 0.478, 0.361) # DESIGN.md success #3F7A5C.
 const RESOLVE_DURATION := 0.4
 const GLOW_STEPS := 5
 
-@export var radius: float = 58.0
+## Phase 15 (proportion discipline): scaled up alongside Player's new
+## 44px presentation radius — Exit must be at least as visually strong
+## as the actor arriving at it.
+@export var radius: float = 70.0
 
 var _t: float = 0.0
 var _resolve_progress: float = 0.0 # 0 idle; 1 resolved (glow blooms, glyph fills solid).
@@ -69,6 +72,11 @@ func _draw_hex_frame(r: float) -> void:
 	closed.append(pts[0])
 	var stroke_alpha := lerpf(0.85, 1.0, _resolve_progress)
 	draw_polyline(closed, Color(EXIT_COLOR.r, EXIT_COLOR.g, EXIT_COLOR.b, stroke_alpha), 3.5, true)
+	# Shared-light-system highlight: a brighter arc along the two edges
+	# nearest VisualMetrics.LIGHT_DIRECTION — same consistent upper-left
+	# lighting every other object in the scene now uses.
+	var lit_angle := VisualMetrics.LIGHT_DIRECTION.angle()
+	draw_arc(Vector2.ZERO, r, lit_angle - 0.9, lit_angle + 0.9, 8, Color(1.0, 1.0, 1.0, 0.28), 3.0, true)
 
 func _hex_points(r: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()

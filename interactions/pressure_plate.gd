@@ -125,30 +125,56 @@ func _play_press_response() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "_press_scale", 1.0, PRESS_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-## V6 (visual rebuild): a recessed SQUARE slab, not a rotated diamond.
-## The V5 "rounded-diamond tile" shared its silhouette family with the
-## Player/Echo token (also diamond-derived) closely enough that a
-## thumbnail-scale audit this pass read Plate as "a smaller, fainter
-## Echo," not its own object — exactly the "nearly identical silhouettes"
-## failure mode this rebuild exists to fix. An axis-aligned square with
-## clipped corners reads as a floor fixture (Phase 20: "recess in floor")
-## specifically BECAUSE it does not share the Player family's diagonal,
-## pointed geometry — the eye can tell "world fixture" from "actor" by
-## shape alone before ever reading color or motif.
+## V6 systemic reconstruction (Phase 10): NOT "a small UI square." A
+## Plate is a RECESSED SOCKET with a raised token at its center — idle
+## state is a real physical concavity (a socket the eye reads as a
+## hole in the floor, via a ring of inset shading, NOT a stroke color),
+## and the token itself sits proud of the socket at idle, then physically
+## lowers and darkens on press. This is presentation-geometry-around-
+## collision-skeleton (Phase 6): `radius` still defines the same physics/
+## detection footprint it always did, but the drawing is now built from
+## THREE layers (socket rim, socket floor, token) instead of one flat
+## polygon standing in for "on" vs "off."
 func _draw() -> void:
-	var pts := _tile_points(radius * _press_scale)
-	if is_active:
-		draw_colored_polygon(pts, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.9))
-		var closed := pts.duplicate()
-		closed.append(pts[0])
-		draw_polyline(closed, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 1.0), 2.0, true)
-	else:
-		var inactive_pts := _tile_points(radius * 0.86)
-		draw_colored_polygon(inactive_pts, Color(INTERACTIVE_COLOR.r, INTERACTIVE_COLOR.g, INTERACTIVE_COLOR.b, 0.12))
-		var closed := inactive_pts.duplicate()
-		closed.append(inactive_pts[0])
-		draw_polyline(closed, INACTIVE_RING_COLOR, 2.5, true)
+	_draw_socket()
+	_draw_token()
 	_draw_actor_mark()
+
+## Concave socket: three nested tiles, each slightly darker than the
+## surrounding floor toward the rim (shading a hole gathers light LEAST
+## at its edge in a top-left-lit scene) and lighter toward the center —
+## the opposite gradient direction a RAISED object would use, which is
+## exactly what reads as "a hole" instead of "a bump" without any actual
+## 3D or shader.
+func _draw_socket() -> void:
+	var steps := 3
+	for i in steps:
+		var t := float(i) / float(steps - 1) # 0 rim .. 1 innermost.
+		var r := lerpf(radius, radius * 0.62, t)
+		var shade := lerpf(0.16, 0.03, t)
+		var pts := _tile_points(r)
+		draw_colored_polygon(pts, Color(0.0, 0.0, 0.0, shade))
+
+## The raised/pressed token — the part that actually communicates state.
+## Idle: sits proud (own small highlight+shadow, same shared light system
+## as Player/walls). Pressed: shrinks toward the socket floor and loses
+## its highlight — it has physically gone down, not just changed color.
+func _draw_token() -> void:
+	var idle_r := radius * 0.5
+	var r := lerpf(idle_r * 0.7, idle_r, _press_scale) if is_active else idle_r
+	# While actively pressed, _press_scale dips briefly below 1 — reuse it
+	# to make the token visibly sink further at the exact instant of press.
+	if is_active:
+		r = idle_r * lerpf(0.72, 1.0, _press_scale)
+	var pts := _tile_points(r)
+	var base_color := INTERACTIVE_COLOR if is_active else Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, 0.5)
+	draw_colored_polygon(pts, base_color)
+	if not is_active or _press_scale > 0.9:
+		var offset := VisualMetrics.LIGHT_DIRECTION * r * 0.3
+		var hl := PackedVector2Array()
+		for p in pts:
+			hl.append(p * 0.5 + offset)
+		draw_colored_polygon(hl, Color(1.0, 1.0, 1.0, 0.14))
 
 ## Axis-aligned square with clipped corners — a recessed floor slab, not
 ## a rotated diamond. `r` is the half-extent (same scale contract the
@@ -174,4 +200,4 @@ func _draw_actor_mark() -> void:
 	if _rejection_t >= 0.0:
 		emphasis = 1.0 + 0.6 * (1.0 - _rejection_t / REJECTION_DURATION)
 	var kind: ActorMark.Kind = ActorMark.kind_from_filter_ordinal(actor_filter)
-	ActorMark.draw(self, kind, Vector2.ZERO, radius * 0.45, emphasis)
+	ActorMark.draw(self, kind, Vector2.ZERO, radius * 0.32, emphasis)
