@@ -91,14 +91,37 @@ fixed along the way (see docs/AUTONOMOUS_QUEUE.md and commit 6ee5a06 for
 detail, including a documented GDScript lambda-capture gotcha). Full suite
 238/238 clean as of 6ee5a06.
 
+## Continuous autonomous pass (l10 tuning close-out + difficulty + curation)
+l10 storyboard route's Door-open beat: tried a second tolerance pass, still
+not confirmed. Per explicit direction, stopped chasing it in the dev tool
+and instead wrote the real question as a test: added a genuine physics-
+driven test (`test_l16_echo_only_plate_opens_door_via_real_echo_overlap`)
+against l16, a SHIPPED campaign level whose whole puzzle is an ECHO_ONLY
+plate — every prior ECHO_ONLY test only called `_on_area_entered(null)`
+directly, never proving real Area2D-vs-Area2D physics. It passes:
+production is sound, the dev tool's stall is tool-specific. Then completed
+both LATER-queue items: difficulty metadata
+(reasoning/execution/temporal_depth) on all 26 `CampaignRegistryFinal`
+levels (previously only the 14 V5 levels were rated — see commit 7249dcc
+for full per-level rationale), and a campaign curation pass comparing the
+14 V5 candidates against the live campaign
+(`docs/CAMPAIGN.md`'s new "V5 Candidate Pool vs. Final Campaign" section)
+— explicit recommendation NOT to merge into `CampaignRegistryFinal` yet,
+since V5 rule-learnability and the existing 26-level campaign's own
+"second cut/review pass" are both still human-validation-pending per
+`docs/ROADMAP.md`. 241/241 tests clean throughout.
+
 ## Next Recommended Step
-Level Select card redesign (confirmed real gap, deliberately not rushed)
-or Pause/Settings/CampaignComplete re-verification are the next UI items.
-A scripted movement driver (still not built) is the blocker for the
-mandatory core storyboard and for Echo-crossing-MovingObstacle capture.
-Human playtest of the 13 V5 levels via F7 remains the highest-value gate
-whenever a human is available — but per this session's continuous-mode
-instruction, development continues without waiting for it.
+Everything left in the current ROADMAP.md milestone is explicitly
+human-gated: the campaign's "second cut/review pass" (CAMPAIGN.md flags
+`v3_l17`, `v3_l12`, and Chapter 4 density as the specific things to
+eyes-on) and fun/visual/real-device feel approval, plus V5 mechanic
+rule-learnability. None of these can be faked by further autonomous work.
+Remaining autonomous-safe items are low-priority tooling
+(Echo-crossing-MovingObstacle storyboard capture, a possible third
+Router level only if a genuinely new thought turns up) — see
+`docs/AUTONOMOUS_QUEUE.md`. Human playtest remains the highest-value next
+step whenever available.
 
 ## Notes
 - `presentation/palette.gd` / `presentation/visual_metrics.gd`: shared
