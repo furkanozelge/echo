@@ -1,19 +1,30 @@
 extends Control
 
-## V4 HUD redesign: replaces the old generic Godot ProgressBar control
-## (rounded pill, engine-default look) with a slim full-width line along
-## the top edge — DESIGN.md Phase 16: "thin edge progress line... quiet
-## but persistent." Fill color reuses Palette.PLAYER, tying loop-progress
-## to the Player's own identity rather than a separate arbitrary UI color.
+## V6 pass 2 (reference-driven): the reference's HUD reads loop progress
+## as a small connected row of dots, not a filling bar — reads as
+## "a sequence of moments," which fits this game's actual subject
+## (discrete loops) better than a continuous fill ever did. Replaces V4's
+## full-width edge line. Same public contract (`progress: float`, 0..1,
+## set by hud.gd each frame from GameSession.clock.progress()) so the
+## caller needed no changes.
 
-const LINE_HEIGHT := 4.0
-const TRACK_ALPHA := 0.14
-const FILL_ALPHA := 0.85
+const DOT_COUNT := 5
+const DOT_RADIUS := 4.0
+const LINE_Y := 6.0
 
 var progress: float = 0.0 # 0..1, set by HUD each frame from GameSession.clock.progress().
 
 func _draw() -> void:
 	var w := size.x
-	draw_rect(Rect2(0, 0, w, LINE_HEIGHT), Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, TRACK_ALPHA))
-	if progress > 0.0:
-		draw_rect(Rect2(0, 0, w * clampf(progress, 0.0, 1.0), LINE_HEIGHT), Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, FILL_ALPHA))
+	var spacing := w / float(DOT_COUNT - 1) if DOT_COUNT > 1 else 0.0
+	var filled_exact := clampf(progress, 0.0, 1.0) * float(DOT_COUNT - 1)
+
+	# Connecting line first, dots drawn on top.
+	draw_line(Vector2(0, LINE_Y), Vector2(w, LINE_Y), Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.14), 1.5)
+
+	for i in DOT_COUNT:
+		var x := spacing * i
+		var filled := float(i) <= filled_exact
+		var c := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.9) if filled \
+			else Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.22)
+		draw_circle(Vector2(x, LINE_Y), DOT_RADIUS, c)

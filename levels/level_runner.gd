@@ -245,3 +245,16 @@ func _add_room_walls(room_rect: Rect2) -> void:
 	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.end.y, r.size.x + WALL_THICKNESS * 2.0, WALL_THICKNESS)) # bottom
 	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.position.y, WALL_THICKNESS, r.size.y)) # left
 	_add_wall(Rect2(r.end.x, r.position.y, WALL_THICKNESS, r.size.y)) # right
+	_add_board_frame(r)
+
+## V6 pass 2: a single rounded, soft-shadowed frame drawn on top of the
+## four flat wall rectangles above — purely visual (no collision, no
+## effect on the physics rects those were built from), see
+## presentation/board_frame.gd. Added last so it draws over their sharp
+## corners.
+func _add_board_frame(room_rect: Rect2) -> void:
+	var frame := Node2D.new()
+	frame.set_script(preload("res://presentation/board_frame.gd"))
+	frame.inner_rect = room_rect
+	frame.thickness = WALL_THICKNESS
+	add_child(frame)

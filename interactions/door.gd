@@ -98,6 +98,21 @@ func _draw() -> void:
 	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, size.y))
 	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, size.y))
 	_draw_condition_marks(half)
+	_draw_frame_caps(half, socket_reach)
+
+## V6 pass 2: small fixed gold caps at the door's outer frame edges —
+## a nod to the reference's gold-tipped bar-in-bezel treatment, kept as a
+## tiny fixed architectural detail (not tied to the slide animation) so
+## it never competes with the panel motion itself.
+const CAP_SIZE := Vector2(6.0, 10.0)
+
+func _draw_frame_caps(half: Vector2, socket_reach: float) -> void:
+	var alpha := 1.0 - _open_amount * 0.6
+	var c := Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, alpha)
+	var left_x := -half.x - socket_reach
+	var right_x := half.x + socket_reach - CAP_SIZE.x
+	draw_rect(Rect2(Vector2(left_x, -CAP_SIZE.y / 2.0), CAP_SIZE), c)
+	draw_rect(Rect2(Vector2(right_x, -CAP_SIZE.y / 2.0), CAP_SIZE), c)
 
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:

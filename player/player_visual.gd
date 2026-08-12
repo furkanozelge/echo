@@ -17,6 +17,7 @@ extends Node2D
 
 const TRAIL_LENGTH := 5
 const TRAIL_MIN_SPEED := 60.0
+const TRAIL_SPACING := 22.0 # px between recorded dots — discrete breadcrumbs, not a continuous smear.
 const TURN_SPEED := 12.0 # rad/s smoothing toward facing direction.
 const SHADOW_OFFSET := Vector2(3.0, 5.0) # fixed world-space offset, never rotates with the token.
 const MAX_STRETCH_SPEED := 420.0 # speed at which the stretch response caps out.
@@ -37,9 +38,13 @@ func _process(delta: float) -> void:
 	if moving and not reduced:
 		var target_facing: float = body.velocity.angle()
 		_facing = lerp_angle(_facing, target_facing, clampf(TURN_SPEED * delta, 0.0, 1.0))
-		_trail.append(body.global_position)
-		if _trail.size() > TRAIL_LENGTH:
-			_trail.pop_front()
+		# V6 pass 2: record by DISTANCE, not every frame — a breadcrumb trail
+		# of discrete, evenly-spaced dots (matching the reference's dotted
+		# trail motif) instead of a continuous smear of overlapping circles.
+		if _trail.is_empty() or body.global_position.distance_to(_trail[-1]) >= TRAIL_SPACING:
+			_trail.append(body.global_position)
+			if _trail.size() > TRAIL_LENGTH:
+				_trail.pop_front()
 	elif moving:
 		_facing = body.velocity.angle() # still track facing without the trail.
 	elif not _trail.is_empty():
@@ -72,19 +77,38 @@ func _draw() -> void:
 	_draw_trail()
 	_draw_shadow()
 	draw_colored_polygon(_body_points(), color)
+	_draw_highlight()
 
 func _draw_shadow() -> void:
 	var local_offset := SHADOW_OFFSET.rotated(-rotation)
 	draw_circle(local_offset, body_radius * 0.82, Color(0.0, 0.0, 0.0, 0.08))
 
+## V6 pass 2: a small lighter inset facet near the nose — the cheapest
+## possible "crafted gem token, not a flat sticker" cue (a hint of the
+## reference's soft-lit material feel) without adding a second draw
+## pass, a gradient texture, or any per-frame animation cost.
+const HIGHLIGHT_COLOR := Color(1.0, 1.0, 1.0, 0.16)
+
+func _draw_highlight() -> void:
+	var r := body_radius
+	var pts := PackedVector2Array([
+		Vector2(r * 0.75, r * 0.16),
+		Vector2(r * 0.3, r * 0.42),
+		Vector2(r * 0.05, r * 0.05),
+		Vector2(r * 0.4, -r * 0.18),
+	])
+	draw_colored_polygon(pts, HIGHLIGHT_COLOR)
+
+## Discrete breadcrumb dots, not a continuous fading smear — see
+## TRAIL_SPACING in _process().
 func _draw_trail() -> void:
 	var origin := global_position
 	var count := _trail.size()
 	for i in range(count):
 		var t := float(i + 1) / float(count + 1) # 0 (oldest) .. ~1 (newest)
 		var offset: Vector2 = (_trail[i] - origin).rotated(-rotation)
-		var r := body_radius * lerpf(0.2, 0.55, t)
-		var a := lerpf(0.0, 0.16, t)
+		var r := body_radius * lerpf(0.08, 0.16, t)
+		var a := lerpf(0.15, 0.4, t)
 		draw_circle(offset, r, Color(color.r, color.g, color.b, a))
 
 ## V6 (visual rebuild), second pass: the first flat-backed/single-notch

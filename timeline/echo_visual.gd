@@ -80,6 +80,23 @@ func _draw() -> void:
 	var closed := pts.duplicate()
 	closed.append(pts[0])
 	draw_polyline(closed, Color(color.r, color.g, color.b, final_alpha), outline_width, true)
+	_draw_halo(final_alpha)
+
+## V6 pass 2: a faint dashed ring around the Echo — reads as "a marker
+## left where this moment happened," reinforcing the temporal-imprint
+## idea beyond just the outline treatment. Dashed (not solid) so it never
+## competes with Door/CausalLink's own circular pips at a glance.
+const HALO_RADIUS_SCALE := 1.55
+const HALO_DASH_COUNT := 14
+const HALO_DASH_FRACTION := 0.45 # fraction of each segment that's drawn, rest is gap.
+
+func _draw_halo(alpha: float) -> void:
+	var r := body_radius * HALO_RADIUS_SCALE
+	var step := TAU / float(HALO_DASH_COUNT)
+	for i in HALO_DASH_COUNT:
+		var a0 := i * step
+		var a1 := a0 + step * HALO_DASH_FRACTION
+		draw_arc(Vector2.ZERO, r, a0, a1, 3, Color(color.r, color.g, color.b, alpha * 0.35), 1.5, true)
 
 ## Same silhouette as PlayerVisual — kept as a short local copy (not a
 ## shared dependency) since the two draw calls differ (fill vs. double-
