@@ -24,15 +24,23 @@ extends SceneTree
 ##         (actor_filter=2) — intended to capture the beats l4 cannot: an
 ##         Echo-specific interaction actually accepting the Echo, and the
 ##         causal pulse/Door response that follows.
-##         NOT YET WORKING — three tuning attempts (see git history) all
-##         left the Player short of the Plate for reasons not yet root-
-##         caused (the same press/drag/frame-count math that reliably
-##         reaches l4's Plate does not reach this one; investigate
-##         whether v3_l10's spawn/arena coordinates actually differ from
-##         a plain read of the .tres, e.g. via SafeAreaRoot or a camera
-##         transform, rather than continuing to guess pixel offsets
-##         blind). Left in as real starting infrastructure for whoever
-##         picks this up next, not deleted.
+##         NOT YET WORKING — root cause now actually diagnosed (not just
+##         guessed): spawn_position/player.global_position match the
+##         .tres exactly (300,450), so it is NOT a coordinate mismatch.
+##         Instrumented MovementInput directly and found `_active` flips
+##         to false partway through the held drag — around frame 20-50 of
+##         a still-held press, with no `release()` ever called — stopping
+##         the Player at roughly (561,477), well short of the Plate at
+##         (760,600). This does NOT happen on l4's route (holds up to 78
+##         frames fine). MovementInput._stop() only has one call site
+##         (`_notification` on FOCUS_OUT/PAUSED/WM_CLOSE_REQUEST), which
+##         should fire identically across scenes if it fires at all — so
+##         either something in v3_l10 specifically triggers one of those
+##         notifications (unlikely, but unconfirmed), or `_active` is
+##         being cleared through some path not yet found. Next step:
+##         connect to MovementInput's own signals/notification handler
+##         directly (not just poll `_active` after the fact) to catch the
+##         exact tick and call site where it flips.
 
 const TouchInputSimulator = preload("res://tests/touch_input_helper.gd")
 
