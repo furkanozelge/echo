@@ -28,3 +28,6 @@ spawn_position = Vector2(540, 420)
 exit_position = Vector2(540, 1200)
 exit_requires_loop = false
 echo_par = -1
+reasoning_difficulty = 2
+execution_difficulty = 3
+temporal_depth = 1

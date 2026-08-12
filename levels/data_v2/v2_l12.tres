@@ -36,3 +36,6 @@ windows = Array[LevelWindowDef]([SubResource("Window_1")])
 spawn_position = Vector2(300, 480)
 exit_position = Vector2(540, 1700)
 exit_requires_loop = false
+reasoning_difficulty = 3
+execution_difficulty = 2
+temporal_depth = 2
