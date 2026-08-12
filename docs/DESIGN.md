@@ -2,6 +2,121 @@
 
 Goal: **minimal geometry + premium motion + instant readability**.
 
+## V6 Visual Rebuild (current — art direction lockdown, HUMAN-APPROVAL-GATED)
+
+Explicit human feedback treated the entire prior visual direction as
+REJECTED, not partially approved: "amateurish," "programmer-made circles,
+rectangles and lines," "feels like a prototype," not App Store quality.
+This pass is presentation-only (gameplay/levels/campaign explicitly
+frozen — see STATUS.md) and is a candidate for human visual judgment, not
+an approved final direction. **Do not treat this section as settled** the
+way earlier "candidate" sections above eventually were — until a human
+actually reviews it, it stays open.
+
+### What changed and why (real audit, not assumption)
+Captured a real 15-screenshot BEFORE contact sheet
+(`dev_tools/design_before/`, gitignored) and reviewed it at thumbnail
+scale before touching any code — the audit found the harsh feedback was
+accurate: Player/Echo/Plate shared one indistinguishable diamond
+silhouette family; Door's closed-panel color was the single brightest
+mass on almost every board, outranking the Player; Exit was nearly
+invisible at 46px/3px-stroke; TimedLaser was literally "a red line";
+CausalLink's always-on faint connector line read as an engineering
+schematic; Level Select was a numbered-button grid with colored borders —
+a settings screen, not a game screen.
+
+### Chosen direction: refined Graphic Ink
+Kept the existing warm-canvas-plus-ink-architecture foundation (it was
+never the actual problem — the shape language and hierarchy were) and
+pushed it toward real intentionality: every silhouette in the
+Player/Echo/Exit/Level-token family now shares ONE deliberately designed,
+deliberately asymmetric shape instead of each object improvising its own
+near-diamond. No new hues were added; existing ones were reweighted so
+the Player, not the Door or a connector line, is unambiguously the
+brightest/most central mass on a board.
+
+### The Player/Echo/Exit silhouette (the core visual identity)
+One faceted, blunt-nosed, top/bottom-ASYMMETRIC hexagon — not a diamond,
+not a rounded rect, not a teardrop. Worth recording the actual mistake
+made and caught mid-pass: the first revision (sharp symmetric nose, flat
+back, single centered notch) looked fine in code and in a full-board
+screenshot, but a real ZOOMED crop revealed it read exactly as a "play"/
+media chevron icon — one of a small number of silhouettes explicitly
+prohibited by name. Fixed by blunting the nose into a two-point facet
+(play icons are always a clean single point) and deliberately breaking
+top/bottom symmetry (a play icon can never do this). See
+`player/player_visual.gd`'s own comment for the full point set — this is
+the single most load-bearing shape in the game and any future change to
+it must re-clear the same "zoom in, does it read as a real icon" check,
+not just a code read.
+- **Echo**: same silhouette, drawn as a REGISTRATION-OFFSET trace (the
+  second contour is nudged along the facing direction, not scaled down)
+  — reads as "this shape a moment out of register with itself," not a
+  shrunk ghost copy.
+- **Exit**: the same silhouette resolves into the aperture's center on
+  arrival — literally "the destination takes the Player's own shape."
+  Enlarged from 46px/3px-stroke to 58px/4px-stroke with a faint idle fill
+  after the BEFORE audit found it nearly invisible in every screenshot.
+- **Level tokens** (Level Select): hollow outline = locked, filled Player
+  hue = available, filled Exit/success hue = completed — the SAME
+  silhouette family used for in-game state now used for meta-progression
+  state, so the menu already looks like it belongs to this game.
+
+### World / interaction language
+- **Plate**: deliberately broke from the Player/Echo/token family —
+  changed from a rotated diamond (same shape family, read as "a smaller
+  fainter Echo" in the audit) to an axis-aligned recessed square slab.
+  World fixtures should never share a silhouette family with actors.
+- **Door**: closed-panel color pulled from a mid-value warm brown toward
+  wall ink — a closed Door now reads as "architecture, temporarily
+  interrupted," not as the brightest object in the room. The interactive
+  amber accent lives only on the thin leading edge now, never the fill.
+- **TimedLaser**: gained two solid ink emitter posts the beam visibly
+  runs between (a barrier mounted to the architecture, not a floating
+  line), and its SAFE phase dropped to near-invisible ("dormant, almost
+  absent" rather than merely dimmed).
+- **CausalLink**: the always-visible faint connector line was REMOVED
+  entirely (not just dimmed further) — pulse-only now. Causality is
+  communicated by sequence (input motion -> transfer -> output motion),
+  not a permanent wire. This is a deliberate use of the explicit
+  permission to cut presentation aids that hurt the design rather than
+  help it.
+
+### UI
+- **Home**: wordmark scaled up (64px -> 88px) with a stronger ghosted-
+  echo offset/alpha so the Present-vs-Trace idea in the logotype actually
+  reads, plus a small brand mark above it — the Player's own silhouette,
+  reused rather than inventing a separate logo.
+- **Level Select**: full rebuild, see above — this was the single worst
+  offender found in the audit ("looks like a settings dashboard").
+- **Pause**: the opaque white dialog card was removed entirely. Pause is
+  now a small typographic column floating directly over the (still
+  faintly visible, dimmed) level — "a quiet interruption," not a modal
+  dialog. Resume keeps its solid Player-hue pill as the one clearly
+  dominant action; everything else is quiet text.
+
+### Explicitly NOT done this pass (real scope boundary, not an oversight)
+Toggle/Sensor/OneWay/Window/hazard-family (Rotating/Cycling/Moving) full
+bespoke geometry, Echo Anchor/Signal Inverter/Sync Node/Temporal Router
+bespoke visual concepts beyond their existing ActorMark-based treatment,
+Settings' default-Godot CheckButton controls, HUD icon chrome, and a
+second/third full critique-and-refine iteration across every mechanic
+family were all left for a follow-up pass. This was a real breadth-vs-
+depth tradeoff: fixing the handful of objects that appear on literally
+every screen (Player/Echo/Exit/Door/CausalLink) plus the single worst UI
+offender (Level Select) was judged higher-value than a shallower pass
+across all 40+ objects the brief's own coverage checklist lists. See
+STATUS.md for the explicit list of what a follow-up design pass should
+tackle next.
+
+### Real screenshots, not mockups
+Every image referenced in this section came from the actual running
+Godot UI/gameplay via `dev_tools/screenshot_capture.gd` /
+`screenshot_ui_capture.gd` (real framebuffer capture, no external
+renderer, no invented concept art) — `dev_tools/design_before/` and
+`dev_tools/design_after_01/` (both gitignored, dev-only). 241/241 tests
+clean throughout; zero gameplay, timing, or level-solution changes.
+
 ## V5 Main Implementation Pass (candidate, substantial body of work)
 
 **Also a candidate, not approved.** Directly continues the First Slice below
