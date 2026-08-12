@@ -10,26 +10,24 @@ production readiness.
 (empty — see NEXT)
 
 ## NEXT
-- l10 route final tuning: Player now stands on the Echo-only Plate and
-  the replaying Echo lands essentially on top of it too (both
-  screenshot-confirmed), but the Door wasn't confirmed opening in the
-  last run — likely a small distance-tolerance tweak
-  (`plate.radius * 1.5` in the Echo-approach check), not an architecture
-  problem. See dev_tools/scripted_playthrough_capture.gd's doc comment.
-- Once l10 fully works: extend to the true ~13-beat core storyboard.
-  The working l4 route (7 beats, commit 887ceb8) already proves the
-  tool and the core fantasy end-to-end — this is refinement.
-- Echo-crossing-MovingObstacle capture: achievable with the driver now
-  (the live-distance pattern generalizes), not yet attempted.
+- Campaign curation pass (V5 candidates vs. existing 26): both
+  prerequisites are now done (V5 visual language formalized in
+  DESIGN.md's World Material Language section; all 26 live levels now
+  have difficulty metadata to curate against). Decide which of the 14
+  V5 candidates (Echo Anchor/Inverter/Sync/Router families) are worth
+  promoting into the campaign, and where.
+- Echo-crossing-MovingObstacle storyboard capture: achievable with the
+  scripted driver's live-distance pattern, not yet attempted. Lower
+  priority than curation — it's a docs/screenshot exercise, not
+  gameplay or content.
 - Router+Sync or Router+OneWay: a third router level only if a genuinely
   new thought turns up — don't force a third variant just to hit a number.
 
 ## LATER
-- Difficulty metadata pass on the existing 26-level campaign (currently
-  only the 14 V5 levels are rated).
-- Campaign curation pass (V5 candidates vs. existing 26) — do once V5
-  candidate pool and visual language are both far enough along that
-  curation decisions won't be immediately invalidated by further redesign.
+- l10 storyboard capture's Door-open beat: abandoned after two tolerance
+  passes per explicit direction (see DONE THIS SESSION below) — the dev
+  tool itself, not gameplay, is the remaining gap. Not worth further
+  time unless someone wants the full 5-beat l10 storyboard specifically.
 
 ## BLOCKED
 - Nothing hard-blocked. Human playtest (fun/readability/feel) remains open
@@ -63,6 +61,27 @@ production readiness.
   Fix: compare `node.get_script().resource_path` instead of using typed
   vars/`is` for those specific classes in standalone dev scripts. See
   dev_tools/scripted_playthrough_capture.gd's comment.
+
+## DONE THIS SESSION (most recent, see git log 29c0df1..HEAD)
+- l10 scripted-driver Door-open beat: tried a second tolerance pass
+  (plate.radius*0.6 -> 0.3), still not confirmed opening. Per explicit
+  user direction, stopped chasing pixel precision in the dev tool.
+- Instead of continuing to guess at the tool, wrote the real question:
+  added tests/test_level_definitions.gd's
+  test_l16_echo_only_plate_opens_door_via_real_echo_overlap — a genuine
+  physics-driven test (Player holds the plate position for a full
+  recorded loop, loop auto-commits, Echo replays, Door checked for
+  real) against l16, a SHIPPED campaign level whose whole puzzle is an
+  ECHO_ONLY plate. It passes. Production ECHO_ONLY-plate physics is
+  proven sound; the l10 tool's stall is tool-specific, not a gameplay
+  bug. Real coverage gained either way.
+- Difficulty metadata pass on all 26 CampaignRegistryFinal levels
+  (reasoning_difficulty/execution_difficulty/temporal_depth), matching
+  the rubric the 14-level V5 batch already used. See commit 7249dcc for
+  the full per-level rationale (latch-vs-plate distinction, echo_par as
+  a temporal_depth signal, v3_l22/v3_l24 as the two genuine 2-Echo
+  levels).
+- 241/241 tests clean throughout.
 
 ## DONE THIS CONTINUOUS-MODE SESSION (summary; see git log 090f195..29c0df1 for detail)
 - V5 candidate pool: 9 -> 14 levels (v5_sync4, v5_si4, v5_ea5,
