@@ -164,13 +164,6 @@
   },
   {
    "score": 0.828,
-   "a": 107,
-   "a_title": "The Current",
-   "b": 108,
-   "b_title": "Upstream"
-  },
-  {
-   "score": 0.828,
    "a": 88,
    "a_title": "The Pad",
    "b": 91,
@@ -280,6 +273,13 @@
    "a_title": "Arrive Together",
    "b": 147,
    "b_title": "Meet Me Late"
+  },
+  {
+   "score": 0.793,
+   "a": 143,
+   "a_title": "The Moment We Met",
+   "b": 144,
+   "b_title": "Two Rings"
   }
  ],
  "closest_overall": [
@@ -460,6 +460,13 @@
   },
   {
    "score": 0.897,
+   "a": 108,
+   "a_title": "Upstream",
+   "b": 181,
+   "b_title": "The Window You Build"
+  },
+  {
+   "score": 0.897,
    "a": 106,
    "a_title": "Hold the Shutter Open",
    "b": 117,
@@ -555,13 +562,6 @@
    "a_title": "A Moment, Not a Place",
    "b": 31,
    "b_title": "The Escort"
-  },
-  {
-   "score": 0.897,
-   "a": 22,
-   "a_title": "Two Ghosts",
-   "b": 38,
-   "b_title": "Two Selves, One Window"
   }
  ],
  "identical_fingerprints": 0
