@@ -28,6 +28,8 @@ const CARD_SIZE := Vector2(76, 96)
 const TOKEN_SIZE := Vector2(40, 40)
 const SOCKET_SIZE := Vector2(64, 64)
 const CHAPTER_CARD_HEIGHT := 84.0
+const CHAPTER_CARD_WIDTH := 400.0
+const METER_WIDTH := 96.0
 
 @onready var _sections: VBoxContainer = $SafeAreaRoot/Scroll/Center/VBox/Sections
 @onready var _home_button: Button = $SafeAreaRoot/Scroll/Center/VBox/HomeButton
@@ -76,11 +78,15 @@ func _make_chapter_card(chapter: int) -> Control:
 	var is_current: bool = chapter == CampaignRegistry200.chapter_number_for(_progress.current)
 
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, CHAPTER_CARD_HEIGHT)
+	button.custom_minimum_size = Vector2(CHAPTER_CARD_WIDTH, CHAPTER_CARD_HEIGHT)
 	button.flat = true
 	button.text = ""
 	button.disabled = not unlocked
 	button.focus_mode = Control.FOCUS_ALL
+	# Without an explicit fill the Button sizes to its (empty) text, and each
+	# row's meter lands at a different x — the progress column has to be a
+	# column, not a ragged edge.
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -88,12 +94,31 @@ func _make_chapter_card(chapter: int) -> Control:
 	row.add_theme_constant_override("separation", 16)
 	button.add_child(row)
 
+	# The chapter's own state, in exactly the language a level card uses:
+	# a recessed socket with the game's token in it, hollow / indigo / green.
+	var seat := Control.new()
+	seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seat.custom_minimum_size = SOCKET_SIZE
+	row.add_child(seat)
 	var socket := Control.new()
 	socket.set_script(preload("res://ui/level_socket.gd"))
 	socket.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	socket.custom_minimum_size = SOCKET_SIZE
+	socket.set_anchors_preset(Control.PRESET_FULL_RECT)
 	socket.highlighted = is_current and unlocked
-	row.add_child(socket)
+	seat.add_child(socket)
+	var token := Control.new()
+	token.set_script(preload("res://ui/level_token.gd"))
+	token.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	token.custom_minimum_size = TOKEN_SIZE
+	token.size = TOKEN_SIZE
+	token.position = (SOCKET_SIZE - TOKEN_SIZE) / 2.0
+	if done == ids.size():
+		token.state = 2 # LevelToken.State.COMPLETED
+	elif unlocked:
+		token.state = 1 # AVAILABLE
+	else:
+		token.state = 0 # LOCKED
+	seat.add_child(token)
 
 	var text := VBoxContainer.new()
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -121,7 +146,7 @@ func _make_chapter_card(chapter: int) -> Control:
 	var meter := Control.new()
 	meter.set_script(preload("res://ui/chapter_meter.gd"))
 	meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	meter.custom_minimum_size = Vector2(64, 18)
+	meter.custom_minimum_size = Vector2(METER_WIDTH, SOCKET_SIZE.y)
 	meter.set("completed", done)
 	meter.set("total", ids.size())
 	meter.set("available", unlocked)
