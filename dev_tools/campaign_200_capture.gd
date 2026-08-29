@@ -30,6 +30,14 @@ func _initialize() -> void:
 	# --sheets-only recomposes from the thumbnails already on disk, so fixing a
 	# sheet's layout does not mean re-rendering two hundred levels.
 	var sheets_only: bool = OS.get_cmdline_user_args().has("--sheets-only")
+	# --active-only regenerates just the active-states sheet, which is ten
+	# levels rather than two hundred.
+	if OS.get_cmdline_user_args().has("--active-only"):
+		await _capture_active_states()
+		print("---")
+		print("QA CAPTURE: active-states sheet written to %s" % OUT_DIR)
+		quit(0)
+		return
 	var ids := _ordered_ids()
 	if ids.is_empty():
 		push_error("no solutions.json — run dev_tools/campaign_200/build.py first")
@@ -74,13 +82,74 @@ func _initialize() -> void:
 	_sheet(ids.slice(180, 200), 5, OUT_DIR + "FINAL_20_LEVELS.png")
 	# One introducing level per V7 mechanic, in the order the campaign teaches
 	# them — the sheet that answers "are these actually distinguishable?".
-	_sheet(["c03_l046", "c04_l064", "c04_l070", "c04_l073", "c05_l088",
-			"c06_l107", "c07_l121", "c07_l124", "c07_l127", "c08_l141"],
-		5, OUT_DIR + "NEW_MECHANICS_OVERVIEW.png")
+	_sheet(NEW_MECHANIC_LEVELS, 5, OUT_DIR + "NEW_MECHANICS_OVERVIEW.png")
+
+	if not sheets_only:
+		await _capture_active_states()
 
 	print("---")
 	print("QA CAPTURE: %d level thumbnails, sheets written to %s" % [_thumbs.size(), OUT_DIR])
 	quit(0)
+
+## One introducing level per V7 mechanic: Memory Latch, Beacon, Delay, Pulse,
+## Teleport, Flow Strip, Direction Sensor, XOR, Counter, Resonance.
+const NEW_MECHANIC_LEVELS := ["c03_l046", "c04_l064", "c04_l070", "c04_l073",
+	"c05_l088", "c06_l107", "c07_l121", "c07_l124", "c07_l127", "c08_l141"]
+
+## The idle sheet shows what each mechanic looks like at rest. This shows what
+## it looks like DOING something, which is the half a still frame usually
+## misses — a relay mid-countdown, a Beacon on the beat, a ring filling.
+##
+## Each mechanic is driven through its own public API rather than by playing
+## the level: the point is to photograph the ACTIVE presentation, not to prove
+## the level is solvable (verify_campaign_200.gd already does that).
+func _capture_active_states() -> void:
+	_thumbs.clear()
+	for id in NEW_MECHANIC_LEVELS:
+		var path := "res://levels/scenes_200/%s.tscn" % id
+		if not ResourceLoader.exists(path):
+			continue
+		var level: Node2D = load(path).instantiate()
+		root.add_child(level)
+		var player: Node = level.get("_player")
+		if player != null:
+			player.set_input_enabled(false)
+		for i in SETTLE_FRAMES:
+			await process_frame
+
+		for door in level.get_built("door"):
+			door.set_open(true)
+		for plate in level.get_built("plate"):
+			plate.call("_change_occupants", 1)
+		# ToggleSwitch has no public "turn on" — it flips on actor contact — so
+		# the photograph drives its own presentation state directly. This is a
+		# capture script, not gameplay: nothing here is a code path a player
+		# reaches.
+		for toggle in level.get_built("toggle"):
+			toggle.call("_on_entered", player)
+		for reso in level.get_built("resonance"):
+			for i in reso.required_actors:
+				reso.call("_change", 1, i == 0)
+		for relay in level.get_built("relay"):
+			relay.configure_source_count(maxi(relay.get("_sources").size(), 1))
+			relay.set_source_active(0, true)
+			relay.set_tick(relay.param_ticks + 1)
+		# Advance the tick-driven mechanics to a pulse rather than a gap.
+		for beacon in level.get_built("beacon"):
+			for tick in beacon.period_ticks:
+				beacon.set_tick(tick)
+				if beacon.is_active:
+					break
+		for i in 20:
+			await process_frame
+
+		var image: Image = root.get_viewport().get_texture().get_image()
+		image.resize(THUMB.x, THUMB.y, Image.INTERPOLATE_LANCZOS)
+		image.convert(Image.FORMAT_RGBA8)
+		_thumbs[id] = image
+		level.queue_free()
+		await process_frame
+	_sheet(NEW_MECHANIC_LEVELS, 5, OUT_DIR + "NEW_MECHANICS_ACTIVE_STATES.png")
 
 func _ordered_ids() -> Array:
 	if not FileAccess.file_exists(SOLUTIONS_PATH):
