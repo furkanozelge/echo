@@ -25,7 +25,7 @@ func _ready() -> void:
 
 ## Full product convergence pass (brief section 71/85): the previous
 ## screen showed nothing but a small badge + "ECHO LOOP / Complete" — no
-## acknowledgement that this represents 26 finished levels. Real
+## acknowledgement of how many levels that represents. Real
 ## CampaignProgress/AppEconomy data only (brief section 86 forbids
 ## fabricating stats) — a level count and the currently equipped cosmetic,
 ## nothing invented.
@@ -33,7 +33,11 @@ func show_progress(progress: CampaignProgress) -> void:
 	var total := CampaignRegistry200.ORDER.size()
 	var color := PlayerColorCatalog.get_color(AppEconomy.economy.equipped_color_id)
 	var shape := PlayerShapeCatalog.get_shape(AppEconomy.economy.equipped_shape_id)
-	_summary_label.text = "%d levels · %s · %s" % [progress.completed.size(), shape.display_name, color.display_name]
+	# "N of 200", not a bare count: finishing the campaign at 200/200 and
+	# finishing it having skipped nothing are different achievements, and the
+	# screen should be able to tell the player which one this was.
+	_summary_label.text = "%d of %d levels · %s · %s" % [
+		progress.completed.size(), total, shape.display_name, color.display_name]
 
 func _style_primary_button() -> void:
 	_levels_button.flat = false
