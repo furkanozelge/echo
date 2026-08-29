@@ -30,6 +30,7 @@ const _EVENTS := {
 	&"plate_press": &"very_light",
 	&"ui_primary": &"very_light",
 	&"toggle_switch": &"light",
+	&"hazard_warning": &"very_light", # subtle lead-time cue, never continuous.
 	&"loop_commit": &"medium",
 	&"manual_end_loop": &"medium",
 	&"hazard_death": &"strong",
@@ -37,6 +38,10 @@ const _EVENTS := {
 	&"campaign_complete": &"medium",
 	&"sync_success": &"light", # V5.1: satisfying but restrained — always source=&"player" (see SyncNode._resolve()).
 	&"router_flip": &"very_light", # a quiet mechanical click, like toggle_switch but lighter — it's the player's own choice, not an accept/reject cue.
+	# Player Customization Market (section 63): purchase = light/medium
+	# single pulse, equip = very light. No aggressive vibration.
+	&"purchase_success": &"medium",
+	&"equip_cosmetic": &"very_light",
 }
 
 func pulse(event: StringName, source: StringName = &"player") -> void:

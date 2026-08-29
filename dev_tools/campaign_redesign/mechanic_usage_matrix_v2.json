@@ -1,0 +1,144 @@
+{
+  "toggles": {
+    "levels": [
+      "v2_l5",
+      "v2_l6",
+      "v2_l8",
+      "v3_l4",
+      "v3_l11",
+      "v3_l12",
+      "v3_l14",
+      "v2_l12",
+      "v3_l9",
+      "v3_l22",
+      "v3_l23",
+      "v3_l24"
+    ],
+    "count": 12,
+    "roles": {
+      "v2_l5": "",
+      "v2_l6": "",
+      "v2_l8": "",
+      "v3_l4": "",
+      "v3_l11": "REQUIRE+COMBINE(toggle OR-gate Door)",
+      "v3_l12": "",
+      "v3_l14": "",
+      "v2_l12": "",
+      "v3_l9": "REQUIRE+COMBINE(toggle Door)",
+      "v3_l22": "",
+      "v3_l23": "REQUIRE+COMBINE(3-step toggle chain)",
+      "v3_l24": ""
+    }
+  },
+  "plates": {
+    "levels": [
+      "v2_l4",
+      "v2_l10",
+      "v2_l11",
+      "v3_l10",
+      "v3_l24"
+    ],
+    "count": 5,
+    "roles": {
+      "v2_l4": "",
+      "v2_l10": "",
+      "v2_l11": "",
+      "v3_l10": "REQUIRE+COMBINE(Echo-hold Plate)",
+      "v3_l24": ""
+    }
+  },
+  "sensors": {
+    "levels": [
+      "v3_l1",
+      "v3_l2",
+      "v3_l12"
+    ],
+    "count": 3,
+    "roles": {
+      "v3_l1": "",
+      "v3_l2": "",
+      "v3_l12": ""
+    }
+  },
+  "windows": {
+    "levels": [
+      "v2_l7",
+      "v2_l12"
+    ],
+    "count": 2,
+    "roles": {
+      "v2_l7": "",
+      "v2_l12": ""
+    }
+  },
+  "one_ways": {
+    "levels": [
+      "v3_l4",
+      "v3_l12",
+      "v3_l22",
+      "v3_l24"
+    ],
+    "count": 4,
+    "roles": {
+      "v3_l4": "",
+      "v3_l12": "",
+      "v3_l22": "",
+      "v3_l24": ""
+    }
+  },
+  "lasers": {
+    "levels": [
+      "v3_l11",
+      "v2_l9"
+    ],
+    "count": 2,
+    "roles": {
+      "v3_l11": "REQUIRE+COMBINE(toggle OR-gate Door)",
+      "v2_l9": "INTRO"
+    }
+  },
+  "moving_lasers": {
+    "levels": [
+      "v3_l5",
+      "v3_l9"
+    ],
+    "count": 2,
+    "roles": {
+      "v3_l5": "INTRO",
+      "v3_l9": "REQUIRE+COMBINE(toggle Door)"
+    }
+  },
+  "rotating": {
+    "levels": [
+      "v3_l14",
+      "v3_l24"
+    ],
+    "count": 2,
+    "roles": {
+      "v3_l14": "",
+      "v3_l24": ""
+    }
+  },
+  "cycling_walls": {
+    "levels": [
+      "v3_l15",
+      "v3_l10"
+    ],
+    "count": 2,
+    "roles": {
+      "v3_l15": "INTRO",
+      "v3_l10": "REQUIRE+COMBINE(Echo-hold Plate)"
+    }
+  },
+  "moving_obstacles": {
+    "levels": [
+      "v3_l17",
+      "v3_l23"
+    ],
+    "count": 2,
+    "roles": {
+      "v3_l17": "INTRO",
+      "v3_l23": "REQUIRE+COMBINE(3-step toggle chain)"
+    }
+  }
+}

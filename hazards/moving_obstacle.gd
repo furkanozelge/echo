@@ -24,8 +24,8 @@ extends StaticBody2D
 @export var period_ticks: int = 300
 @export var size: Vector2 = Vector2(80, 80)
 
-const FILL_COLOR := Color(0.157, 0.137, 0.114) # ink — reads as an ordinary solid wall/obstacle, not a hazard.
-const TRAIL_COLOR := Color(0.157, 0.137, 0.114, 0.15)
+const FILL_COLOR := Palette.WALL # ink — reads as an ordinary solid wall/obstacle, not a hazard.
+const TRAIL_COLOR := Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.15)
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -48,6 +48,12 @@ func set_tick(tick: int) -> void:
 		fold = 2.0 - fold
 	position = _base_position + travel_offset * (fold * 2.0 - 1.0)
 
+## V18 (production rollout): flat FILL_COLOR rect read as a plain gray
+## debug block — rebuilt as a neutral architectural mass (same graphite
+## plane every wall uses), motion alone distinguishes it from static
+## world geometry, not a different material.
 func _draw() -> void:
-	draw_line(-travel_offset, travel_offset, TRAIL_COLOR, size.y)
-	draw_rect(Rect2(-size / 2.0, size), FILL_COLOR)
+	draw_line(-travel_offset, travel_offset, TRAIL_COLOR, size.y * 0.35)
+	var outer := Rect2(-size / 2.0, size)
+	var side_w := clampf(minf(size.x, size.y) * 0.28, 4.0, 14.0)
+	Bevel.draw_rect_plane(self, outer, minf(size.x, size.y) * 0.12, side_w, side_w * 0.5, Palette.WALL_SIDE_FACE, Palette.WALL_TOP_FACE, 4)

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_teleport_def.gd" id="4"]
+
+[sub_resource type="Resource" id="Div_0"]
+script = ExtResource("2")
+y = 1440
+gap_width = 200
+gap_center_x_offset = 240
+
+[sub_resource type="Resource" id="Tog_0"]
+script = ExtResource("3")
+position = Vector2(840, 560)
+controls_door_indices = Array[int]([0])
+requires_before = Array[int]([])
+persistent = false
+
+[sub_resource type="Resource" id="Tele_0"]
+script = ExtResource("4")
+position = Vector2(260, 640)
+target_position = Vector2(820, 1180)
+radius = 46
+cooldown_ticks = 45
+
+[resource]
+script = ExtResource("1")
+id = &"c05_l088"
+loop_duration_ticks = 720
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([Rect2(90, 900, 900, 28)])
+dividers = Array[LevelDivider]([SubResource("Div_0")])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([SubResource("Tog_0")])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([SubResource("Tele_0")])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 430)
+exit_position = Vector2(780, 1690)
+exit_requires_loop = false
+echo_par = -1
+reasoning_difficulty = 2
+execution_difficulty = 1
+temporal_depth = 1
+loop_control_relevant = false

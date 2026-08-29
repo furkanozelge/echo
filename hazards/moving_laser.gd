@@ -55,5 +55,18 @@ func _draw() -> void:
 	# Faint full travel path so the sweep range is always legible, even when
 	# the beam is at one extreme — WHERE it can be, not just where it is now.
 	draw_line(-travel_offset, travel_offset, TRAIL_COLOR, 4.0)
+	# V11: small architectural sockets at the two travel endpoints (same
+	# family as TimedLaser's fixed emitter posts) — the sweep now reads
+	# as a mechanism running a fixed track, not an untethered dot.
+	_draw_endpoint_socket(-travel_offset - position + _base_position)
+	_draw_endpoint_socket(travel_offset - position + _base_position)
 	draw_circle(Vector2.ZERO, beam_radius, ACTIVE_COLOR)
 	draw_arc(Vector2.ZERO, beam_radius, 0.0, TAU, 24, Color(ACTIVE_COLOR.r, ACTIVE_COLOR.g, ACTIVE_COLOR.b, 1.0), 2.0)
+
+## V18 (production rollout): matches TimedLaser's emitter family — a
+## chamfered graphite socket with a small bronze contact point, not a
+## flat dark dot.
+func _draw_endpoint_socket(at: Vector2) -> void:
+	draw_circle(at, 8.0, Palette.WALL_SIDE_FACE)
+	draw_circle(at, 5.5, Palette.FLOOR_LIP)
+	draw_circle(at, 2.0, Color(Palette.INTERACTIVE.r, Palette.INTERACTIVE.g, Palette.INTERACTIVE.b, 0.8))

@@ -97,6 +97,16 @@ func _audit(id: String) -> Dictionary:
 	var spawn: Vector2 = definition.spawn_position
 	var exit_pos: Vector2 = definition.exit_position
 
+	# One-Way gates are dropped from the collision world for BOTH passes. They
+	# are solid to a shape query from either side, but a player genuinely walks
+	# through one in its passable direction at no cost and with no insight — so
+	# for the direct-solve question they are not a gate at all. A level whose
+	# only obstacle is a One-Way SHOULD flag here: that is a level solved by
+	# walking.
+	for child in level.get_children():
+		if child is OneWayGate:
+			child.collision_layer = 0
+
 	# Pass 1 — every Door shut: the state a player faces before touching anything.
 	for door in doors:
 		door.set_open(false)
@@ -107,13 +117,24 @@ func _audit(id: String) -> Dictionary:
 	# Pass 2 — every Door open: the most permissive world the level can reach.
 	for door in doors:
 		door.set_open(true)
+	# Sensor and Window gates are free-standing StaticBody2D barriers on the
+	# same World layer as a wall, so leaving them shut here would report every
+	# sensor-gated level as softlocked. Opened by dropping the gate body's
+	# collision layer rather than driving the mechanic, so the probe measures
+	# geometry rather than depending on each gate's own timing rules.
+	for hazard in level.get_hazards():
+		var gate_body: Node = hazard.get_node_or_null("GateBody")
+		if gate_body != null:
+			gate_body.collision_layer = 0
 	await physics_frame
 	await physics_frame
 	var reachable_open: bool = _flood_reaches(level, definition, spawn, exit_pos)
 
+	# One-Ways are deliberately NOT counted: see the note above — a One-Way on
+	# its own does not make a puzzle, so a level whose only "gate" is one still
+	# has to answer the direct-solve question.
 	var gating_count: int = (definition.dividers.size() + definition.windows.size()
-		+ definition.sensors.size() + definition.one_ways.size()
-		+ definition.cycling_walls.size())
+		+ definition.sensors.size() + definition.cycling_walls.size())
 	var has_moving: bool = (definition.cycling_walls.size() + definition.moving_obstacles.size()) > 0
 
 	# A level with no gate at all is a pure-geometry level (Chapter 1's route
@@ -158,6 +179,15 @@ func _flood_reaches(level: Node2D, definition: LevelDefinition,
 	if start == Vector2i(-1, -1) or goal == Vector2i(-1, -1):
 		return false
 
+	# Teleport pads add edges the grid has no other way to see: standing in one
+	# moves the Player to its target, so the flood must jump with it.
+	var portals: Dictionary = {}    # Vector2i -> Vector2i
+	for pad in level.get_built("teleport"):
+		var from_cell := _cell_of(pad.position, bounds)
+		var to_cell := _cell_of(pad.target_position, bounds)
+		if from_cell != Vector2i(-1, -1) and to_cell != Vector2i(-1, -1):
+			portals[from_cell] = to_cell
+
 	var walkable: Dictionary = {}   # Vector2i -> bool, memoised probes
 	var visited: Dictionary = {}
 	var queue: Array[Vector2i] = [start]
@@ -171,8 +201,11 @@ func _flood_reaches(level: Node2D, definition: LevelDefinition,
 		var cur: Vector2i = queue.pop_front()
 		if absi(cur.x - goal.x) <= goal_radius_cells and absi(cur.y - goal.y) <= goal_radius_cells:
 			return true
-		for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var next: Vector2i = cur + offset
+		var neighbours: Array[Vector2i] = [cur + Vector2i(1, 0), cur + Vector2i(-1, 0),
+			cur + Vector2i(0, 1), cur + Vector2i(0, -1)]
+		if portals.has(cur):
+			neighbours.append(portals[cur])
+		for next in neighbours:
 			if next.x < 0 or next.y < 0 or next.x >= cols or next.y >= rows:
 				continue
 			if visited.has(next):

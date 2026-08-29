@@ -21,10 +21,10 @@ func test_toggles_reflect_current_settings_and_update_live() -> bool:
 	tree.root.add_child(overlay)
 	await tree.process_frame
 
-	var reduced_toggle: CheckButton = overlay.get_node("SafeAreaRoot/VBox/ReducedMotionRow/Toggle")
-	var starts_off: bool = not reduced_toggle.button_pressed
+	var reduced_toggle: Control = overlay.get_node("SafeAreaRoot/VBox/Card/CardVBox/ReducedMotionRow/Toggle")
+	var starts_off: bool = not reduced_toggle.pressed_state
 
-	reduced_toggle.button_pressed = true
+	reduced_toggle.pressed_state = true
 	reduced_toggle.toggled.emit(true)
 	var updated_live: bool = AppSettings.settings.reduced_motion
 

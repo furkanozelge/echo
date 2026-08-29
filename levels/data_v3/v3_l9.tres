@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="4"]
 
 [sub_resource type="Resource" id="Divider_1"]
 script = ExtResource("2")
 y = 900.0
 gap_width = 220.0
+gap_center_x_offset = -180.0
 
 [sub_resource type="Resource" id="Toggle_1"]
 script = ExtResource("3")
@@ -15,23 +17,31 @@ position = Vector2(540, 600)
 controls_door_indices = Array[int]([0])
 requires_before = Array[int]([])
 
+[sub_resource type="Resource" id="MovingLaser_1"]
+script = ExtResource("4")
+position = Vector2(360, 1000)
+travel_offset = Vector2(220, 0)
+period_ticks = 240
+beam_radius = 22.0
+
 [resource]
 script = ExtResource("1")
 id = &"v3_l9"
 loop_duration_ticks = 1200
-arena_rect = Rect2(90, 300, 900, 1400)
+arena_rect = Rect2(90, 300, 900, 1750)
 extra_walls = Array[Rect2]([])
 dividers = Array[LevelDivider]([SubResource("Divider_1")])
 plates = Array[LevelPlateDef]([])
 toggles = Array[LevelToggleDef]([SubResource("Toggle_1")])
 lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([SubResource("MovingLaser_1")])
 windows = Array[LevelWindowDef]([])
 sensors = Array[LevelSensorDef]([])
 one_ways = Array[LevelOneWayDef]([])
-spawn_position = Vector2(540, 420)
-exit_position = Vector2(540, 1400)
+spawn_position = Vector2(700, 420)
+exit_position = Vector2(360, 1650)
 exit_requires_loop = false
 echo_par = -1
-reasoning_difficulty = 2
-execution_difficulty = 1
+reasoning_difficulty = 3
+execution_difficulty = 2
 temporal_depth = 2

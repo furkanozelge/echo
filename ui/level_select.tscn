@@ -23,12 +23,19 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="SafeAreaRoot/Scroll"]
+[node name="Center" type="CenterContainer" parent="SafeAreaRoot/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+anchor_right = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="SafeAreaRoot/Scroll/Center"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 24
+custom_minimum_size = Vector2(560, 0)
+theme_override_constants/separation = 30
 
-[node name="HomeButton" type="Button" parent="SafeAreaRoot/Scroll/VBox"]
+[node name="HomeButton" type="Button" parent="SafeAreaRoot/Scroll/Center/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 flat = true
@@ -37,14 +44,14 @@ theme_override_colors/font_hover_color = Color(0.169, 0.149, 0.133, 1.0)
 theme_override_font_sizes/font_size = 16
 text = "‹ Home"
 
-[node name="Title" type="Label" parent="SafeAreaRoot/Scroll/VBox"]
+[node name="Title" type="Label" parent="SafeAreaRoot/Scroll/Center/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 text = "Echo Loop"
 
-[node name="Sections" type="VBoxContainer" parent="SafeAreaRoot/Scroll/VBox"]
+[node name="Sections" type="VBoxContainer" parent="SafeAreaRoot/Scroll/Center/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 18
+theme_override_constants/separation = 26

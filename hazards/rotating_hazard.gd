@@ -21,7 +21,7 @@ signal player_killed
 @export var period_ticks: int = 360 # 6s @ 60 ticks/s per full revolution.
 
 const ACTIVE_COLOR := Color(0.82, 0.322, 0.29, 0.95) # DESIGN.md hazard #D1524A.
-const PIVOT_COLOR := Color(0.157, 0.137, 0.114) # ink, reads as machinery, not a threat itself.
+const PIVOT_COLOR := Palette.WALL # ink, reads as machinery, not a threat itself.
 const SWEEP_HINT_COLOR := Color(0.82, 0.322, 0.29, 0.08) # V4.3: faint danger-zone ring, not a full overlay.
 
 var _t: float = 0.0
@@ -57,7 +57,13 @@ func set_tick(tick: int) -> void:
 ## decoration that competes with the arm itself).
 func _draw() -> void:
 	draw_arc(Vector2.ZERO, arm_length, 0.0, TAU, 48, SWEEP_HINT_COLOR, 3.0)
+	# A real pivot mechanism — a small recessed housing (same family as
+	# Toggle/Sensor) the arm physically mounts to — instead of a bare
+	# dot (spec: "real pivot mechanism + sweep arm," not "circle + line").
+	draw_circle(Vector2.ZERO, 20.0, Palette.WALL_SIDE_FACE)
+	draw_circle(Vector2.ZERO, 16.0, Palette.SURFACE.darkened(0.04))
 	draw_circle(Vector2.ZERO, 10.0, PIVOT_COLOR)
+	draw_circle(Vector2.ZERO, 3.5, Palette.INTERACTIVE)
 	for i in arm_count:
 		var arm_angle := (TAU / arm_count) * i
 		var dir := Vector2(cos(arm_angle), sin(arm_angle))
@@ -65,3 +71,8 @@ func _draw() -> void:
 		var tip := dir * arm_length
 		var pts := PackedVector2Array([-perp, tip - perp, tip + perp, perp])
 		draw_colored_polygon(pts, ACTIVE_COLOR)
+		# V18: a thin dark edge — the flat fill alone read as a UI bar;
+		# a material edge sells "restrained danger arm," not a colored stripe.
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, ACTIVE_COLOR.darkened(0.35), 1.5, true)

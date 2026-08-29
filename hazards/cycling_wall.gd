@@ -25,8 +25,8 @@ signal closed
 @export var open_ticks: int = 120 # half the cycle open, half closed, by default.
 @export var phase_offset_ticks: int = 0 # lets two walls in one level cycle out of sync.
 
-const CLOSED_COLOR := Color(0.612, 0.494, 0.325)
-const OPEN_COLOR := Color(0.851, 0.557, 0.298, 0.35) # faint outline only while open — still visible, clearly not solid.
+const CLOSED_COLOR := Palette.WALL_TOP_FACE # V10: matches door.gd's mechanism material.
+const OPEN_COLOR := Color(Palette.INTERACTIVE.r, Palette.INTERACTIVE.g, Palette.INTERACTIVE.b, 0.35) # faint outline only while open — still visible, clearly not solid.
 const SLIDE_DURATION := 0.2 # matches Door's DESIGN.md motion timing.
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
@@ -76,7 +76,13 @@ func _draw() -> void:
 	if _open_amount > 0.0:
 		draw_rect(Rect2(-half, size), Color(OPEN_COLOR.r, OPEN_COLOR.g, OPEN_COLOR.b, OPEN_COLOR.a * _open_amount))
 
+## V18 (production rollout): a flat-filled rect made this the ONE wall
+## segment in the room with no chamfer/depth — it must look like the SAME
+## architecture as every static wall, just retractable. Same plane
+## technique wall_visual.gd uses.
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
-	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)
+	var outer := Rect2(top_left, panel_size)
+	var side_w := clampf(panel_size.y * 0.5, 3.0, 12.0)
+	Bevel.draw_rect_plane(self, outer, panel_size.y * 0.2, side_w, panel_size.y * 0.12, Palette.WALL_SIDE_FACE, Palette.WALL_TOP_FACE, 4)

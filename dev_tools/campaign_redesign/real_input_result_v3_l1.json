@@ -1,0 +1,15 @@
+{
+	"v3_l1": {
+		"committed_echoes": 0,
+		"completed": true,
+		"deaths": 0,
+		"idle_ticks": 86,
+		"input_path": "production (InputEventScreenTouch/Drag -> MovementInput.get_move_vector())",
+		"loops": 0,
+		"movement_distance_px": 1288.0,
+		"retries": 0,
+		"seconds": 4.52,
+		"ticks": 271,
+		"wait_ticks": 86
+	}
+}

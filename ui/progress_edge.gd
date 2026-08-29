@@ -9,7 +9,7 @@ extends Control
 ## caller needed no changes.
 
 const DOT_COUNT := 5
-const DOT_RADIUS := 4.0
+const DOT_RADIUS := 5.5 # phone-scale pass: was 4.0, nearly invisible at real device size.
 const LINE_Y := 6.0
 
 var progress: float = 0.0 # 0..1, set by HUD each frame from GameSession.clock.progress().
@@ -25,6 +25,6 @@ func _draw() -> void:
 	for i in DOT_COUNT:
 		var x := spacing * i
 		var filled := float(i) <= filled_exact
-		var c := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.9) if filled \
-			else Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.22)
+		var c := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.95) if filled \
+			else Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.32)
 		draw_circle(Vector2(x, LINE_Y), DOT_RADIUS, c)

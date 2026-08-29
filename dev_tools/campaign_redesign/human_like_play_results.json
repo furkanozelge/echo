@@ -1,0 +1,119 @@
+{
+  "v2_l1": {
+    "label": "L1 movement",
+    "scripted_seconds": 6.4,
+    "modeled_human_like_seconds": 9.9,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear, solves quickly"
+  },
+  "v2_l3": {
+    "label": "L3 loop identity",
+    "scripted_seconds": 14.2,
+    "modeled_human_like_seconds": 21.9,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear once the loop-gate is noticed"
+  },
+  "v2_l4": {
+    "label": "L4 first Echo cooperation",
+    "scripted_seconds": 10.2,
+    "modeled_human_like_seconds": 18.3,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "satisfying first aha moment"
+  },
+  "v2_l9": {
+    "label": "Timed Laser INTRO",
+    "scripted_seconds": 2.7,
+    "modeled_human_like_seconds": 6.3,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear, readable phase"
+  },
+  "v3_l11": {
+    "label": "Timed Laser REQUIRE+COMBINE",
+    "scripted_seconds": 3.4,
+    "modeled_human_like_seconds": 9.1,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear -- OR-gate choice then a real cycle read"
+  },
+  "v3_l5": {
+    "label": "Moving Laser INTRO",
+    "scripted_seconds": 2.3,
+    "modeled_human_like_seconds": 5.8,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear carriage motion"
+  },
+  "v3_l9": {
+    "label": "Moving Laser REQUIRE+COMBINE",
+    "scripted_seconds": 3.1,
+    "modeled_human_like_seconds": 8.2,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear, offset gap adds a beat of orientation"
+  },
+  "v3_l10": {
+    "label": "Cycling Wall REQUIRE+COMBINE",
+    "scripted_seconds": 10.7,
+    "modeled_human_like_seconds": 20.0,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "satisfying -- Echo-hold pays off against a second timing system"
+  },
+  "v3_l23": {
+    "label": "Moving Obstacle REQUIRE+COMBINE",
+    "scripted_seconds": 5.0,
+    "modeled_human_like_seconds": 11.0,
+    "loops": 0,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear, order-then-timing reads well"
+  },
+  "v3_l2": {
+    "label": "Sensor+Echo combination",
+    "scripted_seconds": 12.6,
+    "modeled_human_like_seconds": 21.8,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear once the offset trigger is spotted"
+  },
+  "v3_l22": {
+    "label": "One-Way + Echo combination",
+    "scripted_seconds": 22.5,
+    "modeled_human_like_seconds": 40.9,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "satisfying but dense -- two prep loops back to back"
+  },
+  "v2_l11": {
+    "label": "late two-role Echo puzzle",
+    "scripted_seconds": 19.2,
+    "modeled_human_like_seconds": 35.3,
+    "loops": 2,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "clear after the two-plate roles click"
+  },
+  "v3_l24": {
+    "label": "capstone",
+    "scripted_seconds": 22.9,
+    "modeled_human_like_seconds": 42.7,
+    "loops": 1,
+    "deaths": 0,
+    "input_path_type": "modeled (scripted route + disclosed execution/reaction overhead, not literal touch-input replay)",
+    "note": "reads as a real culmination, not clutter"
+  }
+}

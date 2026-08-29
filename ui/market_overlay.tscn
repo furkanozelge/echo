@@ -1,0 +1,253 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/market_overlay.gd" id="1_market"]
+[ext_resource type="Script" path="res://ui/safe_area_root.gd" id="2_safearea"]
+[ext_resource type="Script" path="res://ui/glyph_icon.gd" id="3_glyph"]
+
+[node name="Market" type="CanvasLayer"]
+script = ExtResource("1_market")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.965, 0.949, 0.902, 1.0)
+
+[node name="SafeAreaRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safearea")
+
+[node name="VBox" type="VBoxContainer" parent="SafeAreaRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 20.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = -104.0
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="SafeAreaRoot/VBox"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="SafeAreaRoot/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "‹ Home"
+
+[node name="Title" type="Label" parent="SafeAreaRoot/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 22
+text = "Market"
+
+[node name="GoldRow" type="HBoxContainer" parent="SafeAreaRoot/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="GoldIcon" type="Control" parent="SafeAreaRoot/VBox/Header/GoldRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+script = ExtResource("3_glyph")
+glyph = &"gold"
+glyph_color = Color(0.784, 0.671, 0.475, 1.0)
+
+[node name="GoldLabel" type="Label" parent="SafeAreaRoot/VBox/Header/GoldRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 18
+text = "0"
+
+[node name="HeroStage" type="PanelContainer" parent="SafeAreaRoot/VBox"]
+custom_minimum_size = Vector2(0, 320)
+layout_mode = 2
+clip_contents = true
+
+[node name="PreviewContainer" type="SubViewportContainer" parent="SafeAreaRoot/VBox/HeroStage"]
+layout_mode = 2
+stretch = true
+
+[node name="PreviewViewport" type="SubViewport" parent="SafeAreaRoot/VBox/HeroStage/PreviewContainer"]
+handle_input_locally = false
+size = Vector2i(390, 320)
+
+[node name="Root" type="Node3D" parent="SafeAreaRoot/VBox/HeroStage/PreviewContainer/PreviewViewport"]
+
+[node name="PreviewSummary" type="Label" parent="SafeAreaRoot/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.541, 0.506, 0.443, 1.0)
+theme_override_font_sizes/font_size = 14
+text = "Rounded Shield  ·  Midnight Navy"
+
+[node name="Tabs" type="HBoxContainer" parent="SafeAreaRoot/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="ShapesTab" type="Button" parent="SafeAreaRoot/VBox/Tabs"]
+layout_mode = 2
+text = "Shapes"
+
+[node name="ColorsTab" type="Button" parent="SafeAreaRoot/VBox/Tabs"]
+layout_mode = 2
+text = "Colors"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeAreaRoot/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="SafeAreaRoot/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+
+[node name="LoadingLabel" type="Label" parent="SafeAreaRoot"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.541, 0.506, 0.443, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "Loading collection..."
+
+[node name="StickyAction" type="PanelContainer" parent="SafeAreaRoot"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -90.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_vertical = 0
+
+[node name="HBox" type="HBoxContainer" parent="SafeAreaRoot/StickyAction"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Info" type="VBoxContainer" parent="SafeAreaRoot/StickyAction/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="SafeAreaRoot/StickyAction/HBox/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 17
+text = "Rounded Shield"
+
+[node name="StateLabel" type="Label" parent="SafeAreaRoot/StickyAction/HBox/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.612, 0.494, 0.325, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "Equipped"
+
+[node name="ActionButton" type="Button" parent="SafeAreaRoot/StickyAction/HBox"]
+custom_minimum_size = Vector2(140, 52)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "Unlock"
+
+[node name="ConfirmSheet" type="Panel" parent="SafeAreaRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -175.0
+offset_right = 160.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeAreaRoot/ConfirmSheet"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = -18.0
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Thumb" type="TextureRect" parent="SafeAreaRoot/ConfirmSheet/VBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="SafeAreaRoot/ConfirmSheet/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
+theme_override_font_sizes/font_size = 20
+text = "Rounded Shield"
+
+[node name="PriceLabel" type="Label" parent="SafeAreaRoot/ConfirmSheet/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.612, 0.494, 0.325, 1.0)
+theme_override_font_sizes/font_size = 22
+text = "◉ 600"
+
+[node name="BalanceLabel" type="Label" parent="SafeAreaRoot/ConfirmSheet/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.541, 0.506, 0.443, 1.0)
+theme_override_font_sizes/font_size = 14
+text = "Balance: ◉ 1000"
+
+[node name="Buttons" type="HBoxContainer" parent="SafeAreaRoot/ConfirmSheet/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="CancelButton" type="Button" parent="SafeAreaRoot/ConfirmSheet/VBox/Buttons"]
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+text = "Cancel"
+
+[node name="UnlockButton" type="Button" parent="SafeAreaRoot/ConfirmSheet/VBox/Buttons"]
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+text = "Unlock"

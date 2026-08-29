@@ -1,0 +1,782 @@
+[
+  {
+    "index": 0,
+    "id": "v2_l1",
+    "chapter": "THE ECHO",
+    "scene": "res://levels/scenes_v2/v2_l1_move.tscn",
+    "data_file": "levels/data_v2/v2_l1.tres",
+    "arena_rect": [
+      140.0,
+      300.0,
+      800.0,
+      1250.0
+    ],
+    "spawn": [
+      300.0,
+      420.0
+    ],
+    "exit": [
+      780.0,
+      1450.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 1,
+    "id": "v2_l2",
+    "chapter": "THE ECHO",
+    "scene": "res://levels/scenes_v2/v2_l2_loop.tscn",
+    "data_file": "levels/data_v2/v2_l2.tres",
+    "arena_rect": [
+      140.0,
+      300.0,
+      800.0,
+      1300.0
+    ],
+    "spawn": [
+      300.0,
+      420.0
+    ],
+    "exit": [
+      780.0,
+      1500.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls"
+    ],
+    "exit_requires_loop": true,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 2,
+    "id": "v2_l3",
+    "chapter": "THE ECHO",
+    "scene": "res://levels/scenes_v2/v2_l3_echo.tscn",
+    "data_file": "levels/data_v2/v2_l3.tres",
+    "arena_rect": [
+      140.0,
+      300.0,
+      800.0,
+      1200.0
+    ],
+    "spawn": [
+      260.0,
+      420.0
+    ],
+    "exit": [
+      820.0,
+      1400.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls"
+    ],
+    "exit_requires_loop": true,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 3,
+    "id": "v2_l4",
+    "chapter": "THE ECHO",
+    "scene": "res://levels/scenes_v2/v2_l4_cooperation.tscn",
+    "data_file": "levels/data_v2/v2_l4.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1400.0
+    ],
+    "spawn": [
+      300.0,
+      500.0
+    ],
+    "exit": [
+      540.0,
+      1400.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "plates"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 4,
+    "id": "v2_l5",
+    "chapter": "CHANGING THE WORLD",
+    "scene": "res://levels/scenes_v2/v2_l5_latch.tscn",
+    "data_file": "levels/data_v2/v2_l5.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      300.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1750.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 5,
+    "id": "v2_l6",
+    "chapter": "CHANGING THE WORLD",
+    "scene": "res://levels/scenes_v2/v2_l6_order.tscn",
+    "data_file": "levels/data_v2/v2_l6.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      300.0,
+      500.0
+    ],
+    "exit": [
+      540.0,
+      1650.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "toggles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 6,
+    "id": "v2_l8",
+    "chapter": "CHANGING THE WORLD",
+    "scene": "res://levels/scenes_v2/v2_l8_two_jobs.tscn",
+    "data_file": "levels/data_v2/v2_l8.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      540.0,
+      380.0
+    ],
+    "exit": [
+      540.0,
+      1700.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 7,
+    "id": "v2_l7",
+    "chapter": "TIMING",
+    "scene": "res://levels/scenes_v2/v2_l7_window.tscn",
+    "data_file": "levels/data_v2/v2_l7.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1400.0
+    ],
+    "spawn": [
+      300.0,
+      500.0
+    ],
+    "exit": [
+      540.0,
+      1300.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "windows"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 8,
+    "id": "v3_l1",
+    "chapter": "TIMING",
+    "scene": "res://levels/scenes_v3/v3_l1_sensor_intro.tscn",
+    "data_file": "levels/data_v3/v3_l1.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1200.0
+    ],
+    "spawn": [
+      380.0,
+      420.0
+    ],
+    "exit": [
+      700.0,
+      1200.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "sensors"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 9,
+    "id": "v3_l2",
+    "chapter": "TIMING",
+    "scene": "res://levels/scenes_v3/v3_l2_sensor_echo.tscn",
+    "data_file": "levels/data_v3/v3_l2.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      300.0,
+      450.0
+    ],
+    "exit": [
+      540.0,
+      1500.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "sensors"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 10,
+    "id": "v3_l4",
+    "chapter": "ROUTES",
+    "scene": "res://levels/scenes_v3/v3_l4_oneway_echo.tscn",
+    "data_file": "levels/data_v3/v3_l4.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1400.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1400.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles",
+      "one_ways"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 11,
+    "id": "v3_l11",
+    "chapter": "ROUTES",
+    "scene": "res://levels/scenes_v3/v3_l11_or_gate.tscn",
+    "data_file": "levels/data_v3/v3_l11.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1750.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1750.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "toggles",
+      "lasers"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 12,
+    "id": "v2_l10",
+    "chapter": "ROUTES",
+    "scene": "res://levels/scenes_v2/v2_l10_who.tscn",
+    "data_file": "levels/data_v2/v2_l10.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1400.0
+    ],
+    "spawn": [
+      300.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1600.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "plates"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 13,
+    "id": "v2_l11",
+    "chapter": "ROUTES",
+    "scene": "res://levels/scenes_v2/v2_l11_roles.tscn",
+    "data_file": "levels/data_v2/v2_l11.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1750.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "plates"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "2",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 14,
+    "id": "v3_l12",
+    "chapter": "ROUTES",
+    "scene": "res://levels/scenes_v3/v3_l12_capstone.tscn",
+    "data_file": "levels/data_v3/v3_l12.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1900.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      2150.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles",
+      "sensors",
+      "one_ways"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 15,
+    "id": "v2_l9",
+    "chapter": "THE WORLD MOVES",
+    "scene": "res://levels/scenes_v2/v2_l9_hazard.tscn",
+    "data_file": "levels/data_v2/v2_l9.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      300.0,
+      420.0
+    ],
+    "exit": [
+      780.0,
+      1400.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "lasers"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 16,
+    "id": "v3_l5",
+    "chapter": "THE WORLD MOVES",
+    "scene": "res://levels/scenes_v3/v3_l5_movinglaser_intro.tscn",
+    "data_file": "levels/data_v3/v3_l5.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1200.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1200.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 17,
+    "id": "v3_l15",
+    "chapter": "THE WORLD MOVES",
+    "scene": "res://levels/scenes_v3/v3_l15_closingwall_intro.tscn",
+    "data_file": "levels/data_v3/v3_l15.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1200.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1200.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 18,
+    "id": "v3_l17",
+    "chapter": "THE WORLD MOVES",
+    "scene": "res://levels/scenes_v3/v3_l17_movingobstacle_intro.tscn",
+    "data_file": "levels/data_v3/v3_l17.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1200.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1200.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "moving_obstacles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 19,
+    "id": "v3_l14",
+    "chapter": "THE WORLD MOVES",
+    "scene": "res://levels/scenes_v3/v3_l14_rotating_job.tscn",
+    "data_file": "levels/data_v3/v3_l14.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      540.0,
+      380.0
+    ],
+    "exit": [
+      540.0,
+      1700.0
+    ],
+    "extra_walls": 1,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles",
+      "rotating"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 20,
+    "id": "v2_l12",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v2/v2_l12_capstone.tscn",
+    "data_file": "levels/data_v2/v2_l12.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      300.0,
+      480.0
+    ],
+    "exit": [
+      540.0,
+      1700.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles",
+      "windows"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": -1,
+    "direct_solve_risk": false
+  },
+  {
+    "index": 21,
+    "id": "v3_l9",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v3/v3_l9_manual_commit.tscn",
+    "data_file": "levels/data_v3/v3_l9.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1750.0
+    ],
+    "spawn": [
+      700.0,
+      420.0
+    ],
+    "exit": [
+      360.0,
+      1650.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "toggles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 22,
+    "id": "v3_l10",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v3/v3_l10_undo_echo.tscn",
+    "data_file": "levels/data_v3/v3_l10.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1750.0
+    ],
+    "spawn": [
+      300.0,
+      450.0
+    ],
+    "exit": [
+      540.0,
+      1650.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "plates"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 23,
+    "id": "v3_l22",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v3/v3_l22_oneway_two_echoes.tscn",
+    "data_file": "levels/data_v3/v3_l22.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1500.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1500.0
+    ],
+    "extra_walls": 4,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "toggles",
+      "one_ways"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "2",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 24,
+    "id": "v3_l23",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v3/v3_l23_order_three_step.tscn",
+    "data_file": "levels/data_v3/v3_l23.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      1750.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      1650.0
+    ],
+    "extra_walls": 0,
+    "dividers": 0,
+    "mechanics_present": [
+      "toggles",
+      "moving_obstacles"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "-1",
+    "direct_solve_risk": false
+  },
+  {
+    "index": 25,
+    "id": "v3_l24",
+    "chapter": "MANY SELVES",
+    "scene": "res://levels/scenes_v3/v3_l24_order_echo_split.tscn",
+    "data_file": "levels/data_v3/v3_l24.tres",
+    "arena_rect": [
+      90.0,
+      300.0,
+      900.0,
+      2250.0
+    ],
+    "spawn": [
+      540.0,
+      420.0
+    ],
+    "exit": [
+      540.0,
+      2450.0
+    ],
+    "extra_walls": 2,
+    "dividers": 0,
+    "mechanics_present": [
+      "extra_walls",
+      "plates",
+      "toggles",
+      "one_ways",
+      "rotating"
+    ],
+    "exit_requires_loop": false,
+    "echo_par": "2",
+    "direct_solve_risk": false
+  }
+]

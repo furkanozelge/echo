@@ -1,0 +1,18 @@
+{
+  "methodology": "Measured on native 1080x1920 design-canvas isolated hero renders, same camera/lighting/position for both. A real 390pt-wide device shows roughly 0.36x these pixel values (canvas_items stretch preserves the ratio).",
+  "player_body_bbox_px_at_1080_canvas": {
+    "width_px": 519,
+    "height_px": 1269
+  },
+  "echo_body_mesh_alone_bbox_px_at_1080_canvas": {
+    "note": "pixel-identical footprint to Player when rendered opaque -- see _solo_echo_body_only.png vs _solo_player.png, same build_mesh() call"
+  },
+  "echo_final_material_bbox_measurement": "unreliable via raw pixel-diff bbox -- Echo fill is intentionally near-transparent (alpha 0.42, unshaded) against a similarly-toned floor, so a naive background-tolerance scan undercounts it. Visual confirmation (not pixel bbox) is the honest method here: see PLAYER_ECHO_SCALE_HIERARCHY_FINAL.png.",
+  "hazard_beam_scale_z": {
+    "warning": 0.6,
+    "active": 1.0,
+    "unit": "relative to ACTIVE beam width, same base geometry"
+  },
+  "loop_label_font_size_design_units": 28,
+  "progress_dot_radius_design_units": 5.5
+}

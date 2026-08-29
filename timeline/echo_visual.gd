@@ -1,5 +1,7 @@
 extends Node2D
 
+const ActorShape = preload("res://presentation/actor_shape.gd")
+
 ## Same silhouette/family as the Player (DESIGN.md: never a rainbow of
 ## distinct Echo colors), clearly secondary through treatment rather than
 ## glow: an OUTLINE of the Player's token shape (not a solid fill) at
@@ -9,7 +11,7 @@ extends Node2D
 ## Matches PlayerVisual's new scale (Phase 8/9: same crafted token, scaled
 ## consistently) — a smaller Echo next to a bigger Player would read as a
 ## different, weaker object rather than "the same self, historically."
-@export var body_radius: float = 44.0
+@export var body_radius: float = VisualMetrics.PLAYER_RADIUS
 @export var color: Color = Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, Palette.ECHO_ALPHA)
 @export var outline_width: float = 2.5
 
@@ -67,24 +69,36 @@ func _process(delta: float) -> void:
 const DOUBLE_CONTOUR_AGE_THRESHOLD := 0.5
 const REGISTRATION_OFFSET := 5.0 # px, along -facing (trailing behind, not centered).
 
+## V11: a single registration-offset trace read closer to "two outlines"
+## than "a temporal smear" once judged against the Player's own strong
+## presence in a real contact-sheet comparison. A short fan of 3
+## progressively fainter/farther-offset contours reads as residue
+## trailing behind a moment in time, not a doubled line — and the
+## outline itself is now thinner than the Player ever draws, so Echo
+## reads as structurally lighter-weight, not just lower-opacity.
+const TRACE_STEPS := 3
+const TRACE_STEP_OFFSET := 4.0
+
 func _draw() -> void:
 	var breathe := 0.85 + 0.15 * sin(_t * 1.6)
 	var appear := 1.0 - pow(1.0 - _materialize_t, 3.0)
 	var age := lerpf(AGE_ALPHA_FLOOR, 1.0, age_alpha_scale)
 	var final_alpha := color.a * breathe * appear * age
+	_draw_halo(final_alpha)
 	_draw_imprint(final_alpha)
 	var pts := _body_points()
 	if age_alpha_scale >= DOUBLE_CONTOUR_AGE_THRESHOLD:
-		var trace := PackedVector2Array()
-		var back := Vector2(-REGISTRATION_OFFSET, 0.0)
-		for p in pts:
-			trace.append(p + back)
-		trace.append(trace[0])
-		draw_polyline(trace, Color(color.r, color.g, color.b, final_alpha * 0.55), outline_width * 0.75, true)
+		for i in range(TRACE_STEPS, 0, -1):
+			var back := Vector2(-REGISTRATION_OFFSET - TRACE_STEP_OFFSET * i, 0.0)
+			var trace := PackedVector2Array()
+			for p in pts:
+				trace.append(p + back)
+			trace.append(trace[0])
+			var t_alpha := final_alpha * lerpf(0.05, 0.3, 1.0 - float(i) / float(TRACE_STEPS))
+			draw_polyline(trace, Color(color.r, color.g, color.b, t_alpha), outline_width * 0.55, true)
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, Color(color.r, color.g, color.b, final_alpha), outline_width, true)
-	_draw_halo(final_alpha)
+	draw_polyline(closed, Color(color.r, color.g, color.b, final_alpha), outline_width * 0.8, true)
 
 ## V6 systemic reconstruction (Phase 9/25): "incomplete contact shadow" —
 ## a Player casts a real ellipse shadow (see PlayerVisual._draw_shadow);
@@ -102,33 +116,23 @@ func _draw_imprint(alpha: float) -> void:
 	pts.append(pts[0])
 	draw_polyline(pts, Color(0, 0, 0, alpha * 0.12), 1.2, true)
 
-## V6 pass 2: a faint dashed ring around the Echo — reads as "a marker
-## left where this moment happened," reinforcing the temporal-imprint
-## idea beyond just the outline treatment. Dashed (not solid) so it never
-## competes with Door/CausalLink's own circular pips at a glance.
-const HALO_RADIUS_SCALE := 1.55
-const HALO_DASH_COUNT := 14
-const HALO_DASH_FRACTION := 0.45 # fraction of each segment that's drawn, rest is gap.
+## V11: the dashed ring read as a UI marker/selection-reticle once
+## compared directly against the Player's own material — replaced with a
+## soft stacked-alpha bleed (same technique board_frame.gd/exit.gd use
+## for their own glows), so an Echo reads as a quiet field of temporal
+## presence fading outward, not a bounded icon with a dotted border.
+const HALO_STEPS := 4
+const HALO_RADIUS_SCALE := 1.5
 
 func _draw_halo(alpha: float) -> void:
-	var r := body_radius * HALO_RADIUS_SCALE
-	var step := TAU / float(HALO_DASH_COUNT)
-	for i in HALO_DASH_COUNT:
-		var a0 := i * step
-		var a1 := a0 + step * HALO_DASH_FRACTION
-		draw_arc(Vector2.ZERO, r, a0, a1, 3, Color(color.r, color.g, color.b, alpha * 0.35), 1.5, true)
+	for i in HALO_STEPS:
+		var t := float(i) / float(HALO_STEPS - 1)
+		var r := lerpf(body_radius * 0.55, body_radius * HALO_RADIUS_SCALE, t)
+		var a := alpha * lerpf(0.1, 0.015, t)
+		draw_circle(Vector2.ZERO, r, Color(color.r, color.g, color.b, a))
 
-## Same silhouette as PlayerVisual — kept as a short local copy (not a
-## shared dependency) since the two draw calls differ (fill vs. double-
-## outline). Keep in sync with PlayerVisual._body_points().
+## Same silhouette as PlayerVisual — both now delegate to the shared
+## ActorShape point set (presentation/actor_shape.gd); this draw call
+## still differs (outline vs. fan-fill), which is why it stays local.
 func _body_points() -> PackedVector2Array:
-	var r := body_radius
-	return PackedVector2Array([
-		Vector2(r * 0.95, r * 0.28),
-		Vector2(r * 0.95, -r * 0.28),
-		Vector2(r * 0.25, -r * 0.78),
-		Vector2(-r * 0.55, -r * 0.6),
-		Vector2(-r * 0.22, 0.0),
-		Vector2(-r * 0.55, r * 0.6),
-		Vector2(r * 0.15, r * 0.68),
-	])
+	return ActorShape.body_points(body_radius)

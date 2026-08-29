@@ -21,7 +21,7 @@ script = ExtResource("3")
 position = Vector2(250, 1100)
 radius = 100.0
 controls_door_indices = Array[int]([0])
-actor_filter = 1
+actor_filter = 0
 
 [resource]
 script = ExtResource("1")
@@ -37,6 +37,7 @@ windows = Array[LevelWindowDef]([])
 spawn_position = Vector2(540, 420)
 exit_position = Vector2(540, 1750)
 exit_requires_loop = false
+echo_par = 2
 reasoning_difficulty = 4
 execution_difficulty = 3
 temporal_depth = 2

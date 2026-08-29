@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b40d74yyqttou"]
+
+[ext_resource type="Script" path="res://dev_tools/target_3d_prototype.gd" id="1"]
+
+[node name="Target3DPrototype" type="Node3D"]
+script = ExtResource("1")

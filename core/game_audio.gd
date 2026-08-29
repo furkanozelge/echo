@@ -39,6 +39,8 @@ const _EVENTS := {
 	&"window_open": [500.0, 0.12, 0.3],
 	&"window_close": [380.0, 0.12, 0.28],
 	# DANGER
+	&"hazard_warning": [320.0, 0.07, 0.22], # restrained, not an alarm -- readable lead time, not loud.
+	&"hazard_active": [180.0, 0.1, 0.3], # sharper/lower than warning, distinct from hazard_death's sting.
 	&"hazard_death": [140.0, 0.18, 0.4],
 	# SUCCESS
 	&"level_complete": [880.0, 0.25, 0.4],
@@ -57,6 +59,12 @@ const _EVENTS := {
 	# V5 Phase 7: wrong-actor / wrong-condition rejection — low pitch, soft,
 	# short. Must read as "not yet, wrong actor" not as an error buzzer.
 	&"blocked": [220.0, 0.09, 0.16],
+	# Player Customization Market — restrained, reuses UI/SUCCESS families
+	# rather than six near-identical new sounds (brief section 62).
+	&"cosmetic_preview": [500.0, 0.05, 0.14], # quieter than ui_back -- previewing isn't a navigation action.
+	&"purchase_success": [780.0, 0.2, 0.34],
+	&"purchase_denied": [260.0, 0.08, 0.18],
+	&"equip_cosmetic": [560.0, 0.07, 0.22],
 }
 
 const POOL_SIZE := 4

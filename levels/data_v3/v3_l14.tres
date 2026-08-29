@@ -18,8 +18,8 @@ requires_before = Array[int]([])
 
 [sub_resource type="Resource" id="Rotating_1"]
 script = ExtResource("4")
-position = Vector2(540, 1400)
-arm_length = 260.0
+position = Vector2(540, 1450)
+arm_length = 200.0
 arm_width = 20.0
 arm_count = 1
 period_ticks = 300
@@ -27,7 +27,7 @@ period_ticks = 300
 [resource]
 script = ExtResource("1")
 id = &"v3_l14"
-loop_duration_ticks = 600
+loop_duration_ticks = 780
 arena_rect = Rect2(90, 300, 900, 1500)
 extra_walls = Array[Rect2]([Rect2(526, 450, 28, 400)])
 dividers = Array[LevelDivider]([SubResource("Divider_1")])

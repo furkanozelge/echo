@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/settings_overlay.gd" id="1_settings"]
 [ext_resource type="Script" path="res://ui/safe_area_root.gd" id="2_safearea"]
+[ext_resource type="Script" path="res://ui/settings_switch.gd" id="3_switch"]
 
 [node name="SettingsOverlay" type="CanvasLayer"]
 script = ExtResource("1_settings")
@@ -44,11 +45,18 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 text = "Settings"
 
-[node name="SoundRow" type="HBoxContainer" parent="SafeAreaRoot/VBox"]
+[node name="Card" type="PanelContainer" parent="SafeAreaRoot/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
 
-[node name="Label" type="Label" parent="SafeAreaRoot/VBox/SoundRow"]
+[node name="CardVBox" type="VBoxContainer" parent="SafeAreaRoot/VBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SoundRow" type="HBoxContainer" parent="SafeAreaRoot/VBox/Card/CardVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+
+[node name="Label" type="Label" parent="SafeAreaRoot/VBox/Card/CardVBox/SoundRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
@@ -56,15 +64,21 @@ theme_override_font_sizes/font_size = 19
 vertical_alignment = 1
 text = "Sound"
 
-[node name="Toggle" type="CheckButton" parent="SafeAreaRoot/VBox/SoundRow"]
+[node name="Toggle" type="Control" parent="SafeAreaRoot/VBox/Card/CardVBox/SoundRow"]
 layout_mode = 2
 size_flags_vertical = 4
+script = ExtResource("3_switch")
 
-[node name="HapticsRow" type="HBoxContainer" parent="SafeAreaRoot/VBox"]
+[node name="Divider1" type="ColorRect" parent="SafeAreaRoot/VBox/Card/CardVBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.612, 0.494, 0.325, 0.16)
 
-[node name="Label" type="Label" parent="SafeAreaRoot/VBox/HapticsRow"]
+[node name="HapticsRow" type="HBoxContainer" parent="SafeAreaRoot/VBox/Card/CardVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+
+[node name="Label" type="Label" parent="SafeAreaRoot/VBox/Card/CardVBox/HapticsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
@@ -72,15 +86,21 @@ theme_override_font_sizes/font_size = 19
 vertical_alignment = 1
 text = "Haptics"
 
-[node name="Toggle" type="CheckButton" parent="SafeAreaRoot/VBox/HapticsRow"]
+[node name="Toggle" type="Control" parent="SafeAreaRoot/VBox/Card/CardVBox/HapticsRow"]
 layout_mode = 2
 size_flags_vertical = 4
+script = ExtResource("3_switch")
 
-[node name="ReducedMotionRow" type="HBoxContainer" parent="SafeAreaRoot/VBox"]
+[node name="Divider2" type="ColorRect" parent="SafeAreaRoot/VBox/Card/CardVBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.612, 0.494, 0.325, 0.16)
 
-[node name="Label" type="Label" parent="SafeAreaRoot/VBox/ReducedMotionRow"]
+[node name="ReducedMotionRow" type="HBoxContainer" parent="SafeAreaRoot/VBox/Card/CardVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+
+[node name="Label" type="Label" parent="SafeAreaRoot/VBox/Card/CardVBox/ReducedMotionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.169, 0.149, 0.133, 1.0)
@@ -88,9 +108,10 @@ theme_override_font_sizes/font_size = 19
 vertical_alignment = 1
 text = "Reduced Motion"
 
-[node name="Toggle" type="CheckButton" parent="SafeAreaRoot/VBox/ReducedMotionRow"]
+[node name="Toggle" type="Control" parent="SafeAreaRoot/VBox/Card/CardVBox/ReducedMotionRow"]
 layout_mode = 2
 size_flags_vertical = 4
+script = ExtResource("3_switch")
 
 [node name="BackButton" type="Button" parent="SafeAreaRoot/VBox"]
 layout_mode = 2

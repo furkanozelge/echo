@@ -1,0 +1,84 @@
+{
+  "toggles": {
+    "intro_at": "v2_l5",
+    "levels": [
+      "v2_l5",
+      "v2_l6",
+      "v2_l8",
+      "v3_l4",
+      "v3_l11",
+      "v3_l12",
+      "v3_l14",
+      "v2_l12",
+      "v3_l9",
+      "v3_l22",
+      "v3_l23",
+      "v3_l24"
+    ]
+  },
+  "plates": {
+    "intro_at": "v2_l4",
+    "levels": [
+      "v2_l4",
+      "v2_l10",
+      "v2_l11",
+      "v3_l10",
+      "v3_l24"
+    ]
+  },
+  "sensors": {
+    "intro_at": "v3_l1",
+    "levels": [
+      "v3_l1",
+      "v3_l2",
+      "v3_l12"
+    ]
+  },
+  "windows": {
+    "intro_at": "v2_l7",
+    "levels": [
+      "v2_l7",
+      "v2_l12"
+    ]
+  },
+  "one_ways": {
+    "intro_at": "v3_l4",
+    "levels": [
+      "v3_l4",
+      "v3_l12",
+      "v3_l22",
+      "v3_l24"
+    ]
+  },
+  "lasers": {
+    "intro_at": "v2_l9",
+    "levels": [
+      "v2_l9"
+    ]
+  },
+  "moving_lasers": {
+    "intro_at": "v3_l5",
+    "levels": [
+      "v3_l5"
+    ]
+  },
+  "rotating": {
+    "intro_at": "v3_l14",
+    "levels": [
+      "v3_l14",
+      "v3_l24"
+    ]
+  },
+  "cycling_walls": {
+    "intro_at": "v3_l15",
+    "levels": [
+      "v3_l15"
+    ]
+  },
+  "moving_obstacles": {
+    "intro_at": "v3_l17",
+    "levels": [
+      "v3_l17"
+    ]
+  }
+}

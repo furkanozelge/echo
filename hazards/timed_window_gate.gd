@@ -22,10 +22,10 @@ signal window_closed
 @export var gate_size: Vector2 = Vector2(200, 40)
 @export var window_ticks: int = 240 # 4s @ 60 ticks/s — generous, not frame-perfect.
 
-const PAD_COLOR := Color(0.196, 0.42, 0.63) # same cobalt family as ToggleSwitch — same "flip-family" verb.
+const PAD_COLOR := Palette.INTERACTIVE # V10: consolidated onto the one mechanical accent (bronze).
 const PAD_INACTIVE_COLOR := Color(0.541, 0.506, 0.443)
-const GATE_CLOSED_COLOR := Color(0.612, 0.494, 0.325)
-const GATE_EDGE_COLOR := Color(0.851, 0.557, 0.298)
+const GATE_CLOSED_COLOR := Palette.WALL_TOP_FACE # V10: matches door.gd's mechanism material.
+const GATE_EDGE_COLOR := Palette.INTERACTIVE
 const SLIDE_DURATION := 0.2
 
 @onready var _pad: Area2D = $Pad
@@ -90,6 +90,15 @@ func _draw_gate() -> void:
 	var half := gate_size / 2.0
 	var panel_w := half.x
 	var slide := _open_amount * (panel_w + 16.0)
+	# V11: same recessed-channel language as door.gd — the passage itself
+	# is a visible pale groove cut across the gap, not just two panels
+	# meeting mid-air.
+	var channel_half_y := half.y * 0.85
+	var channel_box := StyleBoxFlat.new()
+	channel_box.bg_color = Palette.FLOOR_LIP
+	channel_box.set_corner_radius_all(4)
+	channel_box.anti_aliasing = true
+	draw_style_box(channel_box, Rect2(Vector2(-half.x - panel_w - 16.0, -channel_half_y), Vector2((half.x + panel_w + 16.0) * 2.0, channel_half_y * 2.0)))
 	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, gate_size.y))
 	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, gate_size.y))
 	if is_open:
@@ -116,19 +125,29 @@ func _draw_countdown_segments(half: Vector2) -> void:
 			else Color(PAD_INACTIVE_COLOR.r, PAD_INACTIVE_COLOR.g, PAD_INACTIVE_COLOR.b, 0.3)
 		draw_rect(Rect2(Vector2(x, y - 2.5), Vector2(seg_w, 5.0)), c)
 
+## V18 (production rollout): matches Door/CyclingWall's chamfered plane.
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
-	draw_rect(Rect2(top_left, panel_size), GATE_CLOSED_COLOR)
+	var outer := Rect2(top_left, panel_size)
+	var side_w := clampf(panel_size.y * 0.5, 3.0, 12.0)
+	Bevel.draw_rect_plane(self, outer, panel_size.y * 0.2, side_w, panel_size.y * 0.12, Palette.WALL_SIDE_FACE, Palette.WALL_TOP_FACE, 4)
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
 	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), GATE_EDGE_COLOR, 2.0)
 
 func _draw_pad() -> void:
 	var color := PAD_COLOR if is_open else PAD_INACTIVE_COLOR
 	var p := pad_position
+	var r := pad_radius
+
+	# V11: a recessed floor housing (same family as PressurePlate/
+	# ToggleSwitch) so the pad reads as a device set into the room —
+	# the diamond alone floated on bare floor before.
+	draw_circle(p, r * 1.35, Palette.SURFACE.darkened(0.05))
+	draw_arc(p, r * 1.35, 0.0, TAU, 28, Color(0, 0, 0, 0.12), 1.5)
+
 	# Diamond silhouette — visually distinct from Plate's circle and
 	# Toggle's bar, its own "pulse" identity in the same accent family.
-	var r := pad_radius
 	var pts := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
 	if is_open:
 		draw_colored_polygon(pts, Color(color.r, color.g, color.b, 0.85))

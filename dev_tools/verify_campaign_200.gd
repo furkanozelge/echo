@@ -160,6 +160,7 @@ func _result(index: int, completed: bool, failure: String) -> Dictionary:
 func _execute(step: Dictionary) -> bool:
 	match String(step["op"]):
 		"go": return await _op_go(step)
+		"warp": return await _op_warp(step)
 		"hold": return await _op_hold(step)
 		"wait": return await _op_wait(step)
 		"commit": return await _op_commit()
@@ -173,7 +174,11 @@ func _step_physics() -> void:
 	await physics_frame
 	_tick_budget_used += 1
 	var now: Vector2 = _player.global_position
-	_route_length += now.distance_to(_last_position)
+	# A Player walks at most 7px per tick; anything larger is a Teleport Pad
+	# jump or a loop reset, neither of which is distance the player travelled.
+	var delta: float = now.distance_to(_last_position)
+	if delta <= WARP_JUMP_MIN:
+		_route_length += delta
 	_last_position = now
 
 func _drive(desired: Vector2) -> void:
@@ -217,6 +222,28 @@ func _op_go(step: Dictionary) -> bool:
 		if _player.global_position.distance_to(target) < SETTLE_RADIUS:
 			break
 	return true
+
+## Walk onto a Teleport Pad and confirm it fired. Detected by the DISPLACEMENT
+## rather than by the destination, so the route does not have to restate a
+## target the level already declares — and so a pad that silently fails to
+## trigger is a loud failure rather than a route that quietly walks on.
+const WARP_JUMP_MIN := 120.0
+
+func _op_warp(step: Dictionary) -> bool:
+	var target := Vector2(step["to"][0], step["to"][1])
+	var budget: int = int(step["budget"])
+	var t := 0
+	while t < budget:
+		if _session.state == GameSession.State.LEVEL_COMPLETE:
+			return true
+		var before: Vector2 = _player.global_position
+		_seek(target)
+		await _step_physics()
+		t += 1
+		if _player.global_position.distance_to(before) > WARP_JUMP_MIN:
+			return true
+	_failure = "never triggered the pad at %s (ended at %s)" % [target, _player.global_position]
+	return false
 
 func _op_hold(step: Dictionary) -> bool:
 	var n: int = int(step["ticks"])

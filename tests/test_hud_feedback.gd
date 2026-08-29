@@ -19,7 +19,13 @@ func _bound_hud(tree: SceneTree) -> Dictionary:
 
 ## V4: loop-commit now flashes Palette.PLAYER (was leftover neon cyan from
 ## the rejected V1 direction — see docs/DESIGN.md's V4 section).
-func test_loop_committed_flashes_player_family() -> bool:
+## Visual product pass: navy PLAYER at the old 0.35 flash alpha read as a
+## grey/disabled dim over the whole board, not "time folded" -- switched
+## to EXIT_MINT (the game's existing temporal/Echo color) at a much lower
+## alpha so Loop commit reads as a brief local pulse instead of a modal
+## wash. Test updated to match; the flash mechanism and its trigger are
+## unchanged.
+func test_loop_committed_flashes_echo_temporal_family() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig := await _bound_hud(tree)
 	var hud: Control = rig.hud
@@ -33,9 +39,9 @@ func test_loop_committed_flashes_player_family() -> bool:
 	session.free()
 	hud.queue_free()
 	await tree.process_frame
-	return is_equal_approx(color_after_commit.r, Palette.PLAYER.r) \
-		and is_equal_approx(color_after_commit.g, Palette.PLAYER.g) \
-		and is_equal_approx(color_after_commit.b, Palette.PLAYER.b) \
+	return is_equal_approx(color_after_commit.r, Palette.EXIT_MINT.r) \
+		and is_equal_approx(color_after_commit.g, Palette.EXIT_MINT.g) \
+		and is_equal_approx(color_after_commit.b, Palette.EXIT_MINT.b) \
 		and color_after_commit.a > 0.0
 
 func test_manual_retry_flashes_neutral_white() -> bool:
@@ -53,9 +59,15 @@ func test_manual_retry_flashes_neutral_white() -> bool:
 	await tree.process_frame
 	return is_equal_approx(color.r, 1.0) and is_equal_approx(color.g, 1.0) and is_equal_approx(color.b, 1.0)
 
-## V4: death now flashes Palette.HAZARD (the restrained coral-red hazard
-## family — was leftover neon magenta-red from the rejected V1 direction).
-func test_hazard_death_flashes_hazard_family_not_neutral() -> bool:
+## Visual product pass: death used to flash the same full-board ResetFlash
+## rect (recolored to Palette.HAZARD) that loop-commit/manual-reset share —
+## at any real alpha that reads as "the whole screen turned red," an
+## arcade wash the brief explicitly rejected in favor of LOCAL feedback
+## only (DeathBurst3D — a coral ring rendered at the death position, see
+## levels/level_runner.gd's _on_player_died). The board-wide flash is now
+## skipped entirely for death, so this proves the OPPOSITE of the old
+## behavior: a death leaves the flash rect fully transparent, not tinted.
+func test_hazard_death_does_not_flash_the_whole_board() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig := await _bound_hud(tree)
 	var hud: Control = rig.hud
@@ -68,10 +80,7 @@ func test_hazard_death_flashes_hazard_family_not_neutral() -> bool:
 	session.free()
 	hud.queue_free()
 	await tree.process_frame
-	return is_equal_approx(color.r, Palette.HAZARD.r) \
-		and is_equal_approx(color.g, Palette.HAZARD.g) \
-		and is_equal_approx(color.b, Palette.HAZARD.b) \
-		and not is_equal_approx(color.r, 1.0) # must not equal NEUTRAL_COLOR (pure white).
+	return is_equal_approx(color.a, 0.0)
 
 ## A death must never leave a stale "next reset is a death" flag lying
 ## around: the retry immediately following die_and_retry() consumes it,

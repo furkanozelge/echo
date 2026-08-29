@@ -26,7 +26,7 @@ requires_before = Array[int]([0])
 [sub_resource type="Resource" id="OneWay_1"]
 script = ExtResource("4")
 position = Vector2(330, 600)
-size = Vector2(28, 200)
+size = Vector2(200, 28)
 passable_direction = Vector2(-1, 0)
 
 [sub_resource type="Resource" id="Sensor_1"]
@@ -41,9 +41,9 @@ actor_filter = 0
 [resource]
 script = ExtResource("1")
 id = &"v3_l12"
-loop_duration_ticks = 720
+loop_duration_ticks = 1400
 arena_rect = Rect2(90, 300, 900, 1900)
-extra_walls = Array[Rect2]([Rect2(90, 500, 240, 28), Rect2(90, 700, 240, 28)])
+extra_walls = Array[Rect2]([Rect2(90, 500, 100, 28), Rect2(90, 700, 100, 28)])
 dividers = Array[LevelDivider]([SubResource("Divider_1")])
 plates = Array[LevelPlateDef]([])
 toggles = Array[LevelToggleDef]([SubResource("Toggle_A"), SubResource("Toggle_B")])

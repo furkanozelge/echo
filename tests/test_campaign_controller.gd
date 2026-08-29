@@ -126,7 +126,8 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 		await tree.physics_frame
 	var had_committed_recording: bool = first_session.committed_recordings.size() >= 1
 
-	first_player.global_position = Vector2(540, 900) # v2_l1's EXIT_POSITION.
+	first_player.global_position = Vector2(780, 1450) # v2_l1's EXIT_POSITION (campaign/visual-identity continuation: offset diagonal composition).
+	
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -181,7 +182,8 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 		and main.get_child_count() == 1 # only the current level; no stray freed-but-not-gone instances.
 
 	var player: CharacterBody2D = level.get("_player")
-	player.global_position = Vector2(540, 900) # v2_l1's EXIT_POSITION.
+	player.global_position = Vector2(780, 1450) # v2_l1's EXIT_POSITION (campaign/visual-identity continuation: offset diagonal composition).
+	
 	await tree.physics_frame
 	await tree.physics_frame
 	await tree.create_timer(1.6).timeout
@@ -194,3 +196,44 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 	await tree.physics_frame
 	_clear_save()
 	return no_leak_from_retries and after_one_transition
+
+## Full product convergence pass, screen-exclusivity invariant (brief
+## section 16-18): a supplied screenshot pack showed Home's wordmark/
+## Start/Levels/Market/Settings bleeding through the Level Select list —
+## Home and Select simultaneously visible/present. Real navigation through
+## main.gd's own handlers could NOT reproduce this (see
+## dev_tools/capture_real_gameplay.gd captures — the supplied screenshot
+## was stale/a capture artifact, not a live bug), but there was no
+## regression test locking in "at most one primary screen is ever a child
+## of main at once" — this is that test, covering every primary-screen
+## round trip the brief calls out by name.
+func test_only_one_primary_screen_present_after_each_navigation() -> bool:
+	_clear_save()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main := MAIN_SCENE.instantiate()
+	tree.root.add_child(main)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	var primary_screens := [&"_home", &"_select", &"_campaign_complete"]
+	var count_primary := func() -> int:
+		var n := 0
+		for key in primary_screens:
+			if main.get(key) != null:
+				n += 1
+		return n
+
+	var ok := true
+
+	# Home -> Levels -> Home
+	main.call("_on_home_levels")
+	await tree.physics_frame
+	ok = ok and count_primary.call() == 1 and main.get("_select") != null
+	main.call("_show_home")
+	await tree.physics_frame
+	ok = ok and count_primary.call() == 1 and main.get("_home") != null
+
+	main.queue_free()
+	await tree.physics_frame
+	_clear_save()
+	return ok

@@ -8,6 +8,7 @@
 script = ExtResource("2")
 y = 1050.0
 gap_width = 220.0
+gap_center_x_offset = 180.0
 
 [sub_resource type="Resource" id="Plate_EchoOnly"]
 script = ExtResource("3")

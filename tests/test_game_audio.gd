@@ -64,15 +64,23 @@ func test_rapid_duplicate_events_are_deduped() -> bool:
 
 ## Phase 8: an Echo-triggered event must still actually play (never fully
 ## silenced) but at reduced volume relative to the same Player event.
+## The dedup window (GameAudio.DEDUP_WINDOW_S) is keyed off real wall-clock
+## milliseconds (Time.get_ticks_msec()), not a simulated tick — waiting it
+## out with a real timer was flaky under CPU contention (a slow frame
+## could leave less than DEDUP_WINDOW_S of real time elapsed despite the
+## timer firing, or system load could stall the timer signal itself).
+## Clearing this event's dedup entry directly is a deterministic stand-in
+## for "the window has already elapsed" — exactly the state play() checks
+## via `_last_played_at.get(event, ...)` — with no dependency on real time.
 func test_echo_source_plays_quieter_than_player() -> bool:
 	var previous := AppSettings.settings.sound_enabled
 	AppSettings.settings.sound_enabled = true
 	GameAudio._last_played_at.clear()
 
 	GameAudio.play(&"plate_press", &"player")
-	await Engine.get_main_loop().create_timer(GameAudio.DEDUP_WINDOW_S + 0.05).timeout
 	var player_stream: AudioStreamWAV = GameAudio._pool[(GameAudio._next_pool_index - 1 + GameAudio._pool.size()) % GameAudio._pool.size()].stream
 
+	GameAudio._last_played_at.erase(&"plate_press")
 	GameAudio.play(&"plate_press", &"echo")
 	var echo_stream: AudioStreamWAV = GameAudio._pool[(GameAudio._next_pool_index - 1 + GameAudio._pool.size()) % GameAudio._pool.size()].stream
 

@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 AppSettings="*res://core/app_settings.gd"
 GameAudio="*res://core/game_audio.gd"
 GameHaptics="*res://core/game_haptics.gd"
+AppEconomy="*res://core/app_economy.gd"
 
 [display]
 
@@ -46,4 +47,5 @@ pointing/emulate_touch_from_mouse=true
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 environment/defaults/default_clear_color=Color(0.9647059, 0.9490196, 0.9019608, 1)

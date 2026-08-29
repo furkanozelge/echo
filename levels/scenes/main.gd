@@ -21,6 +21,7 @@ const ANOMALOUS_ECHO_LAB_SCENE: PackedScene = preload("res://levels/experiments/
 const HOME_SCENE: PackedScene = preload("res://ui/home.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://ui/pause_overlay.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_overlay.tscn")
+const MARKET_SCENE: PackedScene = preload("res://ui/market_overlay.tscn")
 const CHAPTER_CARD_SCENE: PackedScene = preload("res://ui/chapter_card.tscn")
 const CAMPAIGN_COMPLETE_SCENE: PackedScene = preload("res://ui/campaign_complete.tscn")
 const COMPLETION_PAUSE_SECONDS := 0.7 # DESIGN.md completion target: ~0.4-0.8s, no cinematic.
@@ -41,6 +42,8 @@ var _app_backgrounded: bool = false
 var _pause_overlay: CanvasLayer = null
 var _settings_overlay: CanvasLayer = null
 var _settings_return: Callable = Callable()
+var _market_overlay: CanvasLayer = null
+var _market_return: Callable = Callable()
 
 func _ready() -> void:
 	_progress = CampaignProgress.load_or_default()
@@ -117,6 +120,7 @@ func _show_home() -> void:
 	_home.continue_requested.connect(_on_home_continue)
 	_home.levels_requested.connect(_on_home_levels)
 	_home.settings_requested.connect(func() -> void: _open_settings_hiding(_home))
+	_home.market_requested.connect(func() -> void: _open_market_hiding(_home))
 	_home.show_progress(_progress)
 
 func _on_home_continue(id: StringName) -> void:
@@ -214,6 +218,23 @@ func _close_settings() -> void:
 	_settings_overlay = null
 	if _settings_return.is_valid():
 		_settings_return.call()
+
+## Market is reachable from Home (section 65 — available from the start,
+## no campaign-progress gate). Same hide-caller/restore-on-close pattern as
+## Settings; Market never needs to know it was opened from Home.
+func _open_market_hiding(caller: CanvasLayer) -> void:
+	caller.visible = false
+	_market_return = func() -> void: caller.visible = true
+	_market_overlay = MARKET_SCENE.instantiate()
+	_market_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_market_overlay)
+	_market_overlay.closed.connect(_close_market)
+
+func _close_market() -> void:
+	_market_overlay.queue_free()
+	_market_overlay = null
+	if _market_return.is_valid():
+		_market_return.call()
 
 ## PHASE 9 — Mechanic Lab: development-only sandbox showing every accepted
 ## mechanic in one walkthrough, reachable by F8 from anywhere (select or
@@ -341,6 +362,7 @@ func _show_campaign_complete() -> void:
 	add_child(_campaign_complete)
 	_campaign_complete.levels_requested.connect(_on_campaign_complete_levels)
 	_campaign_complete.home_requested.connect(_on_campaign_complete_home)
+	_campaign_complete.show_progress(_progress)
 
 func _on_campaign_complete_levels() -> void:
 	if _campaign_complete:

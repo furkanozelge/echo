@@ -1,7 +1,45 @@
 [
  {
+  "mechanic": "Beacon",
+  "total_appearances": 7,
+  "intro_levels": [
+   64
+  ],
+  "require_levels": [
+   65,
+   76
+  ],
+  "combine_levels": [
+   66,
+   69,
+   79,
+   80
+  ],
+  "mastery_levels": [],
+  "first_seen": 64,
+  "last_seen": 80
+ },
+ {
+  "mechanic": "DelayRelay",
+  "total_appearances": 6,
+  "intro_levels": [
+   70
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   71,
+   72,
+   77,
+   78,
+   80
+  ],
+  "mastery_levels": [],
+  "first_seen": 70,
+  "last_seen": 80
+ },
+ {
   "mechanic": "Door",
-  "total_appearances": 16,
+  "total_appearances": 87,
   "intro_levels": [
    4
   ],
@@ -13,7 +51,26 @@
    9,
    12,
    13,
-   16
+   16,
+   21,
+   22,
+   23,
+   24,
+   25,
+   28,
+   29,
+   30,
+   31,
+   34,
+   35,
+   36,
+   37,
+   38,
+   40,
+   49,
+   64,
+   65,
+   76
   ],
   "combine_levels": [
    10,
@@ -22,15 +79,140 @@
    17,
    18,
    19,
-   20
+   20,
+   26,
+   27,
+   32,
+   33,
+   39,
+   44,
+   45,
+   46,
+   47,
+   48,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   66,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100
   ],
   "mastery_levels": [],
   "first_seen": 4,
-  "last_seen": 20
+  "last_seen": 100
+ },
+ {
+  "mechanic": "EchoAnchor",
+  "total_appearances": 8,
+  "intro_levels": [
+   23
+  ],
+  "require_levels": [
+   24,
+   25
+  ],
+  "combine_levels": [
+   26,
+   27,
+   32,
+   33,
+   39
+  ],
+  "mastery_levels": [],
+  "first_seen": 23,
+  "last_seen": 39
+ },
+ {
+  "mechanic": "MemoryLatch",
+  "total_appearances": 13,
+  "intro_levels": [
+   46
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   47,
+   48,
+   50,
+   51,
+   53,
+   54,
+   57,
+   58,
+   59,
+   60,
+   66,
+   95
+  ],
+  "mastery_levels": [],
+  "first_seen": 46,
+  "last_seen": 95
+ },
+ {
+  "mechanic": "OneWay",
+  "total_appearances": 14,
+  "intro_levels": [
+   81
+  ],
+  "require_levels": [
+   94
+  ],
+  "combine_levels": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   93,
+   95,
+   96,
+   98,
+   99,
+   100
+  ],
+  "mastery_levels": [],
+  "first_seen": 81,
+  "last_seen": 100
  },
  {
   "mechanic": "Plate",
-  "total_appearances": 13,
+  "total_appearances": 62,
   "intro_levels": [
    7
   ],
@@ -39,7 +221,19 @@
    9,
    12,
    13,
-   16
+   16,
+   21,
+   22,
+   28,
+   29,
+   30,
+   31,
+   34,
+   35,
+   36,
+   37,
+   38,
+   40
   ],
   "combine_levels": [
    10,
@@ -48,21 +242,180 @@
    17,
    18,
    19,
-   20
+   20,
+   26,
+   27,
+   32,
+   33,
+   39,
+   44,
+   45,
+   47,
+   50,
+   52,
+   54,
+   55,
+   58,
+   59,
+   60,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   77,
+   78,
+   79,
+   80,
+   83,
+   84,
+   85,
+   87,
+   90,
+   92,
+   93,
+   95,
+   96,
+   97,
+   99,
+   100
   ],
   "mastery_levels": [],
   "first_seen": 7,
-  "last_seen": 20
+  "last_seen": 100
+ },
+ {
+  "mechanic": "PulseRelay",
+  "total_appearances": 4,
+  "intro_levels": [
+   73
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   74,
+   75,
+   79
+  ],
+  "mastery_levels": [],
+  "first_seen": 73,
+  "last_seen": 79
+ },
+ {
+  "mechanic": "Sensor",
+  "total_appearances": 17,
+  "intro_levels": [
+   41
+  ],
+  "require_levels": [
+   42,
+   43
+  ],
+  "combine_levels": [
+   46,
+   47,
+   48,
+   50,
+   51,
+   53,
+   54,
+   56,
+   57,
+   58,
+   59,
+   60,
+   66,
+   95
+  ],
+  "mastery_levels": [],
+  "first_seen": 41,
+  "last_seen": 95
+ },
+ {
+  "mechanic": "SignalInverter",
+  "total_appearances": 6,
+  "intro_levels": [
+   44
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   45,
+   50,
+   52,
+   55,
+   60
+  ],
+  "mastery_levels": [],
+  "first_seen": 44,
+  "last_seen": 60
+ },
+ {
+  "mechanic": "Teleport",
+  "total_appearances": 9,
+  "intro_levels": [
+   88
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   89,
+   90,
+   91,
+   92,
+   97,
+   98,
+   99,
+   100
+  ],
+  "mastery_levels": [],
+  "first_seen": 88,
+  "last_seen": 100
+ },
+ {
+  "mechanic": "TimedLaser",
+  "total_appearances": 5,
+  "intro_levels": [
+   67
+  ],
+  "require_levels": [
+   68
+  ],
+  "combine_levels": [
+   69,
+   78,
+   79
+  ],
+  "mastery_levels": [],
+  "first_seen": 67,
+  "last_seen": 79
+ },
+ {
+  "mechanic": "TimedWindow",
+  "total_appearances": 5,
+  "intro_levels": [
+   61
+  ],
+  "require_levels": [
+   62,
+   63,
+   94
+  ],
+  "combine_levels": [
+   77
+  ],
+  "mastery_levels": [],
+  "first_seen": 61,
+  "last_seen": 94
  },
  {
   "mechanic": "Toggle",
-  "total_appearances": 10,
+  "total_appearances": 27,
   "intro_levels": [
    4
   ],
   "require_levels": [
    5,
-   6
+   6,
+   49
   ],
   "combine_levels": [
    10,
@@ -71,10 +424,26 @@
    17,
    18,
    19,
-   20
+   20,
+   51,
+   56,
+   58,
+   59,
+   81,
+   82,
+   84,
+   86,
+   87,
+   88,
+   89,
+   91,
+   93,
+   96,
+   98,
+   100
   ],
   "mastery_levels": [],
   "first_seen": 4,
-  "last_seen": 20
+  "last_seen": 100
  }
 ]

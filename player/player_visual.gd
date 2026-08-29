@@ -1,5 +1,7 @@
 extends Node2D
 
+const ActorShape = preload("res://presentation/actor_shape.gd")
+
 ## Player must be the unambiguous visual hero (DESIGN.md hierarchy #1), but
 ## identity now comes from silhouette, not glow: a small solid rounded
 ## chevron/teardrop token, a tiny grounding shadow, and a short trail that
@@ -19,18 +21,18 @@ extends Node2D
 ## (player/player.tscn's CircleShape2D) — the two were previously equal,
 ## which is exactly the "collision shape dictates visual shape" mistake
 ## Phase 6 calls out by name. Physics/collision is completely untouched.
-@export var body_radius: float = 44.0
+@export var body_radius: float = VisualMetrics.PLAYER_RADIUS
 @export var color: Color = Palette.PLAYER
 
-const TRAIL_LENGTH := 4
+const TRAIL_LENGTH := 5
 const TRAIL_MIN_SPEED := 60.0
-const TRAIL_SPACING := 26.0 # px between recorded dots — discrete breadcrumbs, not a continuous smear.
+const TRAIL_SPACING := 30.0 # px between recorded dots — discrete breadcrumbs, not a continuous smear.
 const TURN_SPEED := 12.0 # rad/s smoothing toward facing direction.
 const MAX_STRETCH_SPEED := 420.0 # speed at which the stretch response caps out.
 const MAX_STRETCH := 0.14 # presentation-only scale delta — never affects the collider/physics.
 
 var _trail: Array[Vector2] = [] # global positions, oldest first.
-var _facing: float = 0.0 # radians; retained at rest, never spins decoratively.
+var _facing: float = -PI / 2.0 # radians; retained at rest, never spins decoratively. Starts pointing up (screen-up, matching the reference's resting orientation) rather than the shape's raw +X nose.
 var _settling: bool = false # true while settle()'s tween owns `scale` — _process() must not fight it.
 
 func _process(delta: float) -> void:
@@ -82,19 +84,28 @@ func settle() -> void:
 func _draw() -> void:
 	_draw_trail()
 	_draw_shadow()
-	draw_colored_polygon(_body_points(), color)
-	_draw_highlight()
+	var pts := _body_points()
+	ActorShape.draw_faceted(self, pts, color)
+	ActorShape.draw_apex_facet(self, pts, color)
+	ActorShape.draw_facet_mark(self, body_radius, Color(1, 1, 1))
 
 ## V6 systemic reconstruction: ELEVATION 3 (active token) — the strongest
 ## contact shadow in the game, an ELLIPSE (a token resting ON a floor,
 ## not a circle floating above it) offset along the shared light system's
 ## shadow direction. Never rotates with the token — a shadow is cast by
 ## the world's light, not by which way the Player is facing.
+## V18 (direct target-image comparison): a single flat-alpha ellipse read
+## as a uniform decal stamped under the token. A real contact shadow is
+## darkest where the object actually touches the floor and fades softly
+## outward — two stacked ellipses (a small dense core, a larger soft
+## halo) approximate that falloff without a blur shader.
 func _draw_shadow() -> void:
 	var offset := -VisualMetrics.LIGHT_DIRECTION * (body_radius * 0.22)
 	var local_offset := offset.rotated(-rotation)
-	var shadow_r := Vector2(body_radius * 0.78, body_radius * 0.5)
-	_draw_ellipse(local_offset, shadow_r, Color(0, 0, 0, VisualMetrics.ELEVATION_TOKEN_SHADOW_ALPHA))
+	var core_r := Vector2(body_radius * 0.56, body_radius * 0.36)
+	var soft_r := Vector2(body_radius * 0.88, body_radius * 0.56)
+	_draw_ellipse(local_offset, soft_r, Color(0, 0, 0, VisualMetrics.ELEVATION_TOKEN_SHADOW_ALPHA * 0.45))
+	_draw_ellipse(local_offset, core_r, Color(0, 0, 0, VisualMetrics.ELEVATION_TOKEN_SHADOW_ALPHA * 0.85))
 
 func _draw_ellipse(center: Vector2, radii: Vector2, c: Color) -> void:
 	var pts := PackedVector2Array()
@@ -103,21 +114,6 @@ func _draw_ellipse(center: Vector2, radii: Vector2, c: Color) -> void:
 		var a := TAU * float(i) / float(steps)
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
 	draw_colored_polygon(pts, c)
-
-## Facet highlight facing the shared light direction (upper-left) — not
-## an arbitrary nose-relative offset like the previous pass. Stronger
-## than before (Phase 8's "strong visual mass"), still a single flat
-## polygon — no gradient texture, no extra draw pass cost.
-func _draw_highlight() -> void:
-	var r := body_radius
-	var lit := VisualMetrics.LIGHT_DIRECTION * r * 0.4
-	var pts := PackedVector2Array([
-		lit + Vector2(r * 0.28, -r * 0.05),
-		lit + Vector2(r * 0.02, r * 0.22),
-		lit + Vector2(-r * 0.2, -r * 0.02),
-		lit + Vector2(r * 0.05, -r * 0.26),
-	])
-	draw_colored_polygon(pts, Color(1.0, 1.0, 1.0, VisualMetrics.ELEVATION_TOKEN_HIGHLIGHT_ALPHA))
 
 ## Discrete breadcrumb dots, not a continuous fading smear — see
 ## TRAIL_SPACING in _process().
@@ -131,28 +127,8 @@ func _draw_trail() -> void:
 		var a := lerpf(0.15, 0.4, t)
 		draw_circle(offset, r, Color(color.r, color.g, color.b, a))
 
-## V6 (visual rebuild), second pass: the first flat-backed/single-notch
-## revision of this shape had a real, serious problem caught only by
-## actually zooming into a real screenshot at gameplay scale (not by code
-## review) — a sharp symmetric nose plus a flat back reads exactly as a
-## "play"/media chevron, one of a small number of silhouettes this
-## rebuild's own brief explicitly prohibits by name. Fixed by (1)
-## blunting the nose into a short flat facet instead of a single spike —
-## play/media icons are always a clean point, this now is not — and
-## (2) breaking top/bottom symmetry (the two shoulders and the notch
-## position all differ top vs. bottom), which a symmetric arrow can never
-## do. Still directional, still faceted, still no primitive-shape
-## equivalent. Same point set reused by EchoVisual._body_points() (same
-## DNA, different draw treatment) and Exit's resolving core — keep all in
-## sync if this ever changes again.
+## V7: delegates to the shared ActorShape silhouette (see presentation/
+## actor_shape.gd) — same DNA reused by EchoVisual and Exit's resolving
+## core, kept in one place instead of hand-duplicated per file.
 func _body_points() -> PackedVector2Array:
-	var r := body_radius
-	return PackedVector2Array([
-		Vector2(r * 0.95, r * 0.28), # nose, upper corner (blunt facet, not a spike)
-		Vector2(r * 0.95, -r * 0.28), # nose, lower corner
-		Vector2(r * 0.25, -r * 0.78), # lower shoulder
-		Vector2(-r * 0.55, -r * 0.6), # lower back corner
-		Vector2(-r * 0.22, 0.0), # carved notch, off-center toward the nose
-		Vector2(-r * 0.55, r * 0.6), # upper back corner
-		Vector2(r * 0.15, r * 0.68), # upper shoulder — deliberately NOT the mirror of the lower one
-	])
+	return ActorShape.body_points(body_radius)

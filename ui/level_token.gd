@@ -1,14 +1,15 @@
 extends Control
 
-## V6 (visual rebuild): replaces Level Select's old numbered rounded-rect
-## buttons with colored borders — a real audit of this pass's BEFORE
-## screenshots showed that grid reading as a settings/app dashboard, not
-## part of the game (the single worst offender found). This draws the
-## SAME token silhouette the Player/Echo/Exit family already uses, so
-## level state is communicated by the game's own visual language instead
-## of by button chrome: LOCKED is a faint hollow outline (not yet
-## materialized), AVAILABLE is a solid Player-indigo token, COMPLETED is
-## a solid resolved-green token (same hue Exit uses for "done").
+const ActorShape = preload("res://presentation/actor_shape.gd")
+
+## Level Select tokens draw the SAME token silhouette the Player/Echo/Exit
+## family uses (V11: now the shared presentation/actor_shape.gd point set,
+## not a stale hand-duplicated copy — was still the pre-V7 hexagonal
+## shape, visibly inconsistent with the gameplay Player once compared
+## side by side), so level state is communicated by the game's own visual
+## language instead of button chrome: LOCKED is a faint hollow outline
+## (not yet materialized), AVAILABLE is a solid Player-indigo faceted
+## token, COMPLETED is a solid resolved-green token (same hue Exit uses).
 
 enum State { LOCKED, AVAILABLE, COMPLETED }
 
@@ -20,23 +21,16 @@ enum State { LOCKED, AVAILABLE, COMPLETED }
 func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5
 	var c := size / 2.0
-	var pts := PackedVector2Array([
-		Vector2(r * 0.95, r * 0.28),
-		Vector2(r * 0.95, -r * 0.28),
-		Vector2(r * 0.25, -r * 0.78),
-		Vector2(-r * 0.55, -r * 0.6),
-		Vector2(-r * 0.22, 0.0),
-		Vector2(-r * 0.55, r * 0.6),
-		Vector2(r * 0.15, r * 0.68),
-	])
-	for i in pts.size():
-		pts[i] = c + pts[i].rotated(deg_to_rad(-90.0))
+	var raw := ActorShape.body_points(r)
+	var pts := PackedVector2Array()
+	for p in raw:
+		pts.append(c + p.rotated(deg_to_rad(-90.0)))
 	match state:
 		State.LOCKED:
 			var closed := pts.duplicate()
 			closed.append(pts[0])
 			draw_polyline(closed, Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.22), 2.0, true)
 		State.AVAILABLE:
-			draw_colored_polygon(pts, Palette.PLAYER)
+			ActorShape.draw_faceted(self, pts, Palette.PLAYER)
 		State.COMPLETED:
-			draw_colored_polygon(pts, Palette.SUCCESS)
+			ActorShape.draw_faceted(self, pts, Palette.SUCCESS)

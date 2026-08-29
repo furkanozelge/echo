@@ -48,6 +48,26 @@ AND = 0
 OR = 1
 
 
+def flank(y, center_x, width, arena=ARENA, thickness=WALL):
+    """Wall segments spanning the arena at `y`, leaving `width` open at center_x.
+
+    A Door is built INTO a divider, so its gap is the only way through. A Sensor
+    or Window gate is a free-standing barrier: without flanking wall it is just
+    an obstacle to walk around, and the level's whole condition is decorative.
+    Every self-contained gate in this campaign is placed with flank().
+    """
+    ax, _ay, aw, _ah = arena
+    left_end = center_x - width / 2.0
+    right_start = center_x + width / 2.0
+    top = y - thickness / 2.0
+    out = []
+    if left_end > ax:
+        out.append((ax, top, left_end - ax, thickness))
+    if right_start < ax + aw:
+        out.append((right_start, top, ax + aw - right_start, thickness))
+    return tuple(out)
+
+
 def ticks(seconds: float) -> int:
     """Authoring in seconds; the engine is authoritative in ticks at 60/s."""
     return int(round(seconds * 60.0))
@@ -291,6 +311,16 @@ def wait(cond, budget=600):
     """Stand still until `cond` is true. See verify_campaign_200.gd for the
     condition vocabulary: "door_open:0", "gate_open:0", "safe:0", ..."""
     return {"op": "wait", "cond": cond, "budget": int(budget)}
+
+
+def warp(x, y, budget=260):
+    """Step onto the Teleport Pad at (x, y) and expect to be moved.
+
+    A plain go() can never "arrive" at a pad: the pad relocates the Player the
+    instant it makes contact, so the waypoint is vacated before the arrival
+    check can see it. This op succeeds on the JUMP itself.
+    """
+    return {"op": "warp", "to": [float(x), float(y)], "budget": int(budget)}
 
 
 def commit():

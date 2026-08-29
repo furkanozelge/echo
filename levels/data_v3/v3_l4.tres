@@ -19,7 +19,7 @@ requires_before = Array[int]([])
 [sub_resource type="Resource" id="OneWay_1"]
 script = ExtResource("4")
 position = Vector2(330, 600)
-size = Vector2(28, 200)
+size = Vector2(200, 28)
 passable_direction = Vector2(-1, 0)
 
 [resource]

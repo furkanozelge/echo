@@ -7,9 +7,18 @@ extends RefCounted
 ## otherwise duplicate the same magic number.
 
 # --- Scale ---
-const WALL_THICKNESS := 28.0
-const PLAYER_RADIUS := 30.0
-const INTERACTION_RADIUS := 40.0 # Plate/Toggle/Sensor footprint family.
+const WALL_THICKNESS := 28.0 # collision thickness — do not change without touching level geometry.
+const WALL_VISUAL_GROW := 17.0 # V9: presentation-only pad added around each wall's collision rect so it reads as a structural mass, not a thin stroke. Never affects the CollisionShape2D built from WALL_THICKNESS.
+const WALL_VISUAL_RADIUS := 15.0 # rounded-corner radius for individual wall masses (interior dividers/extra walls).
+const BOARD_FRAME_VISUAL_GROW := 34.0 # V8: extra visual-only thickness added on top of WALL_THICKNESS for the outer board body — this is the single biggest lever against the "thin black rectangle" read.
+const BOARD_CORNER_RADIUS := 96 # V17 (direct target-image comparison): reference corners sweep much wider/softer than 64px produced — outer board corner radius, px.
+const BEVEL_DEPTH_RATIO := 0.4 # fraction of a wall mass's own thickness given to the darker "side face" rim (V8 two-tone chamfer — see board_frame.gd/wall_visual.gd).
+const BEVEL_LIGHT_SHIFT := 5.0 # px the lighter "top face" layer is nudged toward the light, biasing the rim thicker on the shadow side.
+const MIN_BEVEL_PX := 7.0 # V9: thin masses (dividers) were computing a near-zero bevel band and losing the two-tone read entirely — floor on the bevel width.
+const FLOOR_LIP_WIDTH := 6.0 # V9: thin intermediate band drawn between a wall's inner face and the recessed floor.
+const PLAYER_RADIUS := 118.0 # V20 (full product convergence, real-gameplay measurement): 76 still rendered as a ~40px dot on a real 1080px-wide production capture (levels/data_v3/v3_l1) — a "small icon in a large board," not the controlled hero object. Bumped again, measured the same way: real level, real camera, real viewport, not an isolated rig.
+const INTERACTION_RADIUS := 52.0 # Plate/Toggle/Sensor footprint family.
+const EXIT_RADIUS := 88.0 # V20: previously 1.47x PLAYER_RADIUS — the Exit read as a "giant destination badge" next to a "tiny pebble" Player. Now ~0.75x the corrected Player radius so Player reads as the primary hero object and Exit remains important without dominating. (88, not 90 — 90.0 exactly hits a floating-point coincidence in exit.gd's _draw_sliver() that produces collinear/degenerate points and fails polygon triangulation every redraw; swept 60-130 in dev_tools/repro_exit_polygon_bug.gd to confirm 88 has no such collision.)
 const ACTOR_MARK_SCALE := 0.22 # fraction of an interactable's own radius.
 const CONDITION_SLOT_RADIUS := 6.0 # Door requirement-slot pips.
 

@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/data_level_runner.gd" id="1_runner"]
+[ext_resource type="Resource" path="res://levels/data_200/c03_l058.tres" id="2_def"]
+
+[node name="L058" type="Node2D"]
+script = ExtResource("1_runner")
+definition = ExtResource("2_def")

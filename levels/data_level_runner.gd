@@ -423,9 +423,16 @@ func _build_relays() -> void:
 		var def: LevelRelayDef = definition.relays[i]
 		var relay: SignalRelay = _relays[i]
 		for slot in def.sources.size():
-			_connect_source(def.sources[slot], relay.set_source_active.bind(slot))
+			# An explicit lambda, not set_source_active.bind(slot): Callable.bind()
+			# appends its arguments AFTER the ones supplied at call time, so
+			# chaining .bind(slot) then .bind(true) would call
+			# set_source_active(true, slot) with the pair reversed.
+			var slot_index: int = slot
+			_connect_source(def.sources[slot],
+				func(active: bool) -> void: relay.set_source_active(slot_index, active))
 		if not def.reset_source.is_empty():
-			_connect_source(def.reset_source, relay.set_reset_source_active)
+			_connect_source(def.reset_source,
+				func(active: bool) -> void: relay.set_reset_source_active(active))
 
 		for door_idx in def.controls_door_indices:
 			_door_gates[door_idx][relay] = false
@@ -434,7 +441,8 @@ func _build_relays() -> void:
 			_add_causal_link(relay.position, _doors[door_idx].position, relay)
 
 ## Resolves a source reference like "plate:0" / "beacon:1" / "relay:2" and
-## connects its state changes to `sink`, which takes one bool.
+## connects its state changes to `sink`, a Callable taking exactly one bool
+## (true on activation, false on deactivation).
 ##
 ## One table rather than a chain of ifs at each call site: every mechanic that
 ## can act as a source registers here once, so wiring a NEW consumer never
@@ -469,8 +477,8 @@ func _connect_source(ref: String, sink: Callable) -> void:
 		push_warning("Level '%s': source '%s' is out of range (%d available)" % [definition.id, ref, table.size()])
 		return
 	var node: Node = table[idx]
-	node.connect(on_name, sink.bind(true))
-	node.connect(off_name, sink.bind(false))
+	node.connect(on_name, func() -> void: sink.call(true))
+	node.connect(off_name, func() -> void: sink.call(false))
 
 ## V7 — Flow Strip: no gate wiring at all. It is not a source; it changes what
 ## movement COSTS, and the Player reads it directly (see PlayerController.

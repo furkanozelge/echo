@@ -38,8 +38,8 @@ enum Phase { SAFE, WARNING, ACTIVE }
 const ACTIVE_COLOR := Color(0.82, 0.322, 0.29, 0.95) # DESIGN.md hazard #D1524A, exact lethal area.
 const SAFE_COLOR := Color(0.82, 0.322, 0.29, 0.14) # dormant — almost absent, not just dimmed.
 const WARNING_COLOR := Color(0.82, 0.322, 0.29, 0.65) # same hue, mid-weight buildup.
-const EMITTER_COLOR := Palette.WALL # posts read as architecture, not part of the hazard's own color family.
-const EMITTER_SIZE := Vector2(14.0, 22.0)
+const EMITTER_COLOR := Palette.WALL_SIDE_FACE # posts read as architecture, not part of the hazard's own color family.
+const EMITTER_SIZE := Vector2(16.0, 28.0)
 
 var phase: Phase = Phase.SAFE
 
@@ -67,6 +67,14 @@ func set_tick(tick: int) -> void:
 	var entering_active := new_phase == Phase.ACTIVE
 	phase = new_phase
 	queue_redraw()
+	# Restrained state-change cues -- readable lead time without an alarm.
+	# Only on the SAFE->WARNING->ACTIVE build-up, never on the return to
+	# SAFE (that's a relief, not an event worth announcing).
+	if new_phase == Phase.WARNING:
+		GameAudio.play(&"hazard_warning")
+		GameHaptics.pulse(&"hazard_warning")
+	elif entering_active:
+		GameAudio.play(&"hazard_active")
 	if entering_active:
 		_try_kill() # catches: Player was already standing inside when it went lethal.
 	else:
@@ -117,5 +125,15 @@ func _draw() -> void:
 ## turns "a red line" into "a barrier mounted between two points."
 ## Deliberately drawn in wall ink, not the hazard's own hue: these are the
 ## fixed structure; the beam is the part that changes.
+## V18 (production rollout): a flat-filled rect read as a plain colored
+## block, not architecture — rebuilt with the same chamfered graphite
+## plane every wall/mechanism now shares, so the emitter reads as a
+## socket built INTO the room instead of a hazard-colored sticker.
 func _draw_emitter(at: Vector2) -> void:
-	draw_rect(Rect2(at - EMITTER_SIZE / 2.0, EMITTER_SIZE), EMITTER_COLOR)
+	var outer := Rect2(at - EMITTER_SIZE / 2.0, EMITTER_SIZE)
+	Bevel.draw_rect_plane(self, outer, 3.0, EMITTER_SIZE.x * 0.32, EMITTER_SIZE.x * 0.22, Palette.WALL_SIDE_FACE, Palette.WALL_TOP_FACE, 4)
+	# A small bronze contact point — same "mechanical accent" family as
+	# every other device — is what actually distinguishes this from a
+	# generic dark post at a glance.
+	var lens_color := ACTIVE_COLOR if phase == Phase.ACTIVE else Palette.INTERACTIVE
+	draw_circle(at, 3.0, Color(lens_color.r, lens_color.g, lens_color.b, 0.9))

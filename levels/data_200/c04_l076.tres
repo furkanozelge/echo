@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_beacon_def.gd" id="3"]
+
+[sub_resource type="Resource" id="Div_0"]
+script = ExtResource("2")
+y = 1000
+gap_width = 200
+gap_center_x_offset = 0
+
+[sub_resource type="Resource" id="Div_1"]
+script = ExtResource("2")
+y = 1340
+gap_width = 200
+gap_center_x_offset = 0
+
+[sub_resource type="Resource" id="Beac_0"]
+script = ExtResource("3")
+position = Vector2(300, 800)
+period_ticks = 240
+pulse_ticks = 120
+phase_offset_ticks = 0
+controls_door_indices = Array[int]([0])
+
+[sub_resource type="Resource" id="Beac_1"]
+script = ExtResource("3")
+position = Vector2(780, 1180)
+period_ticks = 360
+pulse_ticks = 150
+phase_offset_ticks = 0
+controls_door_indices = Array[int]([1])
+
+[resource]
+script = ExtResource("1")
+id = &"c04_l076"
+loop_duration_ticks = 900
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Div_0"), SubResource("Div_1")])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([SubResource("Beac_0"), SubResource("Beac_1")])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 430)
+exit_position = Vector2(540, 1690)
+exit_requires_loop = false
+echo_par = -1
+reasoning_difficulty = 4
+execution_difficulty = 2
+temporal_depth = 3
+loop_control_relevant = false

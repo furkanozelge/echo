@@ -8,11 +8,13 @@
 script = ExtResource("2")
 y = 800.0
 gap_width = 200.0
+gap_center_x_offset = -220.0
 
 [sub_resource type="Resource" id="Divider_B"]
 script = ExtResource("2")
 y = 1300.0
 gap_width = 200.0
+gap_center_x_offset = 220.0
 
 [sub_resource type="Resource" id="Toggle_A"]
 script = ExtResource("3")

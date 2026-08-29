@@ -20,10 +20,10 @@ extends CanvasLayer
 signal level_selected(id: StringName)
 signal home_requested ## V4.1: back to the title/Home screen — Home is now the root screen, not this one.
 
-const CARD_SIZE := Vector2(64, 80)
+const CARD_SIZE := Vector2(76, 96)
 
-@onready var _sections: VBoxContainer = $SafeAreaRoot/Scroll/VBox/Sections
-@onready var _home_button: Button = $SafeAreaRoot/Scroll/VBox/HomeButton
+@onready var _sections: VBoxContainer = $SafeAreaRoot/Scroll/Center/VBox/Sections
+@onready var _home_button: Button = $SafeAreaRoot/Scroll/Center/VBox/HomeButton
 
 var _progress: CampaignProgress
 
@@ -48,14 +48,19 @@ func _rebuild() -> void:
 		if chapter != current_chapter:
 			current_chapter = chapter
 			var header := Label.new()
-			header.text = chapter
+			header.text = chapter.to_upper()
 			header.add_theme_color_override("font_color", Palette.TEXT_MUTED)
-			header.add_theme_font_size_override("font_size", 15)
+			header.add_theme_font_size_override("font_size", 14)
+			header.add_theme_constant_override("outline_size", 0)
 			_sections.add_child(header)
+			var rule := ColorRect.new()
+			rule.color = Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.12)
+			rule.custom_minimum_size = Vector2(0, 1)
+			_sections.add_child(rule)
 			grid = GridContainer.new()
 			grid.columns = 4
-			grid.add_theme_constant_override("h_separation", 14)
-			grid.add_theme_constant_override("v_separation", 14)
+			grid.add_theme_constant_override("h_separation", 20)
+			grid.add_theme_constant_override("v_separation", 20)
 			_sections.add_child(grid)
 		grid.add_child(_make_card(id, i + 1))
 
@@ -66,11 +71,18 @@ func _rebuild() -> void:
 ## number underneath for orientation. State is now communicated by SHAPE
 ## FILL (hollow/indigo/green), matching how Player/Echo/Exit already
 ## communicate state elsewhere, not by button chrome.
-const TOKEN_SIZE := Vector2(48, 48)
+const TOKEN_SIZE := Vector2(40, 40)
+const SOCKET_SIZE := Vector2(64, 64)
 
+## V11: each level is now a small recessed architectural socket (same
+## pale-recess/dark-seam material every other housing in the game uses —
+## Plate, Toggle, Window, Sensor) instead of a token floating on bare
+## background. The current campaign frontier level gets a thin bronze
+## ring — the one "you are here" cue, distinct from ordinary AVAILABLE.
 func _make_card(id: StringName, number: int) -> Control:
 	var unlocked := _progress.is_unlocked(id)
 	var completed := _progress.is_completed(id)
+	var is_current := id == _progress.current
 
 	var button := Button.new()
 	button.custom_minimum_size = CARD_SIZE
@@ -79,12 +91,21 @@ func _make_card(id: StringName, number: int) -> Control:
 	button.disabled = not unlocked
 	button.focus_mode = Control.FOCUS_ALL
 
+	var socket := Control.new()
+	socket.set_script(preload("res://ui/level_socket.gd"))
+	socket.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	socket.custom_minimum_size = SOCKET_SIZE
+	socket.size = SOCKET_SIZE
+	socket.position = Vector2((CARD_SIZE.x - SOCKET_SIZE.x) / 2.0, 0)
+	socket.highlighted = is_current and unlocked and not completed
+	button.add_child(socket)
+
 	var token := Control.new()
 	token.set_script(preload("res://ui/level_token.gd"))
 	token.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	token.custom_minimum_size = TOKEN_SIZE
 	token.size = TOKEN_SIZE
-	token.position = (CARD_SIZE - TOKEN_SIZE) / 2.0 - Vector2(0, 8)
+	token.position = socket.position + (SOCKET_SIZE - TOKEN_SIZE) / 2.0
 	if completed:
 		token.state = 2 # LevelToken.State.COMPLETED
 	elif unlocked:
@@ -99,8 +120,8 @@ func _make_card(id: StringName, number: int) -> Control:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.add_theme_font_size_override("font_size", 12)
 	caption.add_theme_color_override("font_color", Palette.TEXT_MUTED if unlocked else Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.5))
-	caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	caption.position.y = CARD_SIZE.y - 18
+	caption.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	caption.position.y = SOCKET_SIZE.y + 6.0
 	button.add_child(caption)
 
 	if unlocked:
