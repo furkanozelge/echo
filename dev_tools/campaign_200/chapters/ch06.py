@@ -202,23 +202,24 @@ LEVELS = [
 
     Level(
         id="c06_l109", index=109, chapter=6, title="Carried Across",
-        insight="You cannot walk the corridor before the shutter closes. The strip can.",
-        plan="Stop measuring the crossing in footsteps and measure it in current.",
-        execution="Enter the strip as the shutter opens and let the floor deliver you through it.",
+        insight="The gate's clock starts when you touch the pad, and the pad is nowhere near the gate. The current is what makes that distance affordable.",
+        plan="Find the pad first, then look at what lies between it and the gate — the chevrons are not scenery, they are the reason the window is long enough.",
+        execution="Touch the pad in the side chamber, then commit to the current and let it carry you through the gate.",
         echo_role="None — the chapter's clearest single idea deserves an uncluttered board.",
-        failure="Walking the corridor at ordinary speed and missing the opening by a stride.",
+        failure="Touching the pad and then picking a careful route around the strip, which spends the whole window on a walk the current would have made in half the time.",
         aha="The strip is not scenery. It is the only way this timing works.",
-        why="First level where a Flow Strip is REQUIRED rather than convenient, which is what earns the mechanic its place (§14, five distinct puzzle ideas).",
+        why="First level where a Flow Strip is REQUIRED rather than convenient, which is what earns the mechanic its place (§14). The earlier draft used a self-opening shutter instead of a pad-triggered window, which meant a player could simply stand at the barrier and wait — the strip was optional and the level's own premise was false. The structural audit caught it.",
         arena=ARENA,
-        walls=((90, 1146, 340, 28), (630, 1146, 360, 28)),
-        conveyors=(Conveyor(pos=(530, 940), size=(240, 320), dir=(0, 1), strength=260),),
-        cycling_walls=(CyclingWall(pos=(530, 1160), size=(200, 40), cycle=360, open=140),),
-        spawn=(540, 430), exit=(540, 1690),
+        walls=flank(1500, 540, 200),
+        conveyors=(Conveyor(pos=(540, 1100), size=(260, 700), dir=(0, 1), strength=420),),
+        windows=(Window(pos=(540, 1500), pad=(-320, -820), size=(200, 40), window=280),),
+        spawn=(540, 430), exit=(540, 1700),
         loop_ticks=840, loop_control_relevant=False,
         reasoning=3, execution_difficulty=3, temporal_depth=2, target_loops=1,
-        # Waits at the head of the current, not above it: the ride is what makes
-        # the opening reachable, so the run has to start from inside the strip.
-        route=(go(540, 860), wait("cycling_open:0", 400), go(540, 1690)),
+        # No waypoint inside the strip: the current carries the Player past any
+        # target it is asked to stop at, and the window is already open the
+        # moment the pad is touched, so the route runs straight through both.
+        route=(go(220, 680), go(540, 1700, 500)),
     ),
 
     Level(

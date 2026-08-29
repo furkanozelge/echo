@@ -45,6 +45,14 @@ const ECHO_ANCHOR_SCRIPT := "res://interactions/echo_anchor.gd"
 const SIGNAL_INVERTER_SCRIPT := "res://interactions/signal_inverter.gd"
 const SYNC_NODE_SCRIPT := "res://interactions/sync_node.gd"
 const ROUTER_SCRIPT := "res://interactions/temporal_router.gd"
+# V7 mechanics. Without these branches the nodes render as NOTHING in
+# production: bind() hides the 2D presentation, so a mechanic with only a
+# _draw() is invisible to a real player.
+const SIGNAL_RELAY_SCRIPT := "res://interactions/signal_relay.gd"
+const TEMPORAL_BEACON_SCRIPT := "res://interactions/temporal_beacon.gd"
+const RESONANCE_PLATE_SCRIPT := "res://interactions/resonance_plate.gd"
+const FLOW_STRIP_SCRIPT := "res://interactions/flow_strip.gd"
+const TELEPORT_PAD_SCRIPT := "res://interactions/teleport_pad.gd"
 
 var _level_runner: Node
 var _arena_rect: Rect2
@@ -114,6 +122,13 @@ var _sensor_posts: Dictionary = {} # Node (TimedSensorGate) -> Array[Node3D] (2 
 # same production presentation rather than left showing legacy 2D there.
 var _marker_visuals: Dictionary = {} # Node (EchoAnchor/SyncNode) -> Node3D (has "Fill" child)
 var _marker_t: Dictionary = {} # Node -> float 0..1 (visual resolve progress)
+var _relay_visuals: Dictionary = {} # Node (SignalRelay) -> Node3D (has "Glyph"/"Fill")
+var _beacon_visuals: Dictionary = {} # Node (TemporalBeacon) -> Node3D (has "Hand"/"Core")
+var _resonance_visuals: Dictionary = {} # Node (ResonancePlate) -> Node3D (has "Notches"/"Fill")
+var _resonance_t: Dictionary = {} # Node (ResonancePlate) -> float 0..1
+var _flow_visuals: Dictionary = {} # Node (FlowStrip) -> Node3D (has "Chevrons")
+var _flow_scroll: Dictionary = {} # Node (FlowStrip) -> float, distance travelled
+var _teleport_visuals: Dictionary = {} # Node (TeleportPad) -> Node3D (has "Rings")
 var _seesaw_visuals: Dictionary = {} # Node (SignalInverter/TemporalRouter) -> Node3D (has "Beam" child)
 var _seesaw_t: Dictionary = {} # Node -> float 0..1 (visual tilt progress)
 
@@ -172,6 +187,16 @@ func bind(level_runner: Node) -> void:
 			_build_marker(child)
 		elif _has_script(child, SIGNAL_INVERTER_SCRIPT) or _has_script(child, ROUTER_SCRIPT):
 			_build_seesaw(child)
+		elif _has_script(child, SIGNAL_RELAY_SCRIPT):
+			_build_relay(child)
+		elif _has_script(child, TEMPORAL_BEACON_SCRIPT):
+			_build_beacon(child)
+		elif _has_script(child, RESONANCE_PLATE_SCRIPT):
+			_build_resonance(child)
+		elif _has_script(child, FLOW_STRIP_SCRIPT):
+			_build_flow_strip(child)
+		elif _has_script(child, TELEPORT_PAD_SCRIPT):
+			_build_teleport(child)
 		elif child is StaticBody2D:
 			_maybe_build_wall(child)
 		elif child is CharacterBody2D:
@@ -397,6 +422,41 @@ func _build_seesaw(node: Node) -> void:
 func _seesaw_active(node: Node) -> bool:
 	return node.branch_a_selected if "branch_a_selected" in node else node.is_active
 
+## V7 builders. Each mirrors the established shape: build once from the
+## gameplay node's own exported configuration, register it, and let the
+## matching _sync_*() drive the one or two parts that move.
+func _build_relay(node: Node) -> void:
+	var visual := SignalRelay3D.build(int(node.mode), int(node.param_ticks))
+	visual.position = Geo3DUtils.point_to_3d(node.position - _arena_center_px, Board3D.floor_top_y)
+	add_child(visual)
+	_relay_visuals[node] = visual
+
+func _build_beacon(node: Node) -> void:
+	var visual := TemporalBeacon3D.build()
+	visual.position = Geo3DUtils.point_to_3d(node.position - _arena_center_px, Board3D.floor_top_y)
+	add_child(visual)
+	_beacon_visuals[node] = visual
+
+func _build_resonance(node: Node) -> void:
+	var visual := ResonancePlate3D.build(node.radius, int(node.required_actors))
+	visual.position = Geo3DUtils.point_to_3d(node.position - _arena_center_px, Board3D.floor_top_y)
+	add_child(visual)
+	_resonance_visuals[node] = visual
+	_resonance_t[node] = 1.0 if node.is_active else 0.0
+
+func _build_flow_strip(node: Node) -> void:
+	var visual := FlowStrip3D.build(node.size, node.push_direction)
+	visual.position = Geo3DUtils.point_to_3d(node.position - _arena_center_px, Board3D.floor_top_y)
+	add_child(visual)
+	_flow_visuals[node] = visual
+	_flow_scroll[node] = 0.0
+
+func _build_teleport(node: Node) -> void:
+	var visual := TeleportPad3D.build(node.radius, node.target_position - node.position)
+	visual.position = Geo3DUtils.point_to_3d(node.position - _arena_center_px, Board3D.floor_top_y)
+	add_child(visual)
+	_teleport_visuals[node] = visual
+
 func _build_exit(exit_node: Node) -> void:
 	var visual := Exit3D.build(exit_node.radius)
 	visual.position = Geo3DUtils.point_to_3d(exit_node.position - _arena_center_px, Board3D.floor_top_y)
@@ -504,6 +564,11 @@ func _process(delta: float) -> void:
 	_sync_sensor_posts()
 	_sync_markers(delta)
 	_sync_seesaws(delta)
+	_sync_relays()
+	_sync_beacons()
+	_sync_resonances(delta)
+	_sync_flow_strips(delta)
+	_sync_teleports()
 
 ## Character rebuild pass constants -- see _player_visual_yaw doc above.
 ## Kept small and fast-settling on purpose: this must read as "alive," not
@@ -761,6 +826,70 @@ func _sync_markers(delta: float) -> void:
 		_marker_t[node] = t
 		var fill: Node3D = _marker_visuals[node].get_node("Fill")
 		fill.scale = Vector3.ONE * t
+
+const RESONANCE_SPEED := 5.0
+const FLOW_SCROLL_UNITS_PER_SEC := 0.22
+
+## A relay's glyph takes the engaged bronze while its output is live, and the
+## Fill bar shows whatever the rule is counting — the same reading the 2D
+## drawing gives, so the two presentations never disagree.
+func _sync_relays() -> void:
+	for node in _relay_visuals.keys():
+		if not is_instance_valid(node):
+			continue
+		var visual: Node3D = _relay_visuals[node]
+		var material: StandardMaterial3D = Materials3D.bronze_engaged() if node.is_active else Materials3D.bronze()
+		for part in visual.get_node("Glyph").get_children():
+			part.material = material
+		var fill: Node3D = visual.get_node("Fill")
+		fill.scale = Vector3(clampf(node.progress(), 0.0, 1.0), 1.0, 1.0)
+
+func _sync_beacons() -> void:
+	for node in _beacon_visuals.keys():
+		if not is_instance_valid(node):
+			continue
+		var visual: Node3D = _beacon_visuals[node]
+		visual.get_node("Hand").rotation.y = -node.phase() * TAU
+		var core: CSGCylinder3D = visual.get_node("Core")
+		core.material = Materials3D.bronze_engaged() if node.is_active else Materials3D.bronze()
+		# The beat lifts the core: motion the player can catch peripherally
+		# while looking somewhere else, which is what a metronome is for.
+		core.position.y = 0.040 + (0.014 if node.is_active else 0.0)
+
+func _sync_resonances(delta: float) -> void:
+	for node in _resonance_visuals.keys():
+		if not is_instance_valid(node):
+			continue
+		var visual: Node3D = _resonance_visuals[node]
+		var have: int = node.actor_count()
+		var notches: Node3D = visual.get_node("Notches")
+		for i in notches.get_child_count():
+			var notch: CSGCylinder3D = notches.get_child(i)
+			notch.material = Materials3D.bronze_engaged() if i < have else Materials3D.stone_shadow()
+		var target: float = 1.0 if node.is_active else 0.0
+		var t: float = move_toward(_resonance_t[node], target, RESONANCE_SPEED * delta)
+		_resonance_t[node] = t
+		visual.get_node("Fill").scale = Vector3.ONE * t
+
+func _sync_flow_strips(delta: float) -> void:
+	for node in _flow_visuals.keys():
+		if not is_instance_valid(node):
+			continue
+		var visual: Node3D = _flow_visuals[node]
+		var axis: Vector2 = visual.get_meta("axis")
+		var spacing: float = visual.get_meta("spacing")
+		var scroll: float = fposmod(_flow_scroll[node] + FLOW_SCROLL_UNITS_PER_SEC * delta, spacing)
+		_flow_scroll[node] = scroll
+		visual.get_node("Chevrons").position = Vector3(axis.x * scroll, 0.016, axis.y * scroll)
+
+func _sync_teleports() -> void:
+	for node in _teleport_visuals.keys():
+		if not is_instance_valid(node):
+			continue
+		var rings: Node3D = _teleport_visuals[node].get_node("Rings")
+		var live: bool = node.is_ready()
+		for ring in rings.get_children():
+			ring.material = Materials3D.bronze() if live else Materials3D.stone_shadow()
 
 const SEESAW_SPEED := 5.0
 const SEESAW_MAX_TILT := 0.4 # radians, matches signal_inverter.gd's own 2D tilt.

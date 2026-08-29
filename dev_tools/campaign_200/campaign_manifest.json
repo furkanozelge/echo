@@ -2557,22 +2557,22 @@
   "chapter": 6,
   "chapter_name": "MOTION",
   "title_internal": "Carried Across",
-  "insight": "You cannot walk the corridor before the shutter closes. The strip can.",
+  "insight": "The gate's clock starts when you touch the pad, and the pad is nowhere near the gate. The current is what makes that distance affordable.",
   "primary_mechanics": [
    "Conveyor",
-   "CyclingWall"
+   "TimedWindow"
   ],
   "echo_required": false,
   "target_loops": 1,
   "reasoning_difficulty": 3,
   "execution_difficulty": 3,
   "temporal_depth": 2,
-  "intended_solution_summary": "Enter the strip as the shutter opens and let the floor deliver you through it.",
+  "intended_solution_summary": "Touch the pad in the side chamber, then commit to the current and let it carry you through the gate.",
   "echo_role": "None \u2014 the chapter's clearest single idea deserves an uncluttered board.",
-  "failure_or_misread": "Walking the corridor at ordinary speed and missing the opening by a stride.",
+  "failure_or_misread": "Touching the pad and then picking a careful route around the strip, which spends the whole window on a walk the current would have made in half the time.",
   "aha": "The strip is not scenery. It is the only way this timing works.",
-  "why_this_level_exists": "First level where a Flow Strip is REQUIRED rather than convenient, which is what earns the mechanic its place (\u00a714, five distinct puzzle ideas).",
-  "route_steps": 3
+  "why_this_level_exists": "First level where a Flow Strip is REQUIRED rather than convenient, which is what earns the mechanic its place (\u00a714). The earlier draft used a self-opening shutter instead of a pad-triggered window, which meant a player could simply stand at the barrier and wait \u2014 the strip was optional and the level's own premise was false. The structural audit caught it.",
+  "route_steps": 2
  },
  {
   "id": "c06_l110",

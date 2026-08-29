@@ -49,6 +49,8 @@ func _initialize() -> void:
 	var direct_risk: Array[String] = []
 	var softlocked: Array[String] = []
 	var moving_note: Array[String] = []
+	var lethal_note: Array[String] = []
+	var rhythm_note: Array[String] = []
 
 	for id in ids:
 		var report: Dictionary = await _audit(String(id))
@@ -59,12 +61,20 @@ func _initialize() -> void:
 			softlocked.append(String(id))
 		if report.get("has_moving_geometry", false):
 			moving_note.append(String(id))
+		if report.get("open_path_crosses_lethal_geometry", false):
+			lethal_note.append(String(id))
+		if report.get("rhythm_only", false):
+			rhythm_note.append(String(id))
 
 	print("---")
 	print("STRUCTURAL AUDIT: %d levels" % ids.size())
 	print("  direct-solve risk : %d %s" % [direct_risk.size(), direct_risk])
 	print("  softlocked        : %d %s" % [softlocked.size(), softlocked])
 	print("  MOVING NOTE: %d level(s) contain moving geometry, audited at tick 0" % moving_note.size())
+	print("  REVIEW: %d level(s) have an open path that crosses LETHAL geometry" % lethal_note.size())
+	print("          this flood measures where a body fits, not where one survives: %s" % lethal_note)
+	print("  RHYTHM: %d level(s) are opened only by a self-cycling barrier, where" % rhythm_note.size())
+	print("          waiting and then walking is the intended solution: %s" % rhythm_note)
 	_write_results()
 	quit(0 if direct_risk.is_empty() and softlocked.is_empty() else 1)
 
@@ -130,12 +140,24 @@ func _audit(id: String) -> Dictionary:
 	await physics_frame
 	var reachable_open: bool = _flood_reaches(level, definition, spawn, exit_pos)
 
-	# One-Ways are deliberately NOT counted: see the note above — a One-Way on
-	# its own does not make a puzzle, so a level whose only "gate" is one still
-	# has to answer the direct-solve question.
+	# One-Ways and Cycling Walls are deliberately NOT counted. A One-Way is
+	# walked through at no cost; a Cycling Wall opens BY ITSELF, so a level
+	# whose only barrier is one is genuinely solved by waiting and then walking.
+	# Both still have to answer the direct-solve question rather than being
+	# credited as puzzles.
 	var gating_count: int = (definition.dividers.size() + definition.windows.size()
-		+ definition.sensors.size() + definition.cycling_walls.size())
+		+ definition.sensors.size())
 	var has_moving: bool = (definition.cycling_walls.size() + definition.moving_obstacles.size()) > 0
+	# Lethal geometry is on the Hazard layer, which this flood deliberately
+	# ignores — it measures where a body can FIT, not where one can survive. A
+	# level whose direct path crosses a beam is not "walkable", so those are
+	# reported for review rather than counted as a failure.
+	var has_lethal: bool = (definition.lasers.size() + definition.moving_lasers.size()
+		+ definition.rotating_hazards.size()) > 0
+	# A level with no gate but a self-opening barrier is a RHYTHM level: waiting
+	# and walking IS the intended solution (Chapter 6's Cycling Wall intro). Also
+	# reported rather than failed.
+	var rhythm_only: bool = gating_count == 0 and definition.cycling_walls.size() > 0
 
 	# A level with no gate at all is a pure-geometry level (Chapter 1's route
 	# readers): walking to the Exit IS the intended solution there, so an open
@@ -145,10 +167,16 @@ func _audit(id: String) -> Dictionary:
 	# so "unreachable" is only conclusive when nothing moves.
 	var softlocked: bool = not reachable_open and not has_moving
 
-	print("%-12s closed=%-5s open=%-5s gates=%d%s%s"
+	var note := ""
+	if reachable_closed and not direct_risk:
+		if has_lethal:
+			note = "  (open path crosses lethal geometry — review)"
+		elif rhythm_only:
+			note = "  (rhythm level: waiting IS the solution)"
+	print("%-12s closed=%-5s open=%-5s gates=%d%s%s%s"
 		% [id, reachable_closed, reachable_open, gating_count,
 			"  DIRECT-SOLVE RISK" if direct_risk else "",
-			"  SOFTLOCK" if softlocked else ""])
+			"  SOFTLOCK" if softlocked else "", note])
 
 	level.queue_free()
 	await physics_frame
@@ -159,6 +187,8 @@ func _audit(id: String) -> Dictionary:
 		"direct_solve_risk": direct_risk,
 		"softlocked": softlocked,
 		"has_moving_geometry": has_moving,
+		"open_path_crosses_lethal_geometry": reachable_closed and has_lethal,
+		"rhythm_only": rhythm_only,
 	}
 
 ## Breadth-first flood over a grid of the arena, using the same physics world

@@ -92,13 +92,12 @@
  },
  {
   "mechanic": "CyclingWall",
-  "total_appearances": 14,
+  "total_appearances": 13,
   "intro_levels": [
    104
   ],
   "require_levels": [
-   105,
-   109
+   105
   ],
   "combine_levels": [
    106,
@@ -890,14 +889,15 @@
  },
  {
   "mechanic": "TimedWindow",
-  "total_appearances": 6,
+  "total_appearances": 7,
   "intro_levels": [
    61
   ],
   "require_levels": [
    62,
    63,
-   94
+   94,
+   109
   ],
   "combine_levels": [
    77,
