@@ -28,8 +28,8 @@ signal branch_b_deactivated
 @export var branch_a_direction: Vector2 = Vector2(-1, 1)
 @export var branch_b_direction: Vector2 = Vector2(1, 1)
 
-const ARM_COLOR := Color(0.157, 0.137, 0.114)
-const FAINT_COLOR := Color(0.157, 0.137, 0.114, 0.22)
+const ARM_COLOR := Palette.WALL
+const FAINT_COLOR := Color(Palette.WALL.r, Palette.WALL.g, Palette.WALL.b, 0.22)
 const PULSE_COLOR := Color(0.161, 0.298, 0.263) # matches CausalLink's active pulse hue.
 const ARM_LENGTH := 60.0
 
@@ -83,6 +83,8 @@ func force_reset() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	draw_circle(Vector2.ZERO, radius * 0.5, Palette.SURFACE.darkened(0.05))
+	draw_arc(Vector2.ZERO, radius * 0.5, 0.0, TAU, 24, Color(0, 0, 0, 0.1), 1.5)
 	_draw_branch(branch_a_direction, branch_a_selected)
 	_draw_branch(branch_b_direction, branch_b_selected())
 	draw_circle(Vector2.ZERO, 8.0, ARM_COLOR)

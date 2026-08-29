@@ -22,6 +22,11 @@ const MOVING_OBSTACLE_SCENE: PackedScene = preload("res://hazards/moving_obstacl
 const EXIT_SCENE: PackedScene = preload("res://interactions/exit.tscn")
 const SYNC_NODE_SCENE: PackedScene = preload("res://interactions/sync_node.tscn")
 const ROUTER_SCENE: PackedScene = preload("res://interactions/temporal_router.tscn")
+const RELAY_SCENE: PackedScene = preload("res://interactions/signal_relay.tscn")
+const BEACON_SCENE: PackedScene = preload("res://interactions/temporal_beacon.tscn")
+const RESONANCE_SCENE: PackedScene = preload("res://interactions/resonance_plate.tscn")
+const FLOW_STRIP_SCENE: PackedScene = preload("res://interactions/flow_strip.tscn")
+const TELEPORT_SCENE: PackedScene = preload("res://interactions/teleport_pad.tscn")
 
 @export var definition: LevelDefinition
 
@@ -32,6 +37,15 @@ var _plate: PressurePlate # convenience: first Plate, for the common single-plat
 var _plates: Array[PressurePlate] = [] # V5: index-aligned with definition.plates, for SignalInverter source lookup.
 var _sensors: Array[TimedSensorGate] = [] # V5.1: index-aligned with definition.sensors, for TemporalRouter source lookup.
 var _echo_anchors: Array[EchoAnchor] = [] # V5 new mechanic.
+## V7: index-aligned source tables, so a SignalRelay can address any of them
+## by name ("plate:0", "beacon:1", "relay:2") instead of every new mechanic
+## needing a bespoke wiring path into every other one.
+var _toggles: Array[ToggleSwitch] = []
+var _sync_nodes: Array[SyncNode] = []
+var _beacons: Array[TemporalBeacon] = []
+var _resonances: Array[ResonancePlate] = []
+var _relays: Array[SignalRelay] = []
+var _teleports: Array[TeleportPad] = []
 
 func _build_level() -> void:
 	assert(definition != null, "DataLevelRunner requires a LevelDefinition")
@@ -61,6 +75,9 @@ func _build_level() -> void:
 	_build_signal_inverters()
 	_build_sync_nodes()
 	_build_routers()
+	_build_beacons()
+	_build_resonances()
+	_build_relays()
 	# V5: force each Door's condition-slot visualization to its real initial
 	# state immediately — _update_door() previously only ran reactively
 	# (first _on_gate_changed/_reset_gate call), which never happens before
@@ -77,7 +94,42 @@ func _build_level() -> void:
 	_build_rotating_hazards()
 	_build_cycling_walls()
 	_build_moving_obstacles()
+	_build_conveyors()
+	_build_teleports()
 	_build_exit()
+
+## Read-only accessor for dev tooling only (the headless campaign solver in
+## dev_tools/verify_campaign_200.gd), kept deliberately narrow in the same
+## spirit as LevelRunner.get_hazards(): one lookup by mechanic kind, returning
+## the built nodes in the same order the LevelDefinition declares them, so a
+## solution route can say "wait until door 1 is open" without the verifier
+## needing to know how doors are wired.
+func get_built(kind: String) -> Array:
+	match kind:
+		"door": return _doors
+		"plate": return _plates
+		"toggle": return _toggles
+		"sensor": return _sensors
+		"anchor": return _echo_anchors
+		"sync": return _sync_nodes
+		"beacon": return _beacons
+		"resonance": return _resonances
+		"relay": return _relays
+		"teleport": return _teleports
+	return []
+
+## Wires one source's state changes into one Door's AND-gate slot.
+##
+## Godot compares Callables by their base method and object and IGNORES bound
+## arguments, so connecting `_on_gate_changed.bind(0, src, true)` and then
+## `_on_gate_changed.bind(1, src, true)` to the same signal makes the second
+## connect() a no-op with an error — a single Plate could only ever gate the
+## FIRST Door it listed. Giving every (source, door) pair its own lambda makes
+## each connection distinct, which is what this wiring always assumed.
+func _wire_source_to_door(source: Node, door_idx: int,
+		on_name: StringName = &"activated", off_name: StringName = &"deactivated") -> void:
+	source.connect(on_name, func() -> void: _on_gate_changed(door_idx, source, true))
+	source.connect(off_name, func() -> void: _on_gate_changed(door_idx, source, false))
 
 func _build_dividers_and_doors() -> void:
 	var arena := definition.arena_rect
@@ -86,8 +138,8 @@ func _build_dividers_and_doors() -> void:
 		var gap_left := gap_center - divider.gap_width / 2.0
 		var gap_right := gap_center + divider.gap_width / 2.0
 		var divider_top := divider.y - WALL_THICKNESS / 2.0
-		_add_wall(Rect2(arena.position.x, divider_top, gap_left - arena.position.x, WALL_THICKNESS))
-		_add_wall(Rect2(gap_right, divider_top, arena.end.x - gap_right, WALL_THICKNESS))
+		_add_wall(Rect2(arena.position.x, divider_top, gap_left - arena.position.x, WALL_THICKNESS), true, false)
+		_add_wall(Rect2(gap_right, divider_top, arena.end.x - gap_right, WALL_THICKNESS), false, true)
 
 		var door: Door = DOOR_SCENE.instantiate()
 		door.size = Vector2(divider.gap_width, WALL_THICKNESS)
@@ -113,17 +165,46 @@ func _build_plates() -> void:
 			var shape := CircleShape2D.new() # fresh shape — never mutate the shared .tscn one.
 			shape.radius = plate_def.radius
 			plate.get_node("CollisionShape2D").shape = shape
+		_link_plate_to_nearest_wall(plate)
 		register_resettable(plate.force_reset)
 
 		for door_idx in plate_def.controls_door_indices:
 			_door_gates[door_idx][plate] = false
-			plate.activated.connect(_on_gate_changed.bind(door_idx, plate, true))
-			plate.deactivated.connect(_on_gate_changed.bind(door_idx, plate, false))
+			_wire_source_to_door(plate, door_idx)
 			register_resettable(_reset_gate.bind(door_idx, plate))
 			_add_causal_link(plate.position, _doors[door_idx].position, plate)
 
+## V14: presentation-only — tells the Plate which direction/how far its
+## nearest arena wall is so it can draw a decorative conduit toward it
+## (see PressurePlate.wall_link_dir). Only links when reasonably close
+## (the reference's Plate is set INTO a wall, not connected across half
+## the room); never touches collision or plate_def.position.
+const WALL_LINK_MAX_DIST := 260.0
+
+func _link_plate_to_nearest_wall(plate: PressurePlate) -> void:
+	var arena := definition.arena_rect
+	var p := plate.position
+	var dists := {
+		Vector2.LEFT: p.x - arena.position.x,
+		Vector2.RIGHT: arena.end.x - p.x,
+		Vector2.UP: p.y - arena.position.y,
+		Vector2.DOWN: arena.end.y - p.y,
+	}
+	var best_dir := Vector2.ZERO
+	var best_dist := INF
+	for dir in dists:
+		var d: float = dists[dir]
+		if d < best_dist:
+			best_dist = d
+			best_dir = dir
+	var housing_reach := plate.radius * 1.62 * 0.94
+	var conduit_len := best_dist - housing_reach
+	if best_dist <= WALL_LINK_MAX_DIST and conduit_len > 4.0:
+		plate.wall_link_dir = best_dir
+		plate.wall_link_length = conduit_len
+
 func _build_toggles() -> void:
-	var toggles: Array[ToggleSwitch] = []
+	var toggles: Array[ToggleSwitch] = _toggles
 	for toggle_def in definition.toggles:
 		var toggle: ToggleSwitch = TOGGLE_SCENE.instantiate()
 		toggle.position = toggle_def.position
@@ -134,8 +215,7 @@ func _build_toggles() -> void:
 
 		for door_idx in toggle_def.controls_door_indices:
 			_door_gates[door_idx][toggle] = false
-			toggle.activated.connect(_on_gate_changed.bind(door_idx, toggle, true))
-			toggle.deactivated.connect(_on_gate_changed.bind(door_idx, toggle, false))
+			_wire_source_to_door(toggle, door_idx)
 			register_resettable(_reset_gate.bind(door_idx, toggle))
 			_add_causal_link(toggle.position, _doors[door_idx].position, toggle)
 
@@ -177,8 +257,7 @@ func _build_echo_anchors() -> void:
 
 		for door_idx in anchor_def.controls_door_indices:
 			_door_gates[door_idx][anchor] = false
-			anchor.activated.connect(_on_gate_changed.bind(door_idx, anchor, true))
-			anchor.deactivated.connect(_on_gate_changed.bind(door_idx, anchor, false))
+			_wire_source_to_door(anchor, door_idx)
 			_add_causal_link(anchor.position, _doors[door_idx].position, anchor)
 			# Deliberately NOT register_resettable(_reset_gate...): an
 			# Anchor's state is a fact about committed_recordings, which
@@ -201,8 +280,7 @@ func _build_signal_inverters() -> void:
 
 		for door_idx in inv_def.controls_door_indices:
 			_door_gates[door_idx][inverter] = inverter.is_active
-			inverter.activated.connect(_on_gate_changed.bind(door_idx, inverter, true))
-			inverter.deactivated.connect(_on_gate_changed.bind(door_idx, inverter, false))
+			_wire_source_to_door(inverter, door_idx)
 			# Registered AFTER the source plate's own force_reset (build
 			# order: _build_plates() runs before _build_signal_inverters()),
 			# so by the time this runs the plate is already in its
@@ -229,13 +307,13 @@ func _build_sync_nodes() -> void:
 		if sync_def.tolerance_ticks > 0:
 			sync.tolerance_ticks = sync_def.tolerance_ticks
 		add_child(sync)
+		_sync_nodes.append(sync)
 		register_hazard(sync)
 		register_resettable(sync.force_reset)
 
 		for door_idx in sync_def.controls_door_indices:
 			_door_gates[door_idx][sync] = false
-			sync.activated.connect(_on_gate_changed.bind(door_idx, sync, true))
-			sync.deactivated.connect(_on_gate_changed.bind(door_idx, sync, false))
+			_wire_source_to_door(sync, door_idx)
 			_add_causal_link(sync.position, _doors[door_idx].position, sync)
 
 ## V5.1 new mechanic: TemporalRouter wraps a source Plate (same pattern
@@ -269,14 +347,171 @@ func _build_routers() -> void:
 
 		for door_idx in router_def.branch_a_door_indices:
 			_door_gates[door_idx][router] = false
-			router.branch_a_activated.connect(_on_gate_changed.bind(door_idx, router, true))
-			router.branch_a_deactivated.connect(_on_gate_changed.bind(door_idx, router, false))
+			_wire_source_to_door(router, door_idx, &"branch_a_activated", &"branch_a_deactivated")
 			_add_causal_link(router.position, _doors[door_idx].position, router, &"branch_a_activated")
 		for door_idx in router_def.branch_b_door_indices:
 			_door_gates[door_idx][router] = false
-			router.branch_b_activated.connect(_on_gate_changed.bind(door_idx, router, true))
-			router.branch_b_deactivated.connect(_on_gate_changed.bind(door_idx, router, false))
+			_wire_source_to_door(router, door_idx, &"branch_b_activated", &"branch_b_deactivated")
 			_add_causal_link(router.position, _doors[door_idx].position, router, &"branch_b_activated")
+
+## V7 — Temporal Beacon: a source driven by the authoritative tick alone.
+## Same AND-gate wiring as every other source, plus register_hazard() so its
+## phase advances with the clock rather than a Timer.
+func _build_beacons() -> void:
+	for beacon_def in definition.beacons:
+		var beacon: TemporalBeacon = BEACON_SCENE.instantiate()
+		beacon.position = beacon_def.position
+		beacon.period_ticks = beacon_def.period_ticks
+		beacon.pulse_ticks = beacon_def.pulse_ticks
+		beacon.phase_offset_ticks = beacon_def.phase_offset_ticks
+		add_child(beacon)
+		_beacons.append(beacon)
+		register_hazard(beacon)
+		register_resettable(beacon.force_reset)
+
+		for door_idx in beacon_def.controls_door_indices:
+			_door_gates[door_idx][beacon] = false
+			_wire_source_to_door(beacon, door_idx)
+			register_resettable(_reset_gate.bind(door_idx, beacon))
+			_add_causal_link(beacon.position, _doors[door_idx].position, beacon)
+
+## V7 — Resonance Plate: occupancy like a Plate, but counting actors, so the
+## same reset contract applies (cleared at every loop boundary, re-established
+## as actors re-enter).
+func _build_resonances() -> void:
+	for reso_def in definition.resonances:
+		var reso: ResonancePlate = RESONANCE_SCENE.instantiate()
+		reso.position = reso_def.position
+		reso.required_actors = reso_def.required_actors
+		add_child(reso)
+		if reso_def.radius > 0.0:
+			reso.set_radius(reso_def.radius)
+		_resonances.append(reso)
+		register_resettable(reso.force_reset)
+
+		for door_idx in reso_def.controls_door_indices:
+			_door_gates[door_idx][reso] = false
+			_wire_source_to_door(reso, door_idx)
+			register_resettable(_reset_gate.bind(door_idx, reso))
+			_add_causal_link(reso.position, _doors[door_idx].position, reso)
+
+## V7 — the signal-transformer family (Delay/Pulse/XOR/Counter/Latch).
+##
+## Built in two passes so a relay may read ANOTHER relay: every relay node
+## exists before any source wiring is resolved. Without that, "relay:2" would
+## depend on declaration order in the .tres, which is an authoring trap rather
+## than a rule.
+const RELAY_MODE_BY_NAME := {
+	"delay": SignalRelay.Mode.DELAY, "pulse": SignalRelay.Mode.PULSE,
+	"xor": SignalRelay.Mode.XOR, "count": SignalRelay.Mode.COUNT,
+	"latch": SignalRelay.Mode.LATCH,
+}
+
+func _build_relays() -> void:
+	for relay_def in definition.relays:
+		var relay: SignalRelay = RELAY_SCENE.instantiate()
+		relay.position = relay_def.position
+		relay.mode = RELAY_MODE_BY_NAME.get(relay_def.mode, SignalRelay.Mode.DELAY)
+		relay.param_ticks = relay_def.param_ticks
+		relay.configure_source_count(relay_def.sources.size())
+		add_child(relay)
+		_relays.append(relay)
+		register_hazard(relay) # DELAY/PULSE resolve against the authoritative tick.
+		register_resettable(relay.force_reset)
+
+	for i in definition.relays.size():
+		var def: LevelRelayDef = definition.relays[i]
+		var relay: SignalRelay = _relays[i]
+		for slot in def.sources.size():
+			_connect_source(def.sources[slot], relay.set_source_active.bind(slot))
+		if not def.reset_source.is_empty():
+			_connect_source(def.reset_source, relay.set_reset_source_active)
+
+		for door_idx in def.controls_door_indices:
+			_door_gates[door_idx][relay] = false
+			_wire_source_to_door(relay, door_idx)
+			register_resettable(_reset_gate.bind(door_idx, relay))
+			_add_causal_link(relay.position, _doors[door_idx].position, relay)
+
+## Resolves a source reference like "plate:0" / "beacon:1" / "relay:2" and
+## connects its state changes to `sink`, which takes one bool.
+##
+## One table rather than a chain of ifs at each call site: every mechanic that
+## can act as a source registers here once, so wiring a NEW consumer never
+## means touching every producer.
+func _connect_source(ref: String, sink: Callable) -> void:
+	var parts: PackedStringArray = ref.split(":")
+	if parts.size() != 2:
+		push_warning("Level '%s': malformed source reference '%s'" % [definition.id, ref])
+		return
+	var idx: int = parts[1].to_int()
+	var table: Array = []
+	# Sensors expose their state as gate_opened/gate_closed rather than
+	# activated/deactivated, so they carry their own signal names.
+	var on_name: StringName = &"activated"
+	var off_name: StringName = &"deactivated"
+	match parts[0]:
+		"plate": table = _plates
+		"toggle": table = _toggles
+		"anchor": table = _echo_anchors
+		"sync": table = _sync_nodes
+		"beacon": table = _beacons
+		"resonance": table = _resonances
+		"relay": table = _relays
+		"sensor":
+			table = _sensors
+			on_name = &"gate_opened"
+			off_name = &"gate_closed"
+		_:
+			push_warning("Level '%s': unknown source kind in '%s'" % [definition.id, ref])
+			return
+	if idx < 0 or idx >= table.size():
+		push_warning("Level '%s': source '%s' is out of range (%d available)" % [definition.id, ref, table.size()])
+		return
+	var node: Node = table[idx]
+	node.connect(on_name, sink.bind(true))
+	node.connect(off_name, sink.bind(false))
+
+## V7 — Flow Strip: no gate wiring at all. It is not a source; it changes what
+## movement COSTS, and the Player reads it directly (see PlayerController.
+## apply_movement).
+func _build_conveyors() -> void:
+	for conv_def in definition.conveyors:
+		var strip: FlowStrip = FLOW_STRIP_SCENE.instantiate()
+		strip.position = conv_def.position
+		strip.push_direction = conv_def.push_direction
+		strip.strength = conv_def.strength
+		add_child(strip)
+		strip.set_size_and_shape(conv_def.size)
+		register_resettable(strip.force_reset)
+
+## V7 — Teleport Pad: like the Flow Strip it gates nothing; it changes
+## connectivity. register_hazard() drives its cooldown off the authoritative
+## tick, and any pad sitting at another pad's destination is suppressed on
+## arrival so a landing can never immediately re-fire.
+func _build_teleports() -> void:
+	for tele_def in definition.teleports:
+		var pad: TeleportPad = TELEPORT_SCENE.instantiate()
+		pad.position = tele_def.position
+		pad.target_position = tele_def.target_position
+		pad.cooldown_ticks = tele_def.cooldown_ticks
+		add_child(pad)
+		pad.set_radius(tele_def.radius)
+		_teleports.append(pad)
+		register_hazard(pad)
+		register_resettable(pad.force_reset)
+
+	for pad in _teleports:
+		pad.teleported.connect(_on_teleported)
+
+func _on_teleported(_from_position: Vector2, to_position: Vector2) -> void:
+	# Whichever pads the Player has just landed inside must not fire on the
+	# same arrival — otherwise two pads facing each other trap the Player in a
+	# ping-pong the level never authored.
+	var tick: int = _session.clock.current_tick
+	for pad in _teleports:
+		if pad.position.distance_to(to_position) <= pad.radius:
+			pad.suppress_until(tick + pad.cooldown_ticks)
 
 ## V5 Part: an EchoAnchor's active state is a fact about
 ## GameSession.committed_recordings, recomputed from scratch on every

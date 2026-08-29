@@ -1,0 +1,80 @@
+[
+ {
+  "mechanic": "Door",
+  "total_appearances": 16,
+  "intro_levels": [
+   4
+  ],
+  "require_levels": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   12,
+   13,
+   16
+  ],
+  "combine_levels": [
+   10,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20
+  ],
+  "mastery_levels": [],
+  "first_seen": 4,
+  "last_seen": 20
+ },
+ {
+  "mechanic": "Plate",
+  "total_appearances": 13,
+  "intro_levels": [
+   7
+  ],
+  "require_levels": [
+   8,
+   9,
+   12,
+   13,
+   16
+  ],
+  "combine_levels": [
+   10,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20
+  ],
+  "mastery_levels": [],
+  "first_seen": 7,
+  "last_seen": 20
+ },
+ {
+  "mechanic": "Toggle",
+  "total_appearances": 10,
+  "intro_levels": [
+   4
+  ],
+  "require_levels": [
+   5,
+   6
+  ],
+  "combine_levels": [
+   10,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20
+  ],
+  "mastery_levels": [],
+  "first_seen": 4,
+  "last_seen": 20
+ }
+]

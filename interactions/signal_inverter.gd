@@ -14,7 +14,7 @@ extends Node2D
 signal activated
 signal deactivated
 
-const RING_COLOR := Color(0.196, 0.42, 0.63) # DESIGN.md state-accent — same family as Toggle/Window, "state machine," not "input."
+const RING_COLOR := Palette.INTERACTIVE # V10: consolidated onto the one mechanical accent (bronze).
 const RING_INACTIVE_COLOR := Color(0.541, 0.506, 0.443)
 const RADIUS := 26.0
 
@@ -59,19 +59,29 @@ func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
 
-## A ring with a diagonal tick through it — the familiar "NOT" bubble
-## grammar (a slashed circle), the one glyph on this pass that isn't
-## derived from Player/Echo silhouette language, because inversion is a
-## genuinely different kind of idea (a logic relationship, not an actor
-## or a place) and forcing it into the existing motif set would blur both.
+## V11: replaced the slashed-circle "NOT" glyph (explicitly electronic-
+## logic notation, not this game's physical language) with a small
+## physical BALANCE — a pivoting beam in a recessed housing, tilting to
+## the opposite side from its source. A real seesaw reads "opposing
+## state" without borrowing symbol-language from circuit diagrams.
+var _tilt: float = 0.0
+
 func _draw() -> void:
 	var color := RING_COLOR if is_active else RING_INACTIVE_COLOR
-	var alpha := 0.95 if is_active else 0.5
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 28, Color(color.r, color.g, color.b, alpha), 2.5)
-	# The slash only shows while INACTIVE (source is active, blocking the
-	# inverted output) — active state resolves to a clean unbroken ring.
-	if not is_active:
-		var d := RADIUS * 0.7
-		draw_line(Vector2(-d, -d), Vector2(d, d), Color(color.r, color.g, color.b, alpha), 2.5, true)
-	else:
-		draw_circle(Vector2.ZERO, RADIUS * 0.22, color)
+	_tilt = lerpf(_tilt, (0.4 if is_active else -0.4), 0.25)
+
+	draw_circle(Vector2.ZERO, RADIUS * 1.2, Palette.SURFACE.darkened(0.05))
+	draw_arc(Vector2.ZERO, RADIUS * 1.2, 0.0, TAU, 24, Color(0, 0, 0, 0.12), 1.5)
+
+	var dir := Vector2(cos(_tilt), sin(_tilt))
+	var beam_len := RADIUS * 0.8
+	var a := dir * beam_len
+	var b := -dir * beam_len
+	draw_line(a, b, Palette.WALL_SIDE_FACE, 3.0, true)
+	draw_circle(Vector2.ZERO, 3.0, Palette.WALL_SIDE_FACE)
+	# The "up" end (opposite the source's own active side) carries the
+	# bronze weight — the lit end IS the inverted output.
+	var lit_end := a if is_active else b
+	var dim_end := b if is_active else a
+	draw_circle(lit_end, 5.0, color)
+	draw_circle(dim_end, 4.0, Color(RING_INACTIVE_COLOR.r, RING_INACTIVE_COLOR.g, RING_INACTIVE_COLOR.b, 0.5))

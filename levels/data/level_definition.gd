@@ -37,6 +37,11 @@ extends Resource
 @export var signal_inverters: Array[LevelSignalInverterDef] = [] # V5 new mechanic — inverted source for a Door.
 @export var sync_nodes: Array[LevelSyncNodeDef] = [] # V5.1 new mechanic — Player+Echo arrive together.
 @export var routers: Array[LevelRouterDef] = [] # V5.1 new mechanic — live switch routes a wrapped source's signal.
+@export var relays: Array[LevelRelayDef] = [] # V7 — Delay/Pulse/XOR/Counter/Latch signal transformers.
+@export var beacons: Array[LevelBeaconDef] = [] # V7 — free-running periodic pulse, the level's metronome.
+@export var resonances: Array[LevelResonanceDef] = [] # V7 — needs N actors present simultaneously.
+@export var conveyors: Array[LevelConveyorDef] = [] # V7 — deterministic directional push on the live Player.
+@export var teleports: Array[LevelTeleportDef] = [] # V7 — one-directional pad, changes connectivity.
 
 ## V5 development-only difficulty metadata (Part AB) — never shown to
 ## players. 1-5, -1 = not authored/unrated. Purely descriptive; never
@@ -63,6 +68,10 @@ extends Resource
 ## level keeps showing the control unchanged; only the movement tutorial
 ## sets this false.
 @export var loop_control_relevant: bool = true
+
+## Relay rules DataLevelRunner knows how to build. Kept here so an unknown
+## mode is caught at author time by validate(), not as a silent no-op node.
+const RELAY_MODES := ["delay", "pulse", "xor", "count", "latch"]
 
 ## Small, targeted development-time checks — not a generic validation
 ## framework. Returns a human-readable error per problem found; empty
@@ -141,6 +150,53 @@ func validate() -> Array[String]:
 		var w: LevelWindowDef = windows[i]
 		if w.window_ticks <= 0:
 			errors.append("window[%d] window_ticks must be positive, got %d" % [i, w.window_ticks])
+
+	for i in relays.size():
+		var rl: LevelRelayDef = relays[i]
+		if not RELAY_MODES.has(rl.mode):
+			errors.append("relay[%d] mode '%s' is not one of %s" % [i, rl.mode, RELAY_MODES])
+		if rl.sources.is_empty():
+			errors.append("relay[%d] has no source" % i)
+		if rl.mode == "xor" and rl.sources.size() != 2:
+			errors.append("relay[%d] mode 'xor' needs exactly 2 sources, got %d" % [i, rl.sources.size()])
+		if (rl.mode == "delay" or rl.mode == "pulse") and rl.param_ticks <= 0:
+			errors.append("relay[%d] mode '%s' needs a positive param_ticks" % [i, rl.mode])
+		if rl.mode == "count" and rl.param_ticks < 1:
+			errors.append("relay[%d] mode 'count' needs param_ticks >= 1 (the pulse count)" % i)
+		for door_idx in rl.controls_door_indices:
+			if door_idx < 0 or door_idx >= door_count:
+				errors.append("relay[%d] references door index %d, but only %d door(s) exist" % [i, door_idx, door_count])
+
+	for i in beacons.size():
+		var bc: LevelBeaconDef = beacons[i]
+		if bc.period_ticks <= 0:
+			errors.append("beacon[%d] period_ticks must be positive, got %d" % [i, bc.period_ticks])
+		elif bc.pulse_ticks <= 0 or bc.pulse_ticks >= bc.period_ticks:
+			errors.append("beacon[%d] pulse_ticks must be within (0, period_ticks)" % i)
+
+	for i in resonances.size():
+		var rs: LevelResonanceDef = resonances[i]
+		if rs.required_actors < 2:
+			errors.append("resonance[%d] required_actors must be at least 2 (1 is just a Plate), got %d" % [i, rs.required_actors])
+		for door_idx in rs.controls_door_indices:
+			if door_idx < 0 or door_idx >= door_count:
+				errors.append("resonance[%d] references door index %d, but only %d door(s) exist" % [i, door_idx, door_count])
+
+	for i in conveyors.size():
+		var cv: LevelConveyorDef = conveyors[i]
+		if cv.push_direction == Vector2.ZERO:
+			errors.append("conveyor[%d] push_direction must be non-zero" % i)
+		if cv.size.x <= 0.0 or cv.size.y <= 0.0:
+			errors.append("conveyor[%d] size must be positive, got %s" % [i, cv.size])
+
+	for i in teleports.size():
+		var tp: LevelTeleportDef = teleports[i]
+		if tp.target_position == Vector2.ZERO:
+			errors.append("teleport[%d] has no target_position" % i)
+		if tp.radius <= 0.0:
+			errors.append("teleport[%d] radius must be positive, got %f" % [i, tp.radius])
+		if tp.position.distance_to(tp.target_position) < tp.radius * 2.0:
+			errors.append("teleport[%d] target overlaps its own pad — the jump would be invisible" % i)
 
 	for i in lasers.size():
 		var l: LevelLaserDef = lasers[i]

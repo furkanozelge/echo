@@ -29,7 +29,7 @@ signal deactivated
 
 @export var radius: float = 42.0
 
-const ANCHOR_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent — same family as Plate/Door.
+const ANCHOR_COLOR := Palette.INTERACTIVE # same family as Plate/Door.
 const CAVITY_COLOR := Color(Palette.PLAYER.r, Palette.PLAYER.g, Palette.PLAYER.b, 0.4) # Echo-outline language for the empty cavity.
 const RESOLVE_DURATION := 0.3
 

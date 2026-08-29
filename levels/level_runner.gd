@@ -20,11 +20,12 @@ signal pause_requested ## V4.1: HUD's Pause icon — main.gd owns actual pause s
 
 const PLAYER_SCENE: PackedScene = preload("res://player/player.tscn")
 const ECHO_SCENE: PackedScene = preload("res://timeline/echo_playback.tscn")
+const DeathBurst3DScript = preload("res://presentation3d/death_burst_3d.gd")
 const UI_ROOT_SCENE: PackedScene = preload("res://ui/ui_root.tscn")
 
 const WALL_THICKNESS := 28.0
-const WALL_COLOR := Color(0.157, 0.137, 0.114) # DESIGN.md V3 boundary — bold ink, not muted stone.
-const ROOM_FILL_COLOR := Color(0.988, 0.980, 0.965) # DESIGN.md V3 surface — near-white, strong contrast against ink walls.
+const WALL_COLOR := Palette.WALL
+const ROOM_FILL_COLOR := Palette.SURFACE
 
 ## Set inside _build_level() overrides before this reads it.
 @export var loop_duration_ticks: int = 480 # 8s @ 60 ticks/s; override per level.
@@ -41,6 +42,7 @@ var _echoes: Array[EchoPlayback] = []
 var _hazards: Array[Node] = [] # anything tick-driven via set_tick(): TimedLaser, TimedWindowGate.
 var _resettables: Array[Callable] = []
 var _hud: Control
+var _bridge3d: Node3D = null
 
 ## V4.2 Phase 14: End Loop is meaningless on a level with no cooperation —
 ## committing an Echo that gates nothing just teaches the wrong lesson.
@@ -57,6 +59,16 @@ func _ready() -> void:
 	_session.loop_duration_ticks = loop_duration_ticks
 	add_child(_session)
 	_spawn_player()
+
+	# Production 3D presentation. MUST run synchronously here, before this
+	# _ready() call returns — Godot does not render a frame until every
+	# _ready() in the current batch has finished, so binding here (not via
+	# call_deferred/await/timer) means the legacy 2D presentation this
+	# hides (see LevelBridge3D.bind) is NEVER the first visible frame. This
+	# was previously only wired up in dev_tools capture scripts — real
+	# gameplay booted straight into the legacy 2D renderer and stayed
+	# there, which is the actual bug, not a race between two renderers.
+	_activate_production_3d()
 
 	_session.loop_committed.connect(_on_loop_committed)
 	_session.player_died.connect(_on_player_died)
@@ -120,6 +132,16 @@ func get_hazard_count() -> int:
 func get_session() -> GameSession:
 	return _session
 
+## The production 3D presentation this level built for itself in _ready()
+## (see _activate_production_3d()). Dev capture tooling needs this to
+## avoid building a SECOND LevelBridge3D + StudioLighting3D + Camera3D on
+## top of the one every level now builds automatically — two of each
+## light stacks their energy and blows the render out, and two cameras
+## race for `current`. Null under the headless test driver, where
+## _activate_production_3d() short-circuits.
+func get_bridge3d() -> Node3D:
+	return _bridge3d
+
 func _on_loop_committed(_loop_index: int, recording: PackedVector2Array, was_manual: bool = false) -> void:
 	_reset_world_baseline()
 	var echo: EchoPlayback = ECHO_SCENE.instantiate()
@@ -147,6 +169,14 @@ func _on_player_died() -> void:
 	var burst := DeathBurst.new()
 	burst.global_position = _player.global_position
 	add_child(burst)
+	# The 2D burst above is real, tested presentation (see
+	# tests/test_level_runner_death_burst.gd) — but it draws on a
+	# CanvasItem that LevelBridge3D.bind() hides (`visible = false`) for
+	# the whole real production 3D path, so it was never actually seen by
+	# a player. This is the layer real gameplay renders through.
+	if _bridge3d != null:
+		DeathBurst3DScript.spawn(_bridge3d, _bridge3d.world_to_local_3d(_player.global_position))
+		_bridge3d.play_death_reaction()
 	GameAudio.play(&"hazard_death")
 	GameHaptics.pulse(&"hazard_death")
 
@@ -175,6 +205,10 @@ func _on_level_completed() -> void:
 	var visual: Node = _player.get_node_or_null("PlayerVisual")
 	if visual and visual.has_method("settle"):
 		visual.settle()
+	if _bridge3d != null:
+		# Player is physically at the Exit when completion fires (that's
+		# what triggers it) -- no separate Exit-node lookup needed.
+		DeathBurst3DScript.spawn_success(_bridge3d, _bridge3d.world_to_local_3d(_player.global_position))
 	GameAudio.play(&"level_complete")
 	GameHaptics.pulse(&"level_complete")
 	if level_id != &"":
@@ -183,11 +217,28 @@ func _on_level_completed() -> void:
 		var previous_best := bests.get_best(level_id)
 		var is_new_best := bests.record_attempt(level_id, echo_count)
 		_hud.show_personal_best(previous_best, is_new_best)
+		# Gold economy (Player Customization Market brief): "first clear" is
+		# read-only here (CampaignProgress.mark_completed() itself is still
+		# called later, by main.gd's _on_level_finished(), same as before --
+		# this never touches progression, only checks it) so the reward
+		# shows up ON the completion card immediately rather than after the
+		# scene transitions away.
+		var progress := CampaignProgress.load_or_default()
+		var is_first_clear := not progress.completed.has(level_id)
+		var reward: Dictionary = AppEconomy.reward_for_completion(
+			level_id, is_first_clear, not _session.had_death_this_attempt, is_new_best)
+		_hud.show_gold_reward(reward.gold_earned, reward.gold_balance)
 	level_finished.emit()
 
 func _reset_world_baseline() -> void:
 	_player.global_position = spawn_position
 	_player.velocity = Vector2.ZERO
+	# V7: moving the Player by assignment does not reliably fire Area2D
+	# body_exited, so any FlowStrip push it was under would otherwise persist
+	# into the next loop from spawn. Cleared here, centrally, rather than
+	# asking every strip to guess where the Player went.
+	if _player.has_method("clear_flow_strips"):
+		_player.clear_flow_strips()
 	for r in _resettables:
 		r.call()
 
@@ -195,6 +246,36 @@ func _spawn_player() -> void:
 	_player = PLAYER_SCENE.instantiate()
 	_player.global_position = spawn_position
 	add_child(_player)
+
+## Builds the real production 3D presentation (board/walls/Player/
+## interactables) from the 2D gameplay tree that's just been built above,
+## and hides the legacy 2D CanvasItem presentation it replaces
+## (LevelBridge3D.bind sets `visible = false` on self — CanvasItem
+## drawing only; gameplay processing/physics/signals are untouched). The
+## HUD (ui_root, added after this returns) is a CanvasLayer, which is not
+## a CanvasItem descendant of this node's visibility chain, so it is
+## unaffected and keeps showing normally.
+##
+## Skipped under the headless/dummy rendering driver (`--headless`,
+## which every automated test in tests/run_tests.gd runs under): that
+## driver has no real RenderingDevice, and building the 3D scene
+## (shadow-casting DirectionalLight3D, mesh commits, a live Camera3D)
+## against it doesn't error — it silently stalls waiting on GPU resources
+## that never materialize, hanging the entire test run. Real play (and
+## dev_tools' capture scripts, which explicitly require running WITHOUT
+## --headless — see hero_screen_capture.gd) always has a real driver, so
+## this only ever short-circuits automated tests, never a player session.
+func _activate_production_3d() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_bridge3d = LevelBridge3D.new()
+	add_child(_bridge3d)
+	_bridge3d.bind(self)
+	StudioLighting3D.build(_bridge3d)
+	var arena_size: Vector2 = _bridge3d.get_shell_size()
+	var cam := CameraRig3D.build(get_viewport_rect().size, arena_size)
+	_bridge3d.add_child(cam)
+	CameraRig3D.place(cam, Geo3DUtils.size_to_3d(arena_size).y)
 
 ## V6 systemic reconstruction (Phase 15/16 "world occupancy" and
 ## "negative space composed, not accidental"): previously there was no
@@ -210,17 +291,38 @@ func _spawn_player() -> void:
 ## top wall crowding directly under the HUD text once actually verified
 ## against a real screenshot (a v3_l12-scale board), not just the
 ## smaller canonical scene.
-func _frame_camera(bounds: Rect2, margin: float = 56.0, top_margin: float = 130.0) -> void:
+## V10 fix: this previously used `zoom = max(target/viewport)`, which is
+## the correct CONTAIN-fit formula IF Camera2D.zoom worked as documented
+## (values >1 zoom out). Empirically verified against this project's
+## actual runtime (canvas_items stretch + aspect expand) that screen
+## pixels-per-world-unit scales WITH zoom here, not 1/zoom — confirmed by
+## setting zoom=1 and measuring the board's exact known world width
+## (724px) against its measured screen width (~735px, a match), then
+## comparing the OLD formula's zoom_ratio against a shrunk small level's
+## measured screen size (predicted match only under `screen = world *
+## zoom`, off by 2.3x under the documented inverse). That inversion is
+## the root cause of two previously-unexplained bugs: small levels (L1)
+## rendering tiny/floating, and large levels (v3_l12) overflowing the
+## viewport — both are the same bug, just on opposite sides of zoom=1.
+## Fixed by using `zoom = min(viewport/target)` (a real contain fit under
+## the confirmed direct relationship) instead of `max(target/viewport)`.
+## V17: margin/top_margin were 84/150 — for a board whose own aspect is
+## wider than the viewport's (the common case), the width fit governs and
+## the board rendered nearly edge-to-edge (~96% of screen width). The
+## reference composition explicitly wants the board as a contained object
+## with generous ivory whitespace around it (~72-74% of screen width) —
+## widened here so the same CONTAIN-fit math leaves that margin instead.
+func _frame_camera(bounds: Rect2, margin: float = 160.0, top_margin: float = 175.0) -> void:
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var target_size := bounds.size + Vector2(margin * 2.0, top_margin + margin)
-	var zoom_ratio := maxf(target_size.x / viewport_size.x, target_size.y / viewport_size.y)
+	var zoom_ratio := minf(viewport_size.x / target_size.x, viewport_size.y / target_size.y)
 	zoom_ratio = maxf(zoom_ratio, 0.001)
-	# Bias the camera center downward by half the extra top margin (in
-	# WORLD units, i.e. scaled by zoom) so that margin actually lands at
-	# the top of the frame instead of splitting evenly top/bottom.
-	var extra_top_world := (top_margin - margin) * 0.5 * zoom_ratio
+	# Bias the camera center downward by half the extra top margin — a
+	# WORLD-unit offset, so divide the desired screen-space bias by the
+	# confirmed screen-per-world scale (zoom) rather than multiplying.
+	var extra_top_world := (top_margin - margin) * 0.5 / zoom_ratio
 	var camera := Camera2D.new()
 	camera.zoom = Vector2.ONE * zoom_ratio
 	camera.position = bounds.get_center() + Vector2(0, extra_top_world)
@@ -228,7 +330,7 @@ func _frame_camera(bounds: Rect2, margin: float = 56.0, top_margin: float = 130.
 	add_child(camera)
 	camera.make_current()
 
-func _add_wall(rect: Rect2) -> StaticBody2D:
+func _add_wall(rect: Rect2, flush_left: bool = false, flush_right: bool = false) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = 1 # World
 	body.collision_mask = 0
@@ -247,6 +349,8 @@ func _add_wall(rect: Rect2) -> StaticBody2D:
 	var visual := Node2D.new()
 	visual.set_script(preload("res://presentation/wall_visual.gd"))
 	visual.rect_size = rect.size
+	visual.flush_left = flush_left
+	visual.flush_right = flush_right
 	body.add_child(visual)
 	return body
 
@@ -275,6 +379,7 @@ func _add_room_walls(room_rect: Rect2) -> void:
 	_add_wall(Rect2(r.position.x - WALL_THICKNESS, r.position.y, WALL_THICKNESS, r.size.y)) # left
 	_add_wall(Rect2(r.end.x, r.position.y, WALL_THICKNESS, r.size.y)) # right
 	_add_board_frame(r)
+	_add_floor_grooves(r) # after board_frame — its floor cutout repaints the whole inner rect and would otherwise erase these.
 
 ## V6 pass 2: a single rounded, soft-shadowed frame drawn on top of the
 ## four flat wall rectangles above — purely visual (no collision, no
@@ -287,3 +392,9 @@ func _add_board_frame(room_rect: Rect2) -> void:
 	frame.inner_rect = room_rect
 	frame.thickness = WALL_THICKNESS
 	add_child(frame)
+
+func _add_floor_grooves(room_rect: Rect2) -> void:
+	var grooves := Node2D.new()
+	grooves.set_script(preload("res://presentation/floor_grooves.gd"))
+	grooves.room_rect = room_rect
+	add_child(grooves)

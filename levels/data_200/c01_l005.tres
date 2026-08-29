@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+
+[sub_resource type="Resource" id="Div_0"]
+script = ExtResource("2")
+y = 1050
+gap_width = 200
+gap_center_x_offset = 0
+
+[sub_resource type="Resource" id="Tog_0"]
+script = ExtResource("3")
+position = Vector2(230, 560)
+controls_door_indices = Array[int]([0])
+requires_before = Array[int]([])
+persistent = false
+
+[sub_resource type="Resource" id="Tog_1"]
+script = ExtResource("3")
+position = Vector2(850, 560)
+controls_door_indices = Array[int]([0])
+requires_before = Array[int]([])
+persistent = false
+
+[resource]
+script = ExtResource("1")
+id = &"c01_l005"
+loop_duration_ticks = 720
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Div_0")])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([SubResource("Tog_0"), SubResource("Tog_1")])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 400)
+exit_position = Vector2(540, 1650)
+exit_requires_loop = false
+echo_par = -1
+reasoning_difficulty = 2
+execution_difficulty = 1
+temporal_depth = 1
+loop_control_relevant = false

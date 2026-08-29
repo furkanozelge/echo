@@ -27,7 +27,7 @@ signal deactivated
 @export var radius: float = 44.0
 @export var tolerance_ticks: int = 90 # 1.5s @ 60 ticks/s — forgiving, never frame-perfect.
 
-const RESOLVE_COLOR := Color(0.247, 0.478, 0.361) # DESIGN.md success family — a resolved composition, same language as Exit.
+const RESOLVE_COLOR := Palette.SUCCESS # a resolved composition, same language as Exit.
 const HALO_COLOR := Color(0.541, 0.506, 0.443)
 const RESOLVE_DURATION := 0.3
 const RELEASE_DURATION := 0.25
@@ -121,6 +121,8 @@ func force_reset() -> void:
 		deactivated.emit()
 
 func _draw() -> void:
+	draw_circle(Vector2.ZERO, radius * 0.95, Palette.SURFACE.darkened(0.05))
+	draw_arc(Vector2.ZERO, radius * 0.95, 0.0, TAU, 28, Color(0, 0, 0, 0.1), 1.5)
 	if _resolve_progress > 0.001:
 		_draw_resolved()
 	_draw_half(Vector2(-radius * 0.5, 0), true, _player_arrived_tick >= 0, _player_wait_t)

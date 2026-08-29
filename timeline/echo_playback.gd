@@ -9,6 +9,7 @@ extends Area2D
 @onready var _final_marker: Node2D = $FinalMarker
 
 var _frames: PackedVector2Array = PackedVector2Array()
+var _current_tick: int = 0 # the frame index being replayed, for travel_direction().
 
 ## was_manual (V4.3 Phase 18): the final-position marker is only genuinely
 ## useful when the recording was cut short by End Loop — a full-duration
@@ -39,6 +40,7 @@ func clear_recording() -> void:
 ## Golden rule: for a known recording, every playback tick returns exactly
 ## the stored frame — this is the only place Echo position is written.
 func set_tick(tick: int) -> void:
+	_current_tick = tick
 	if _frames.is_empty():
 		return
 	var idx: int = clampi(tick, 0, _frames.size() - 1)
@@ -52,3 +54,13 @@ func set_tick(tick: int) -> void:
 
 func frame_count() -> int:
 	return _frames.size()
+
+## Which way this Echo is travelling on the frame it is currently replaying.
+## An Echo has no velocity of its own — it is replayed positions — so any
+## mechanic that needs its heading (V7 Direction Sensor) reads it from the
+## recording itself. Returns ZERO on the first frame or an empty recording.
+func travel_direction() -> Vector2:
+	if _frames.size() < 2:
+		return Vector2.ZERO
+	var idx: int = clampi(_current_tick, 1, _frames.size() - 1)
+	return _frames[idx] - _frames[idx - 1]

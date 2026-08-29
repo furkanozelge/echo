@@ -21,10 +21,10 @@ extends StaticBody2D
 ## value so a closed Door recedes into the structure; EDGE_COLOR (the
 ## brighter interactive accent) now carries the ENTIRE "this is special"
 ## signal on its own, as a thin line, rather than filling the whole panel.
-const CLOSED_COLOR := Color(0.235, 0.196, 0.145) # near-wall ink, warmed slightly — architecture, not a mechanic.
-const EDGE_COLOR := Color(0.851, 0.557, 0.298) # DESIGN.md interactive accent #D98E4C.
-const SOCKET_COLOR := Color(0.157, 0.137, 0.114, 0.35) # V5: faint ink notch at the resting socket — "this panel goes IN somewhere," not just fades away.
-const SLOT_FILLED_COLOR := Color(0.851, 0.557, 0.298) # matches EDGE_COLOR.
+const CLOSED_COLOR := Palette.WALL_TOP_FACE # V9: lighter than the full-mass divider bars flanking it — reads as a precise mechanism set INTO the architecture, not another equally-heavy wall segment.
+const EDGE_COLOR := Palette.INTERACTIVE # warm bronze — the ONLY accent, kept to small mechanical contact points.
+const SOCKET_COLOR := Color(0.0, 0.0, 0.0, 0.22) # faint ink notch at the resting socket — "this panel goes IN somewhere," not just fades away.
+const SLOT_FILLED_COLOR := Palette.INTERACTIVE # matches EDGE_COLOR.
 const SLOT_EMPTY_COLOR := Color(0.541, 0.506, 0.443) # muted text family, same language as PressurePlate's inactive ring.
 const SLIDE_DURATION := 0.2 # DESIGN.md motion: short and deliberate.
 
@@ -84,44 +84,119 @@ func _apply_state() -> void:
 		_open_amount = 1.0 if is_open else 0.0
 	queue_redraw()
 
+## V8: the door bridge visually reads as a lighter MECHANISM set into the
+## structural wall, not another wall segment — its drawn height is a
+## fraction of `size.y` (the actual collision/gap height, untouched) so
+## it reads as thinner than the massive walls flanking it (spec: "Door
+## should be thinner than structural wall").
+## V10: a much smaller mechanism, not a thinner wall bar — the shutter is
+## now a small fraction of the gap height, sitting inside a visibly wider
+## pale recessed channel (same FLOOR_LIP family the board uses for its
+## own inner threshold), so the passage itself reads as a carved socket
+## with a small precise part inside it.
+## V18 (direct target-image comparison): reduced further — the shutter
+## must read as a fine inserted mechanism, not a visible mini-wall.
+const VISUAL_HEIGHT_RATIO := 0.26
+const CHANNEL_HEIGHT_RATIO := 0.85
+
 func _draw() -> void:
 	var half := size / 2.0
 	var panel_w := half.x
 	var socket_reach := panel_w + 16.0
 	var slide := _open_amount * socket_reach # panels retract into the flanking walls.
+	var visual_half_y := half.y * VISUAL_HEIGHT_RATIO
+	var channel_half_y := half.y * CHANNEL_HEIGHT_RATIO
 
-	# V5: a faint notch at the socket the panel retracts into — "this
-	# panel goes somewhere," architecture rather than a fade-to-nothing.
-	draw_rect(Rect2(Vector2(-half.x - socket_reach, -half.y * 0.3), Vector2(6.0, size.y * 0.6)), SOCKET_COLOR)
-	draw_rect(Rect2(Vector2(half.x + socket_reach - 6.0, -half.y * 0.3), Vector2(6.0, size.y * 0.6)), SOCKET_COLOR)
+	# The recessed passage socket itself — pale, same family as the
+	# board's inner lip — spans the full gap regardless of open state.
+	var channel := StyleBoxFlat.new()
+	channel.bg_color = Palette.FLOOR_LIP
+	channel.set_corner_radius_all(4)
+	channel.anti_aliasing = true
+	draw_style_box(channel, Rect2(Vector2(-half.x - socket_reach, -channel_half_y), Vector2((half.x + socket_reach) * 2.0, channel_half_y * 2.0)))
+	var channel_seam := StyleBoxFlat.new()
+	channel_seam.bg_color = Color(0, 0, 0, 0)
+	channel_seam.set_corner_radius_all(4)
+	channel_seam.set_border_width_all(1)
+	channel_seam.border_color = Color(0, 0, 0, 0.06)
+	channel_seam.anti_aliasing = true
+	draw_style_box(channel_seam, Rect2(Vector2(-half.x - socket_reach, -channel_half_y), Vector2((half.x + socket_reach) * 2.0, channel_half_y * 2.0)))
 
-	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, size.y))
-	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, size.y))
-	_draw_condition_marks(half)
-	_draw_frame_caps(half, socket_reach)
+	_draw_panel(Vector2(-half.x - slide, -visual_half_y), Vector2(panel_w, visual_half_y * 2.0))
+	_draw_panel(Vector2(slide, -visual_half_y), Vector2(panel_w, visual_half_y * 2.0))
+	_draw_condition_marks(Vector2(half.x, visual_half_y))
+	_draw_terminals(visual_half_y)
+	_draw_wall_terminals(channel_half_y, socket_reach)
+	_draw_engraving(socket_reach)
 
-## V6 pass 2: small fixed gold caps at the door's outer frame edges —
-## a nod to the reference's gold-tipped bar-in-bezel treatment, kept as a
-## tiny fixed architectural detail (not tied to the slide animation) so
-## it never competes with the panel motion itself.
-const CAP_SIZE := Vector2(6.0, 10.0)
-
-func _draw_frame_caps(half: Vector2, socket_reach: float) -> void:
-	var alpha := 1.0 - _open_amount * 0.6
+## V17 (direct target-image comparison): the bridge between the two wall
+## terminals was bare — the reference shows a fine bronze engraved
+## texture running the full width of the mechanism, not just two dots at
+## the shutter's leading edges. A thin dashed bronze line reads as
+## precision machining without becoming a bold decorative motif.
+func _draw_engraving(socket_reach: float) -> void:
+	var alpha := (1.0 - _open_amount) * 0.16
+	if alpha <= 0.01:
+		return
+	var span := size.x / 2.0 + socket_reach - 8.0
 	var c := Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, alpha)
-	var left_x := -half.x - socket_reach
-	var right_x := half.x + socket_reach - CAP_SIZE.x
-	draw_rect(Rect2(Vector2(left_x, -CAP_SIZE.y / 2.0), CAP_SIZE), c)
-	draw_rect(Rect2(Vector2(right_x, -CAP_SIZE.y / 2.0), CAP_SIZE), c)
+	var dash_w := 3.0
+	var gap_w := 3.0
+	var x := -span
+	while x < span:
+		draw_line(Vector2(x, 0.0), Vector2(minf(x + dash_w, span), 0.0), c, 1.0)
+		x += dash_w + gap_w
+
+## V17: narrow bronze terminals right where the channel meets the flanking
+## wall mass on each side — the reference's Door reads as GRAPHITE ->
+## bronze terminal -> light shutter -> bronze terminal -> GRAPHITE, and
+## the only bronze previously present was at the shutter's own leading
+## edges (_draw_terminals), nowhere near the wall seam itself.
+func _draw_wall_terminals(channel_half_y: float, socket_reach: float) -> void:
+	# V17 (direct target-image comparison): thin rectangular marks read as
+	# tick marks, not fittings — the reference's terminals are small
+	# rounded bronze capsules. Widened and fully rounded.
+	var w := 5.0
+	var h := channel_half_y * 1.1
+	for side: float in [-1.0, 1.0]:
+		var x: float = side * (size.x / 2.0 + socket_reach - w * 0.5)
+		var box := StyleBoxFlat.new()
+		# V18 (direct target-image comparison): dimmed slightly — the Plate
+		# should own the strongest bronze punctuation, the Door's own bronze
+		# is a quieter mechanical detail by comparison.
+		box.bg_color = Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, 0.75)
+		box.set_corner_radius_all(int(w * 0.5))
+		box.anti_aliasing = true
+		draw_style_box(box, Rect2(Vector2(x - w * 0.5, -h * 0.5), Vector2(w, h)))
+
+## V10: small bronze mechanical contact points at the two leading edges
+## of the shutter (where the panels meet at the gap's center when
+## closed) instead of caps at the outer socket ends — reads as "the
+## mechanism's own contacts," not decorative end-trim.
+func _draw_terminals(visual_half_y: float) -> void:
+	var alpha := 1.0 - _open_amount
+	if alpha <= 0.01:
+		return
+	var r := 3.0
+	var c := Color(EDGE_COLOR.r, EDGE_COLOR.g, EDGE_COLOR.b, alpha)
+	draw_circle(Vector2(-6.0, 0.0), r, c)
+	draw_circle(Vector2(6.0, 0.0), r, c)
 
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
-	draw_rect(Rect2(top_left, panel_size), CLOSED_COLOR)
+	# V11: a rounded machined slab instead of a flat sliver — the panel
+	# still reads as "line" at VISUAL_HEIGHT_RATIO's thinness unless its
+	# own corners read as manufactured, not a raw rect edge.
+	var box := StyleBoxFlat.new()
+	box.bg_color = CLOSED_COLOR
+	box.set_corner_radius_all(int(panel_size.y * 0.4))
+	box.anti_aliasing = true
+	draw_style_box(box, Rect2(top_left, panel_size))
 	# Lit top edge — same shared light system every wall/token now uses,
 	# so a Door panel reads as the SAME material as the architecture that
 	# holds it, not a separately-lit "mechanic sticker."
-	draw_rect(Rect2(top_left, Vector2(panel_size.x, 2.5)), Color(1.0, 1.0, 1.0, VisualMetrics.ELEVATION_STRUCTURE_HIGHLIGHT_ALPHA))
+	draw_rect(Rect2(top_left + Vector2(panel_size.y * 0.3, 0), Vector2(panel_size.x - panel_size.y * 0.6, 2.5)), Color(1.0, 1.0, 1.0, VisualMetrics.ELEVATION_STRUCTURE_HIGHLIGHT_ALPHA))
 	# Thin leading edge — the face the Player actually approaches — reads
 	# as a real gate without a glowing edge treatment.
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x

@@ -1,0 +1,396 @@
+"""Authoring vocabulary for the 200-level campaign.
+
+A level is authored as a `Level(...)` value in dev_tools/campaign_200/chapters/*.py:
+curated geometry + mechanics + the DESIGN RECORD (insight/plan/aha/why) + an
+intended solution route. build.py turns each one into the two files the game
+actually loads (levels/data_200/<id>.tres and levels/scenes_200/<id>.tscn),
+plus the campaign registry, the manifest, and the solver's route table.
+
+Nothing here is procedural generation: every Level is hand-written. This module
+only removes the .tres boilerplate so the authoring file stays readable as
+DESIGN, and so a geometry mistake is a Python error rather than a silent
+malformed resource.
+
+COORDINATE SYSTEM (authoritative 2D, portrait 1080x1920)
+  Default arena   Rect2(90, 300, 900, 1500) -> x 90..990, y 300..1800
+  Arena center x  540
+  Wall thickness  28 (LevelRunner.WALL_THICKNESS - collision, not visual)
+  Player radius   32 (collision) - a gap below ~76 is not reliably passable
+  Move speed      420 px/s at 60 ticks/s = 7 px/tick
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+# --- Board constants, mirrored from the engine ------------------------------
+
+WALL = 28.0
+PLAYER_R = 32.0
+SPEED_PX_PER_TICK = 7.0
+
+ARENA = (90.0, 300.0, 900.0, 1500.0)
+CX = 540.0  # arena centre x for the default arena
+
+# Gap widths that read clearly on a phone and pass reliably at r=32.
+GAP_WIDE = 260.0
+GAP_NORMAL = 200.0
+GAP_TIGHT = 150.0
+
+# Actor filters, matching PressurePlate.ActorFilter / TimedSensorGate.ActorFilter.
+ANY = 0
+PLAYER_ONLY = 1
+ECHO_ONLY = 2
+
+# Door logic, matching LevelDefinition.door_logic.
+AND = 0
+OR = 1
+
+
+def ticks(seconds: float) -> int:
+    """Authoring in seconds; the engine is authoritative in ticks at 60/s."""
+    return int(round(seconds * 60.0))
+
+
+def travel_ticks(a, b, slack: float = 1.35) -> int:
+    """Ticks for a player to walk a->b, with slack for turning/arrival settle.
+
+    Used to size loop durations and timed windows off real geometry instead of
+    guessed numbers, so a level is fair by construction rather than by tuning.
+    """
+    d = math.dist(a, b)
+    return int(math.ceil(d / SPEED_PX_PER_TICK * slack))
+
+
+def path_ticks(points, slack: float = 1.35) -> int:
+    total = 0.0
+    for a, b in zip(points, points[1:]):
+        total += math.dist(a, b)
+    return int(math.ceil(total / SPEED_PX_PER_TICK * slack))
+
+
+# --- Mechanic values --------------------------------------------------------
+# Each is a thin typed record mirroring one levels/data/level_*_def.gd resource.
+# `kind` names the .tres sub-resource script; `fields` are emitted verbatim.
+
+
+@dataclass(frozen=True)
+class Divider:
+    """Interior wall spanning the arena with a Door filling its gap."""
+    y: float
+    gap_width: float = GAP_NORMAL
+    gap_offset: float = 0.0  # shifts the gap off arena centre
+
+
+@dataclass(frozen=True)
+class Plate:
+    """Held pressure plate. Opens its doors only while an actor stands on it."""
+    pos: tuple
+    doors: tuple = ()
+    actor: int = ANY
+    radius: float = -1.0
+
+
+@dataclass(frozen=True)
+class Toggle:
+    """Latching switch. Stays flipped until the loop boundary resets it."""
+    pos: tuple
+    doors: tuple = ()
+    after: tuple = ()  # indices of toggles that must already be active (ORDER)
+    persistent: bool = False
+
+
+@dataclass(frozen=True)
+class Laser:
+    """Static periodic beam across the arena. Lethal during its fire phase."""
+    pos: tuple
+    length: float = -1.0
+    cycle: int = -1
+    safe: int = -1
+    warning: int = -1
+
+
+@dataclass(frozen=True)
+class MovingLaser:
+    pos: tuple
+    travel: tuple = (300.0, 0.0)
+    period: int = 240
+    radius: float = 22.0
+
+
+@dataclass(frozen=True)
+class Window:
+    """Pad + gate. Touching the pad opens the gate for `window` ticks."""
+    pos: tuple
+    pad: tuple = (-160.0, 0.0)
+    size: tuple = (200.0, 40.0)
+    window: int = 240
+
+
+@dataclass(frozen=True)
+class Sensor:
+    """Tripwire + gate. Crossing the sensor opens the gate after `delay`."""
+    pos: tuple
+    sensor: tuple = (-160.0, 0.0)
+    size: tuple = (200.0, 28.0)
+    delay: int = 120
+    open: int = 180
+    actor: int = ANY
+    direction: tuple = (0.0, 0.0)  # NEW: (0,0) = any crossing; else required travel dir
+
+
+@dataclass(frozen=True)
+class OneWay:
+    pos: tuple
+    size: tuple = (200.0, 28.0)
+    dir: tuple = (0.0, 1.0)
+
+
+@dataclass(frozen=True)
+class Rotor:
+    pos: tuple
+    arm_length: float = 220.0
+    arm_width: float = 20.0
+    arms: int = 1
+    period: int = 360
+
+
+@dataclass(frozen=True)
+class CyclingWall:
+    pos: tuple
+    size: tuple = (200.0, 40.0)
+    cycle: int = 240
+    open: int = 120
+    phase: int = 0
+
+
+@dataclass(frozen=True)
+class MovingObstacle:
+    pos: tuple
+    travel: tuple = (220.0, 0.0)
+    period: int = 300
+    size: tuple = (80.0, 80.0)
+
+
+@dataclass(frozen=True)
+class Anchor:
+    """Echo Anchor: active when a committed Echo's FINAL frame lands inside it."""
+    pos: tuple
+    doors: tuple = ()
+    radius: float = -1.0
+
+
+@dataclass(frozen=True)
+class Inverter:
+    """NOT gate over one plate."""
+    pos: tuple
+    plate: int = 0
+    doors: tuple = ()
+
+
+@dataclass(frozen=True)
+class SyncNode:
+    """Player and an Echo must arrive within `tolerance` ticks of each other."""
+    pos: tuple
+    doors: tuple = ()
+    radius: float = -1.0
+    tolerance: int = -1
+
+
+@dataclass(frozen=True)
+class Router:
+    """Live switch: routes one source's signal to branch A or branch B."""
+    pos: tuple
+    plate: int = 0
+    sensor: int = -1
+    a: tuple = ()
+    b: tuple = ()
+    radius: float = -1.0
+
+
+# --- New V7 mechanics -------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Relay:
+    """Signal transformer: reads source(s), drives door(s) through one rule.
+
+    mode:
+      "delay"  output follows the source, `param` ticks later
+      "pulse"  source's rising edge emits a `param`-tick output pulse
+      "xor"    output active while exactly one of two sources is active
+      "count"  output latches once the source has pulsed `param` times
+      "latch"  output latches on the source's rising edge; `reset` clears it
+
+    Sources are addressed as strings: "plate:0", "toggle:1", "sensor:0",
+    "beacon:0", "relay:2", "resonance:0", "zone:0", "anchor:0", "sync:0".
+    """
+    pos: tuple
+    mode: str
+    sources: tuple = ()
+    doors: tuple = ()
+    param: int = 60
+    reset: str = ""
+
+
+@dataclass(frozen=True)
+class Beacon:
+    """Free-running periodic pulse. The level's public metronome."""
+    pos: tuple
+    period: int = 240
+    pulse: int = 60
+    phase: int = 0
+    doors: tuple = ()
+
+
+@dataclass(frozen=True)
+class Resonance:
+    """Needs `required` actors inside it AT THE SAME TIME (Player counts as one)."""
+    pos: tuple
+    doors: tuple = ()
+    required: int = 2
+    radius: float = -1.0
+
+
+@dataclass(frozen=True)
+class Conveyor:
+    """Deterministic directional push applied to the live Player inside it."""
+    pos: tuple
+    size: tuple = (200.0, 200.0)
+    dir: tuple = (1.0, 0.0)
+    strength: float = 210.0
+
+
+@dataclass(frozen=True)
+class Teleport:
+    """One-directional pad pair: entering `pos` moves the Player to `target`."""
+    pos: tuple
+    target: tuple = (0.0, 0.0)
+    radius: float = 46.0
+    cooldown: int = 45
+
+
+# --- Solution route steps ---------------------------------------------------
+# The intended solution, authored with the level, executed verbatim by the
+# headless verifier against the real engine. This is what makes "200/200
+# deterministic" a real claim rather than a spreadsheet cell.
+
+
+def go(x, y, budget=260):
+    """Walk to (x, y). Fails the level if not reached within `budget` ticks."""
+    return {"op": "go", "to": [float(x), float(y)], "budget": int(budget)}
+
+
+def hold(n):
+    """Stand still for n ticks (holding a plate, or waiting out a phase)."""
+    return {"op": "hold", "ticks": int(n)}
+
+
+def wait(cond, budget=600):
+    """Stand still until `cond` is true. See verify_campaign_200.gd for the
+    condition vocabulary: "door_open:0", "gate_open:0", "safe:0", ..."""
+    return {"op": "wait", "cond": cond, "budget": int(budget)}
+
+
+def commit():
+    """End the loop now (manual commit), turning this run into an Echo."""
+    return {"op": "commit"}
+
+
+def loop_end(budget=900):
+    """Let the loop clock run out, committing the Echo automatically."""
+    return {"op": "loop_end", "budget": int(budget)}
+
+
+# --- The level itself -------------------------------------------------------
+
+
+@dataclass
+class Level:
+    """One curated campaign level: geometry, mechanics, design record, route."""
+
+    id: str
+    index: int          # 1..200, position in the campaign
+    chapter: int        # 1..10
+    title: str          # internal name, never shown to players
+
+    # --- design record (section 3 of the mission brief) ---
+    insight: str = ""
+    plan: str = ""
+    execution: str = ""
+    echo_role: str = ""
+    failure: str = ""
+    aha: str = ""
+    why: str = ""
+
+    # --- board ---
+    arena: tuple = ARENA
+    walls: tuple = ()            # extra Rect2 obstacles: (x, y, w, h)
+    dividers: tuple = ()
+    door_logic: tuple = ()
+    spawn: tuple = (540.0, 420.0)
+    exit: tuple = (540.0, 1620.0)
+    exit_requires_loop: bool = False
+    loop_ticks: int = 480
+
+    # --- mechanics ---
+    plates: tuple = ()
+    toggles: tuple = ()
+    lasers: tuple = ()
+    moving_lasers: tuple = ()
+    windows: tuple = ()
+    sensors: tuple = ()
+    one_ways: tuple = ()
+    rotors: tuple = ()
+    cycling_walls: tuple = ()
+    moving_obstacles: tuple = ()
+    anchors: tuple = ()
+    inverters: tuple = ()
+    sync_nodes: tuple = ()
+    routers: tuple = ()
+    relays: tuple = ()
+    beacons: tuple = ()
+    resonances: tuple = ()
+    conveyors: tuple = ()
+    teleports: tuple = ()
+
+    # --- metadata ---
+    target_loops: int = 1
+    reasoning: int = 1           # 1-5, dev-only
+    execution_difficulty: int = 1
+    temporal_depth: int = 1
+    echo_par: int = -1
+    loop_control_relevant: bool = True
+
+    # --- verification ---
+    route: tuple = ()            # the intended solution, executed by the solver
+
+    def primary_mechanics(self) -> list:
+        """Mechanic families actually present, for the manifest and drought audit."""
+        out = []
+        for name, value in (
+            ("Door", self.dividers), ("Plate", self.plates), ("Toggle", self.toggles),
+            ("TimedLaser", self.lasers), ("MovingLaser", self.moving_lasers),
+            ("TimedWindow", self.windows), ("Sensor", self.sensors),
+            ("OneWay", self.one_ways), ("RotatingHazard", self.rotors),
+            ("CyclingWall", self.cycling_walls), ("MovingObstacle", self.moving_obstacles),
+            ("EchoAnchor", self.anchors), ("SignalInverter", self.inverters),
+            ("SyncNode", self.sync_nodes), ("TemporalRouter", self.routers),
+            ("Beacon", self.beacons), ("ResonancePlate", self.resonances),
+            ("Conveyor", self.conveyors), ("Teleport", self.teleports),
+        ):
+            if value:
+                out.append(name)
+        for r in self.relays:
+            out.append({"delay": "DelayRelay", "pulse": "PulseRelay", "xor": "XorGate",
+                        "count": "CounterNode", "latch": "MemoryLatch"}[r.mode])
+        for s in self.sensors:
+            if tuple(s.direction) != (0.0, 0.0):
+                out.append("DirectionSensor")
+                break
+        return sorted(set(out))
+
+    def echo_required(self) -> bool:
+        """True when the level cannot be solved without committing a loop."""
+        return any(step["op"] in ("commit", "loop_end") for step in self.route)

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://interactions/teleport_pad.gd" id="1_tele"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tele"]
+radius = 46.0
+
+[node name="TeleportPad" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+z_index = 1
+script = ExtResource("1_tele")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_tele")

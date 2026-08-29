@@ -18,7 +18,7 @@ signal deactivated
 
 @export var radius: float = 32.0
 
-const ACCENT_COLOR := Color(0.196, 0.42, 0.63) # DESIGN.md toggle accent — cobalt.
+const ACCENT_COLOR := Palette.INTERACTIVE # V10: consolidated onto the one mechanical accent (bronze) — no separate cobalt family.
 const INACTIVE_RING_COLOR := Color(0.541, 0.506, 0.443)
 const FLIP_DURATION := 0.18
 
@@ -35,6 +35,16 @@ var _pin_amount: float = 0.0 # V5 Part I: 0 retracted, 1 blocking — see set_lo
 func _ready() -> void:
 	body_entered.connect(_on_entered)
 	area_entered.connect(_on_entered)
+
+## V11 fix: without this, the flip tween's changing `_flip_progress` never
+## triggered a redraw — CanvasItem only repaints when queue_redraw() is
+## called, and nothing here called it after the initial draw. The switch
+## silently never visually flipped during real gameplay (state was
+## correct, the animation just never rendered) — found via a direct
+## state-capture harness, not visible in any prior screenshot because
+## every earlier capture happened to redraw for an unrelated reason.
+func _process(_delta: float) -> void:
+	queue_redraw()
 
 func _on_entered(who: Node) -> void:
 	if is_active or locked:
@@ -76,18 +86,49 @@ func _play_flip(target: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "_flip_progress", target, FLIP_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+## V18 (production rollout, direct target-image comparison): "circle +
+## rotating line" read as a UI symbol, not an installed mechanism — the
+## same failure the reference calls out by name. Rebuilt as a small
+## rotary latch: a chamfered graphite rim around a pale recess (matching
+## the Plate's own bay-material language), a tapered bronze lever/needle
+## instead of a flat line, and a bronze pivot cap instead of a plain dot.
 func _draw() -> void:
-	# A short bar that rotates from horizontal (off) to vertical (on) —
-	# the FLIP verb: silhouette itself communicates state, not color alone.
+	_draw_housing()
 	var angle := lerpf(0.0, PI / 2.0, _flip_progress)
-	var half_len := radius * 0.85
 	var dir := Vector2(cos(angle), sin(angle))
-	var color := Color(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 1.0) if is_active else INACTIVE_RING_COLOR
-	draw_line(-dir * half_len, dir * half_len, color, 6.0, true)
-	draw_circle(Vector2.ZERO, 5.0, color)
-	# Faint base ring, always present, so the switch reads as an object
-	# even before it's ever touched.
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(INACTIVE_RING_COLOR.r, INACTIVE_RING_COLOR.g, INACTIVE_RING_COLOR.b, 0.35), 1.5)
+	var color := ACCENT_COLOR if is_active else INACTIVE_RING_COLOR.lerp(ACCENT_COLOR, 0.15)
+	_draw_lever(dir, color)
+	var pivot_r := radius * 0.16
+	draw_circle(Vector2.ZERO, pivot_r, color.darkened(0.15))
+	draw_circle(Vector2.ZERO, pivot_r * 0.55, color.lightened(0.2))
+
+## A tapered polygon lever (wide at the pivot, narrow at the tip) instead
+## of a uniform-width line — reads as a physical part, not a stroke.
+func _draw_lever(dir: Vector2, color: Color) -> void:
+	var len := radius * 0.82
+	var base_w := radius * 0.16
+	var tip_w := radius * 0.05
+	var perp := dir.orthogonal()
+	var base := dir * (radius * 0.18)
+	var tip := dir * len
+	var pts := PackedVector2Array([
+		base + perp * base_w, tip + perp * tip_w, tip - perp * tip_w, base - perp * base_w,
+		-base - perp * base_w, -tip - perp * tip_w, -tip + perp * tip_w, -base + perp * base_w,
+	])
+	draw_colored_polygon(pts, color)
+
+## V10: a small recessed floor housing (same pale-recess/dark-seam
+## language as PressurePlate's) so a Toggle reads as a device set into
+## the room, not a line drawing floating on bare floor.
+## V18: added a chamfered graphite rim (dark outer, thin light inner
+## edge) — the same wall-plane material every other mechanism now shares
+## — instead of a bare pale disc with a hairline stroke.
+func _draw_housing() -> void:
+	var r := radius * 1.2
+	draw_circle(Vector2.ZERO, r, Palette.WALL_SIDE_FACE)
+	draw_circle(Vector2.ZERO, r * 0.88, Palette.FLOOR_LIP)
+	draw_circle(Vector2.ZERO, r * 0.8, Palette.SURFACE.darkened(0.05))
+	draw_arc(Vector2.ZERO, r * 0.8, 0.0, TAU, 24, Color(0, 0, 0, 0.1), 1.5)
 	if _pin_amount > 0.01:
 		# A stopper positioned at the bar's "on" angle (PI/2), physically
 		# in the way of the rotation it's blocking — retracts outward

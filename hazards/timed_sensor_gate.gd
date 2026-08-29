@@ -29,11 +29,18 @@ enum ActorFilter { ANY, PLAYER_ONLY, ECHO_ONLY }
 @export var delay_ticks: int = 120 # 2s @ 60 ticks/s — long enough to plan around, not frame-perfect.
 @export var open_ticks: int = 180 # 3s — generous arrival window.
 @export var actor_filter: ActorFilter = ActorFilter.ANY
+## V7 DIRECTION SENSOR: when non-zero, the crossing only counts if the actor
+## was actually travelling roughly this way. Turns a tripwire into a
+## ONE-DIRECTION tripwire — you can walk back through it without re-arming
+## anything, and "which side did I approach from" becomes a real decision
+## instead of a detail. Zero (default) keeps the original any-crossing rule,
+## so every pre-V7 sensor behaves exactly as before.
+@export var required_direction: Vector2 = Vector2.ZERO
 
-const SENSOR_COLOR := Color(0.196, 0.42, 0.63) # cobalt — same "event" family as Toggle/Window.
+const SENSOR_COLOR := Palette.INTERACTIVE # V10: consolidated onto the one mechanical accent (bronze).
 const SENSOR_INACTIVE_COLOR := Color(0.541, 0.506, 0.443)
-const GATE_CLOSED_COLOR := Color(0.612, 0.494, 0.325)
-const GATE_EDGE_COLOR := Color(0.851, 0.557, 0.298)
+const GATE_CLOSED_COLOR := Palette.WALL_TOP_FACE # V10: matches door.gd's mechanism material.
+const GATE_EDGE_COLOR := Palette.INTERACTIVE
 const SLIDE_DURATION := 0.2
 const PULSE_DURATION := 0.5 # one-shot expanding ring on crossing — event feedback, not steady glow.
 
@@ -87,6 +94,9 @@ func _on_crossed(who: Node) -> void:
 	if actor_filter == ActorFilter.ECHO_ONLY and who is CharacterBody2D:
 		_play_rejection(&"player")
 		return
+	if required_direction != Vector2.ZERO and not _travelling_the_right_way(who):
+		_play_rejection(&"player" if who is CharacterBody2D else &"echo")
+		return
 	if _trigger_tick >= 0:
 		return # one-shot per loop.
 	_trigger_tick = _current_tick
@@ -94,6 +104,28 @@ func _on_crossed(who: Node) -> void:
 	var source: StringName = &"player" if who is CharacterBody2D else &"echo"
 	GameAudio.play(&"sensor_triggered", source)
 	triggered.emit(_trigger_tick)
+
+## Is this actor moving the way the sensor demands? Both actors are asked the
+## same question — "which way are you travelling right now?" — but they answer
+## it from their own state rather than the sensor sampling overlap history:
+## the Player from its resolved `velocity`, an Echo from the difference
+## between the frame it is replaying and the one before it. That keeps the
+## test exact at the moment of crossing, where an overlap-sampling scheme has
+## no previous sample yet for an actor that has only just entered.
+##
+## The threshold is a generous dot product, not an exact heading, so brushing
+## the line at a slight angle still counts. Nothing here is frame-perfect.
+const DIRECTION_DOT_MIN := 0.35
+
+func _travelling_the_right_way(who: Node) -> bool:
+	var travel := Vector2.ZERO
+	if who is CharacterBody2D:
+		travel = who.velocity
+	elif who.has_method("travel_direction"):
+		travel = who.travel_direction()
+	if travel.length() < 0.5:
+		return false
+	return travel.normalized().dot(required_direction.normalized()) >= DIRECTION_DOT_MIN
 
 ## Driven once per physics tick by LevelRunner, exactly like TimedWindowGate.
 func set_tick(tick: int) -> void:
@@ -137,10 +169,14 @@ func _draw_gate() -> void:
 	_draw_panel(Vector2(-half.x - slide, -half.y), Vector2(panel_w, gate_size.y))
 	_draw_panel(Vector2(slide, -half.y), Vector2(panel_w, gate_size.y))
 
+## V18 (production rollout): matches Door/CyclingWall's chamfered plane
+## instead of a flat GATE_CLOSED_COLOR fill.
 func _draw_panel(top_left: Vector2, panel_size: Vector2) -> void:
 	if panel_size.x <= 0.5:
 		return
-	draw_rect(Rect2(top_left, panel_size), GATE_CLOSED_COLOR)
+	var outer := Rect2(top_left, panel_size)
+	var side_w := clampf(panel_size.y * 0.5, 3.0, 12.0)
+	Bevel.draw_rect_plane(self, outer, panel_size.y * 0.2, side_w, panel_size.y * 0.12, Palette.WALL_SIDE_FACE, Palette.WALL_TOP_FACE, 4)
 	var leading_x := top_left.x if top_left.x < 0.0 else top_left.x + panel_size.x
 	draw_line(Vector2(leading_x, top_left.y), Vector2(leading_x, top_left.y + panel_size.y), GATE_EDGE_COLOR, 2.0)
 
@@ -157,15 +193,40 @@ func _draw_sensor() -> void:
 	var color := SENSOR_COLOR if _trigger_tick >= 0 else SENSOR_INACTIVE_COLOR
 	var half_gap := sensor_radius
 	var post_h := sensor_radius * 0.9
-	# Two posts framing the crossing line — a threshold, not a pad.
-	draw_line(p + Vector2(-half_gap, -post_h), p + Vector2(-half_gap, post_h), color, 3.0)
-	draw_line(p + Vector2(half_gap, -post_h), p + Vector2(half_gap, post_h), color, 3.0)
+
+	# V11: two thin free-floating posts read as a debug primitive, not
+	# architecture — the threshold now sits in a real recessed housing
+	# (same pale-recess/dark-seam material PressurePlate's own housing
+	# uses), with two small bronze/ink SOCKETS at the ends the crossing
+	# line runs between, instead of bare line segments.
+	var housing := Rect2(p + Vector2(-half_gap - 10.0, -post_h - 8.0), Vector2((half_gap + 10.0) * 2.0, (post_h + 8.0) * 2.0))
+	var housing_box := StyleBoxFlat.new()
+	housing_box.bg_color = Palette.SURFACE.darkened(0.05)
+	housing_box.set_corner_radius_all(int(post_h * 0.35))
+	housing_box.anti_aliasing = true
+	draw_style_box(housing_box, housing)
+	var seam := StyleBoxFlat.new()
+	seam.bg_color = Color(0, 0, 0, 0)
+	seam.set_corner_radius_all(int(post_h * 0.35))
+	seam.set_border_width_all(2)
+	seam.border_color = Color(0, 0, 0, 0.12)
+	seam.anti_aliasing = true
+	draw_style_box(seam, housing)
+
+	# Bronze sensing inserts — small vertical capsules, not thin lines —
+	# at the two ends the crossing line runs between.
+	var socket_w := 6.0
+	draw_rect(Rect2(p + Vector2(-half_gap - socket_w / 2.0, -post_h * 0.7), Vector2(socket_w, post_h * 1.4)), Palette.WALL_SIDE_FACE)
+	draw_rect(Rect2(p + Vector2(half_gap - socket_w / 2.0, -post_h * 0.7), Vector2(socket_w, post_h * 1.4)), Palette.WALL_SIDE_FACE)
+	draw_rect(Rect2(p + Vector2(-half_gap - socket_w / 2.0 + 1.5, -post_h * 0.55), Vector2(socket_w - 3.0, post_h * 1.1)), color)
+	draw_rect(Rect2(p + Vector2(half_gap - socket_w / 2.0 + 1.5, -post_h * 0.55), Vector2(socket_w - 3.0, post_h * 1.1)), color)
+
 	# Floor line: full when idle (passable), collapses toward center on a
 	# fresh crossing pulse, then restores — the crossing event as motion.
 	var line_gap := 1.0
 	if _pulse_t >= 0.0:
 		line_gap = 1.0 - 0.7 * sin((_pulse_t / PULSE_DURATION) * PI) # dips then returns.
-	draw_line(p + Vector2(-half_gap * line_gap, 0), p + Vector2(half_gap * line_gap, 0), Color(color.r, color.g, color.b, 0.65), 2.0)
+	draw_line(p + Vector2(-half_gap * line_gap, 0), p + Vector2(half_gap * line_gap, 0), Color(color.r, color.g, color.b, 0.75), 2.5)
 	if _pulse_t >= 0.0:
 		var progress := _pulse_t / PULSE_DURATION
 		var pulse_r := lerpf(sensor_radius * 0.6, sensor_radius * 2.0, progress)

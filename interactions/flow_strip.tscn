@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://interactions/flow_strip.gd" id="1_flow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_flow"]
+size = Vector2(200, 200)
+
+[node name="FlowStrip" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+z_index = 0
+script = ExtResource("1_flow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_flow")

@@ -1,0 +1,206 @@
+extends SceneTree
+
+## DEV-ONLY structural audit of the 200-level campaign. Complements the
+## solution verifier: that one proves each level CAN be solved the intended
+## way, this one proves it cannot be solved the WRONG way, and cannot trap the
+## player.
+##
+## It never drives the Player. It reads the real built collision world and
+## answers two questions per level with a flood fill:
+##
+##   DIRECT-SOLVE (§18)  With every Door shut and no mechanic touched, is the
+##                       Exit already reachable from spawn? If a level owns any
+##                       gating mechanic and the answer is yes, the puzzle is
+##                       decorative — the player can just walk to the Exit.
+##
+##   SOFTLOCK (§19)      With every Door open, is the Exit reachable at all?
+##                       If not, no amount of correct play can finish the level
+##                       and the geometry is broken.
+##
+## The grid is sampled with the Player's own collision radius against the World
+## physics layer, so "walkable" here means exactly what it means at runtime,
+## not an approximation of the authored rectangles.
+##
+## Moving geometry (CyclingWall, MovingObstacle) is a snapshot at tick 0. Those
+## are reported separately rather than silently trusted — see MOVING NOTE.
+##
+## Usage: godot --headless --path . --script dev_tools/audit_campaign_200.gd
+## Writes dev_tools/campaign_200/audit_results.json.
+
+const SOLUTIONS_PATH := "res://dev_tools/campaign_200/solutions.json"
+const RESULTS_PATH := "res://dev_tools/campaign_200/audit_results.json"
+
+const CELL := 24.0          # grid resolution, px
+const PROBE_RADIUS := 30.0  # just under the Player's 32px body, so a legal gap is never called solid
+const WORLD_LAYER := 1      # project.godot layer 1 = "World"
+
+var _results: Dictionary = {}
+
+func _initialize() -> void:
+	var solutions: Dictionary = _load_solutions()
+	if solutions.is_empty():
+		push_error("no solutions.json — run dev_tools/campaign_200/build.py first")
+		quit(1)
+		return
+
+	var ids: Array = solutions.keys()
+	ids.sort_custom(func(a, b): return solutions[a]["index"] < solutions[b]["index"])
+
+	var direct_risk: Array[String] = []
+	var softlocked: Array[String] = []
+	var moving_note: Array[String] = []
+
+	for id in ids:
+		var report: Dictionary = await _audit(String(id))
+		_results[id] = report
+		if report.get("direct_solve_risk", false):
+			direct_risk.append(String(id))
+		if report.get("softlocked", false):
+			softlocked.append(String(id))
+		if report.get("has_moving_geometry", false):
+			moving_note.append(String(id))
+
+	print("---")
+	print("STRUCTURAL AUDIT: %d levels" % ids.size())
+	print("  direct-solve risk : %d %s" % [direct_risk.size(), direct_risk])
+	print("  softlocked        : %d %s" % [softlocked.size(), softlocked])
+	print("  MOVING NOTE: %d level(s) contain moving geometry, audited at tick 0" % moving_note.size())
+	_write_results()
+	quit(0 if direct_risk.is_empty() and softlocked.is_empty() else 1)
+
+func _load_solutions() -> Dictionary:
+	if not FileAccess.file_exists(SOLUTIONS_PATH):
+		return {}
+	var file := FileAccess.open(SOLUTIONS_PATH, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	return parsed if parsed is Dictionary else {}
+
+func _write_results() -> void:
+	var file := FileAccess.open(RESULTS_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify(_results, "\t"))
+	file.close()
+
+func _audit(id: String) -> Dictionary:
+	var scene_path := "res://levels/scenes_200/%s.tscn" % id
+	if not ResourceLoader.exists(scene_path):
+		return {"error": "scene missing"}
+	var level: Node2D = load(scene_path).instantiate()
+	root.add_child(level)
+	for i in 6:
+		await physics_frame
+
+	var definition: LevelDefinition = level.get("definition")
+	var doors: Array = level.get_built("door")
+	var spawn: Vector2 = definition.spawn_position
+	var exit_pos: Vector2 = definition.exit_position
+
+	# Pass 1 — every Door shut: the state a player faces before touching anything.
+	for door in doors:
+		door.set_open(false)
+	await physics_frame
+	await physics_frame
+	var reachable_closed: bool = _flood_reaches(level, definition, spawn, exit_pos)
+
+	# Pass 2 — every Door open: the most permissive world the level can reach.
+	for door in doors:
+		door.set_open(true)
+	await physics_frame
+	await physics_frame
+	var reachable_open: bool = _flood_reaches(level, definition, spawn, exit_pos)
+
+	var gating_count: int = (definition.dividers.size() + definition.windows.size()
+		+ definition.sensors.size() + definition.one_ways.size()
+		+ definition.cycling_walls.size())
+	var has_moving: bool = (definition.cycling_walls.size() + definition.moving_obstacles.size()) > 0
+
+	# A level with no gate at all is a pure-geometry level (Chapter 1's route
+	# readers): walking to the Exit IS the intended solution there, so an open
+	# path is correct rather than a risk.
+	var direct_risk: bool = reachable_closed and gating_count > 0
+	# Moving geometry can open a path that the tick-0 snapshot shows as sealed,
+	# so "unreachable" is only conclusive when nothing moves.
+	var softlocked: bool = not reachable_open and not has_moving
+
+	print("%-12s closed=%-5s open=%-5s gates=%d%s%s"
+		% [id, reachable_closed, reachable_open, gating_count,
+			"  DIRECT-SOLVE RISK" if direct_risk else "",
+			"  SOFTLOCK" if softlocked else ""])
+
+	level.queue_free()
+	await physics_frame
+	return {
+		"reachable_with_doors_closed": reachable_closed,
+		"reachable_with_doors_open": reachable_open,
+		"gating_mechanic_count": gating_count,
+		"direct_solve_risk": direct_risk,
+		"softlocked": softlocked,
+		"has_moving_geometry": has_moving,
+	}
+
+## Breadth-first flood over a grid of the arena, using the same physics world
+## the Player collides against. Returns true when the Exit is reachable.
+func _flood_reaches(level: Node2D, definition: LevelDefinition,
+		from: Vector2, to: Vector2) -> bool:
+	var bounds: Rect2 = definition.arena_rect
+	for rect in definition.extra_walls:
+		bounds = bounds.merge(rect)
+	bounds = bounds.grow(CELL * 2.0)
+
+	var space := level.get_world_2d().direct_space_state
+	var cols: int = int(ceil(bounds.size.x / CELL))
+	var rows: int = int(ceil(bounds.size.y / CELL))
+
+	var start := _cell_of(from, bounds)
+	var goal := _cell_of(to, bounds)
+	if start == Vector2i(-1, -1) or goal == Vector2i(-1, -1):
+		return false
+
+	var walkable: Dictionary = {}   # Vector2i -> bool, memoised probes
+	var visited: Dictionary = {}
+	var queue: Array[Vector2i] = [start]
+	visited[start] = true
+
+	# The Exit's own cell can sit inside a wall's grow margin; accept arrival at
+	# any cell within the Exit's trigger radius instead of one exact cell.
+	var goal_radius_cells: int = int(ceil(44.0 / CELL))
+
+	while not queue.is_empty():
+		var cur: Vector2i = queue.pop_front()
+		if absi(cur.x - goal.x) <= goal_radius_cells and absi(cur.y - goal.y) <= goal_radius_cells:
+			return true
+		for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next: Vector2i = cur + offset
+			if next.x < 0 or next.y < 0 or next.x >= cols or next.y >= rows:
+				continue
+			if visited.has(next):
+				continue
+			if not walkable.has(next):
+				walkable[next] = _is_walkable(space, _point_of(next, bounds))
+			if not walkable[next]:
+				continue
+			visited[next] = true
+			queue.append(next)
+	return false
+
+func _cell_of(point: Vector2, bounds: Rect2) -> Vector2i:
+	if not bounds.has_point(point):
+		return Vector2i(-1, -1)
+	return Vector2i(int((point.x - bounds.position.x) / CELL),
+		int((point.y - bounds.position.y) / CELL))
+
+func _point_of(cell: Vector2i, bounds: Rect2) -> Vector2:
+	return bounds.position + Vector2((cell.x + 0.5) * CELL, (cell.y + 0.5) * CELL)
+
+func _is_walkable(space: PhysicsDirectSpaceState2D, point: Vector2) -> bool:
+	var shape := CircleShape2D.new()
+	shape.radius = PROBE_RADIUS
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = shape
+	params.transform = Transform2D(0.0, point)
+	params.collision_mask = WORLD_LAYER
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	return space.intersect_shape(params, 1).is_empty()
