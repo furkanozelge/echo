@@ -524,7 +524,7 @@ LEVELS = [
     ),
 
     Level(
-        id="c09_l180", index=180, chapter=9, title="Capstone: The Appointment",
+        id="c09_l180", index=180, chapter=9, title="Capstone: Somebody Else's Clock",
         insight="The last Door needs a delayed signal and a beat at the same instant — and the only way to be standing at it is through a One-Way you cannot recross, past a Door that resets every loop.",
         plan="Work backwards. The final Door wants two clocks to agree. One of them you cannot influence, so pick the beat first. The other starts when a Plate is pressed, and that Plate is behind an ordered pair of Toggles which reset every loop — so the recording that presses it has to flip them itself, and its press has to be aimed at your beat, not its own.",
         execution="Loop 1: flip both Toggles, cross, press the Plate and hold it long enough to matter, then walk clear. Loop 2: follow the route the recording re-opens, drop through the One-Way, and arrive at the last Door as the delayed signal and the beat coincide.",

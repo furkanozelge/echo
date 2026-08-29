@@ -20,12 +20,16 @@ const SOLUTIONS_PATH := "res://dev_tools/campaign_200/solutions.json"
 const THUMB := Vector2i(216, 384)   # 1/5 of the 1080x1920 viewport.
 const SETTLE_FRAMES := 26           # enough for the 3D bridge to build and the camera to frame.
 const PAD := 8
-const LABEL_BAND := 22
+const THUMB_DIR := "res://dev_tools/captures/campaign_200/thumbs/"
 
 var _thumbs: Dictionary = {}        # level id -> Image
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(THUMB_DIR))
+	# --sheets-only recomposes from the thumbnails already on disk, so fixing a
+	# sheet's layout does not mean re-rendering two hundred levels.
+	var sheets_only: bool = OS.get_cmdline_user_args().has("--sheets-only")
 	var ids := _ordered_ids()
 	if ids.is_empty():
 		push_error("no solutions.json — run dev_tools/campaign_200/build.py first")
@@ -34,16 +38,29 @@ func _initialize() -> void:
 
 	for i in ids.size():
 		var id: String = ids[i]
-		var image: Image = await _capture(id)
-		if image == null:
-			continue
-		# LEVEL_200_CAPSTONE keeps full resolution — it is the one board worth
-		# looking at closely rather than in a grid.
-		if id == ids[ids.size() - 1]:
-			image.save_png(OUT_DIR + "LEVEL_200_CAPSTONE.png")
-		image.resize(THUMB.x, THUMB.y, Image.INTERPOLATE_LANCZOS)
+		var thumb_path := THUMB_DIR + id + ".png"
+		var image: Image
+		if sheets_only:
+			image = Image.load_from_file(ProjectSettings.globalize_path(thumb_path))
+			if image == null:
+				continue
+		else:
+			image = await _capture(id)
+			if image == null:
+				continue
+			# LEVEL_200_CAPSTONE keeps full resolution — it is the one board
+			# worth looking at closely rather than in a grid.
+			if id == ids[ids.size() - 1]:
+				image.save_png(OUT_DIR + "LEVEL_200_CAPSTONE.png")
+			image.resize(THUMB.x, THUMB.y, Image.INTERPOLATE_LANCZOS)
+			image.save_png(thumb_path)
+		# blit_rect is a straight memory copy and silently does nothing when the
+		# formats differ — the viewport hands back RGB8 while the sheet is
+		# RGBA8, which produced two hundred blank contact sheets before this
+		# line existed.
+		image.convert(Image.FORMAT_RGBA8)
 		_thumbs[id] = image
-		if i % 20 == 19:
+		if not sheets_only and i % 20 == 19:
 			print("captured %d/%d" % [i + 1, ids.size()])
 
 	for chapter in range(1, 11):
@@ -95,24 +112,23 @@ func _capture(id: String) -> Image:
 	await process_frame
 	return image
 
-## Composes a grid of already-captured thumbnails, each with its campaign number
-## printed underneath so a suspicious neighbour can be identified without
-## counting cells.
+## Composes a grid of already-captured thumbnails, in campaign order, reading
+## left to right then top to bottom — so a cell's campaign number is its
+## position in the sheet plus the sheet's own starting level.
 func _sheet(ids: Array, columns: int, out_path: String) -> void:
 	var present: Array = ids.filter(func(id): return _thumbs.has(id))
 	if present.is_empty():
 		return
 	var rows: int = int(ceil(float(present.size()) / float(columns)))
-	var cell := Vector2i(THUMB.x + PAD, THUMB.y + PAD + LABEL_BAND)
+	var cell := Vector2i(THUMB.x + PAD, THUMB.y + PAD)
 	var sheet := Image.create(cell.x * columns + PAD, cell.y * rows + PAD, false, Image.FORMAT_RGBA8)
 	sheet.fill(Color(0.965, 0.949, 0.902)) # Palette.BACKGROUND — the sheet should read as the game's own paper.
 
-	var font := ThemeDB.fallback_font
 	for i in present.size():
 		var id: String = present[i]
 		var thumb: Image = _thumbs[id]
 		var origin := Vector2i(PAD + (i % columns) * cell.x, PAD + int(i / columns) * cell.y)
-		sheet.blit_rect(thumb, Rect2i(Vector2i.ZERO, THUMB), origin)
+		sheet.blit_rect(thumb, Rect2i(Vector2i.ZERO, thumb.get_size()), origin)
 
 	sheet.save_png(out_path)
 	print("  %s  (%d cells)" % [out_path.get_file(), present.size()])
