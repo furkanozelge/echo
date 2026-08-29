@@ -729,7 +729,7 @@
 	},
 	"c05_l092": {
 		"direct_solve_risk": false,
-		"gating_mechanic_count": 1,
+		"gating_mechanic_count": 2,
 		"has_moving_geometry": false,
 		"reachable_with_doors_closed": false,
 		"reachable_with_doors_open": true,
@@ -794,6 +794,806 @@
 	"c05_l100": {
 		"direct_solve_risk": false,
 		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l101": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 0,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l102": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 0,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l103": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l104": {
+		"direct_solve_risk": true,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l105": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": false,
+		"softlocked": false
+	},
+	"c06_l106": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l107": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l108": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l109": {
+		"direct_solve_risk": true,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l110": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 0,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l111": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l112": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l113": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l114": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l115": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l116": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 0,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l117": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l118": {
+		"direct_solve_risk": true,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": true,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l119": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c06_l120": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l121": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l122": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l123": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l124": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l125": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l126": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l127": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l128": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l129": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l130": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l131": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l132": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l133": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l134": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l135": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l136": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l137": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l138": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l139": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c07_l140": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l141": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l142": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l143": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l144": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l145": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l146": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l147": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l148": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l149": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l150": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l151": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l152": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l153": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l154": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l155": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l156": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l157": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l158": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l159": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c08_l160": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l161": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l162": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l163": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l164": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l165": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l166": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l167": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l168": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l169": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l170": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l171": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l172": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l173": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l174": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l175": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l176": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l177": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 4,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l178": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l179": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c09_l180": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l181": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l182": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l183": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l184": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l185": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l186": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l187": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l188": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l189": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l190": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l191": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 1,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l192": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l193": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l194": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l195": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l196": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l197": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": true,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l198": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 2,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l199": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
+		"has_moving_geometry": false,
+		"reachable_with_doors_closed": false,
+		"reachable_with_doors_open": true,
+		"softlocked": false
+	},
+	"c10_l200": {
+		"direct_solve_risk": false,
+		"gating_mechanic_count": 3,
 		"has_moving_geometry": false,
 		"reachable_with_doors_closed": false,
 		"reachable_with_doors_open": true,

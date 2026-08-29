@@ -1,15 +1,16 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
-[ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="4"]
-[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="5"]
-[ext_resource type="Script" path="res://levels/data/level_teleport_def.gd" id="6"]
+[ext_resource type="Script" path="res://levels/data/level_window_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="5"]
+[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="6"]
+[ext_resource type="Script" path="res://levels/data/level_teleport_def.gd" id="7"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
-y = 1560
+y = 1660
 gap_width = 200
 gap_center_x_offset = 250
 
@@ -20,8 +21,15 @@ radius = -1
 controls_door_indices = Array[int]([])
 actor_filter = 0
 
-[sub_resource type="Resource" id="Sens_0"]
+[sub_resource type="Resource" id="Win_0"]
 script = ExtResource("4")
+position = Vector2(600, 1560)
+pad_offset = Vector2(-300, -200)
+gate_size = Vector2(200, 40)
+window_ticks = 320
+
+[sub_resource type="Resource" id="Sens_0"]
+script = ExtResource("5")
 position = Vector2(300, 860)
 sensor_offset = Vector2(340, -220)
 gate_size = Vector2(200, 28)
@@ -31,7 +39,7 @@ actor_filter = 0
 required_direction = Vector2(0, 0)
 
 [sub_resource type="Resource" id="Relay_0"]
-script = ExtResource("5")
+script = ExtResource("6")
 position = Vector2(800, 1300)
 mode = "latch"
 sources = PackedStringArray("sensor:0")
@@ -41,7 +49,7 @@ reset_source = "plate:0"
 persistent = false
 
 [sub_resource type="Resource" id="Tele_0"]
-script = ExtResource("6")
+script = ExtResource("7")
 position = Vector2(300, 980)
 target_position = Vector2(300, 1280)
 radius = 46
@@ -50,15 +58,15 @@ cooldown_ticks = 45
 [resource]
 script = ExtResource("1")
 id = &"c09_l170"
-loop_duration_ticks = 840
+loop_duration_ticks = 900
 arena_rect = Rect2(90, 300, 900, 1500)
-extra_walls = Array[Rect2]([Rect2(90, 846, 110, 28), Rect2(400, 846, 590, 28), Rect2(90, 1120, 700, 28)])
+extra_walls = Array[Rect2]([Rect2(90, 846, 110, 28), Rect2(400, 846, 590, 28), Rect2(90, 1120, 700, 28), Rect2(90, 1546, 410, 28), Rect2(700, 1546, 290, 28)])
 dividers = Array[LevelDivider]([SubResource("Div_0")])
 plates = Array[LevelPlateDef]([SubResource("Plate_0")])
 toggles = Array[LevelToggleDef]([])
 lasers = Array[LevelLaserDef]([])
 moving_lasers = Array[LevelMovingLaserDef]([])
-windows = Array[LevelWindowDef]([])
+windows = Array[LevelWindowDef]([SubResource("Win_0")])
 sensors = Array[LevelSensorDef]([SubResource("Sens_0")])
 one_ways = Array[LevelOneWayDef]([])
 rotating_hazards = Array[LevelRotatingHazardDef]([])
@@ -75,7 +83,7 @@ conveyors = Array[LevelConveyorDef]([])
 teleports = Array[LevelTeleportDef]([SubResource("Tele_0")])
 door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)
-exit_position = Vector2(790, 1720)
+exit_position = Vector2(790, 1760)
 exit_requires_loop = false
 echo_par = -1
 reasoning_difficulty = 4

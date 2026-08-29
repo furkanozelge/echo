@@ -890,7 +890,7 @@
  },
  {
   "mechanic": "TimedWindow",
-  "total_appearances": 5,
+  "total_appearances": 6,
   "intro_levels": [
    61
   ],
@@ -900,11 +900,12 @@
    94
   ],
   "combine_levels": [
-   77
+   77,
+   170
   ],
   "mastery_levels": [],
   "first_seen": 61,
-  "last_seen": 94
+  "last_seen": 170
  },
  {
   "mechanic": "Toggle",

@@ -4063,19 +4063,20 @@
    "MemoryLatch",
    "Plate",
    "Sensor",
-   "Teleport"
+   "Teleport",
+   "TimedWindow"
   ],
   "echo_required": false,
   "target_loops": 1,
   "reasoning_difficulty": 4,
   "execution_difficulty": 3,
   "temporal_depth": 3,
-  "intended_solution_summary": "Cross the arming line above, then take the pad down and route around the reset to the Door.",
+  "intended_solution_summary": "Cross the arming line above, take the pad down, touch the window pad, and route around the reset while its clock runs.",
   "echo_role": "None \u2014 the whole tension is between the player's preparation and their own footsteps.",
   "failure_or_misread": "Taking the pad early to scout, then having to spend the loop climbing back to an arming line you can no longer reach.",
-  "aha": "Down here I cannot fix anything. I can only avoid breaking it.",
+  "aha": "Down here I cannot fix anything. I can only avoid breaking it \u2014 and now I have to do that at a pace someone else set.",
   "why_this_level_exists": "Reprises L95's structure with a Teleport instead of a One-Way, which changes the geometry of the mistake without changing the rule \u2014 synthesis rather than repetition.",
-  "route_steps": 8
+  "route_steps": 12
  },
  {
   "id": "c09_l171",
