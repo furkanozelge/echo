@@ -257,7 +257,7 @@ LEVELS = [
         execution="Two loops that pause mid-route in the same window, then a third that crosses while both are live.",
         echo_role="Two scheduled Echoes whose windows must INTERSECT, not merely exist.",
         failure="Pausing early in one recording and late in the other, satisfying each condition and never both.",
-        aha="Two windows are only useful where they overlap.",
+        aha="I have done this before with two Plates. What is new is that I now have three ways to be in the same place, and only one of them is cheap enough.",
         why="Escalates L38's overlap idea into a chapter that now has three ways to be in the same place, so the player has to pick the cheapest one.",
         arena=ARENA,
         dividers=(Divider(y=1360, gap_width=GAP_NORMAL, gap_offset=240),),
