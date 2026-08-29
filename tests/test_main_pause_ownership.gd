@@ -95,7 +95,7 @@ func test_pause_restart_resumes_and_restarts_current_level() -> bool:
 	await tree.physics_frame
 	main.call("_show_select")
 	await tree.physics_frame
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0])
 	await tree.physics_frame
 	await tree.physics_frame
 

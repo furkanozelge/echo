@@ -66,7 +66,10 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	_travel = global_position - _prev_position
 	_prev_position = global_position
-	var move_vector := Vector2.ZERO
-	if _input_enabled:
-		move_vector = _input.get_move_vector()
-	apply_movement(move_vector * move_speed_px_s)
+	if not _input_enabled:
+		# A dev driver (the headless campaign solver) owns movement this tick and
+		# calls apply_movement() itself. Resolving a second, zero-input movement
+		# here would apply every FlowStrip's push twice per tick — the scripted
+		# Player would crawl through a current the real one walks through.
+		return
+	apply_movement(_input.get_move_vector() * move_speed_px_s)

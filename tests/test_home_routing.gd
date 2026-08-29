@@ -9,8 +9,8 @@ const HOME_SCENE: PackedScene = preload("res://ui/home.tscn")
 
 func _fresh_progress() -> CampaignProgress:
 	var progress := CampaignProgress.new()
-	progress.unlocked = [CampaignRegistryFinal.ORDER[0]]
-	progress.current = CampaignRegistryFinal.ORDER[0]
+	progress.unlocked = [CampaignRegistry200.ORDER[0]]
+	progress.current = CampaignRegistry200.ORDER[0]
 	return progress
 
 func test_first_launch_shows_start() -> bool:
@@ -34,9 +34,9 @@ func test_returning_player_shows_continue() -> bool:
 	await tree.process_frame
 
 	var progress := _fresh_progress()
-	progress.completed = [CampaignRegistryFinal.ORDER[0]]
-	progress.unlocked.append(CampaignRegistryFinal.ORDER[1])
-	progress.current = CampaignRegistryFinal.ORDER[1]
+	progress.completed = [CampaignRegistry200.ORDER[0]]
+	progress.unlocked.append(CampaignRegistry200.ORDER[1])
+	progress.current = CampaignRegistry200.ORDER[1]
 	home.show_progress(progress)
 	var button: Button = home.get_node("SafeAreaRoot/VBox/ContinueButton")
 	var ok: bool = button.text == "Continue"
@@ -52,7 +52,7 @@ func test_continue_emits_current_level_id() -> bool:
 	await tree.process_frame
 
 	var progress := _fresh_progress()
-	progress.current = CampaignRegistryFinal.ORDER[0]
+	progress.current = CampaignRegistry200.ORDER[0]
 	home.show_progress(progress)
 
 	var emitted := []
@@ -60,7 +60,7 @@ func test_continue_emits_current_level_id() -> bool:
 	var button: Button = home.get_node("SafeAreaRoot/VBox/ContinueButton")
 	button.pressed.emit()
 
-	var ok: bool = emitted.size() == 1 and emitted[0] == CampaignRegistryFinal.ORDER[0]
+	var ok: bool = emitted.size() == 1 and emitted[0] == CampaignRegistry200.ORDER[0]
 
 	home.queue_free()
 	await tree.process_frame

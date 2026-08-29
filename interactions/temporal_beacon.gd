@@ -49,7 +49,7 @@ func set_tick(tick: int) -> void:
 	is_active = should_be_active
 	queue_redraw()
 	if is_active:
-		GameAudio.play(&"sensor_trip")
+		GameAudio.play(&"beacon_pulse")
 		activated.emit()
 	else:
 		deactivated.emit()

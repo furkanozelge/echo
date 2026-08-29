@@ -9,7 +9,7 @@ script = ExtResource("2")
 position = Vector2(530, 1160)
 size = Vector2(200, 40)
 cycle_ticks = 360
-open_ticks = 90
+open_ticks = 140
 phase_offset_ticks = 0
 
 [sub_resource type="Resource" id="Conv_0"]

@@ -53,6 +53,12 @@ const _EVENTS := {
 	&"sync_success": [700.0, 0.22, 0.38], # satisfying combined resolve, longer than a single-trigger accept.
 	&"sync_release": [300.0, 0.09, 0.16], # soft, not a failure buzzer — the window just expired.
 	&"router_flip": [460.0, 0.07, 0.24], # a physical switch-click, distinct from signal_inverter_flip's lower tone.
+	# V7 new mechanics (§39: a cue only where the player needs to KNOW something
+	# they cannot see, and nothing that repeats often is allowed to be loud).
+	&"relay_fire": [540.0, 0.09, 0.26], # a relay's output turning on — often off-screen, so it needs a voice.
+	&"beacon_pulse": [660.0, 0.05, 0.10], # deliberately the quietest cue in the game: it repeats every few seconds forever.
+	&"resonance_resolve": [720.0, 0.2, 0.36], # the ring filling — a fuller sibling of sync_success, since it needs bodies rather than timing.
+	&"teleport_jump": [620.0, 0.12, 0.3],
 	# UI
 	&"ui_primary": [600.0, 0.06, 0.2],
 	&"ui_back": [440.0, 0.06, 0.18],

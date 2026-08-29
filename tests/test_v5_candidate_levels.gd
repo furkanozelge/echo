@@ -2,7 +2,7 @@ extends RefCounted
 
 ## V5 candidate level batch (docs/BACKLOG.md "V5 New Mechanic Candidates"):
 ## reachable through CampaignRegistryV3/Prototype Select (F7), NOT part of
-## CampaignRegistryFinal. Proves each of the 5 new levels actually
+## CampaignRegistry200. Proves each of the 5 new levels actually
 ## instantiates, validates, and reaches a real playable state — not deep
 ## per-level tuning, just "does this exist and not crash."
 

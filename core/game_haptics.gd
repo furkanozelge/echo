@@ -36,6 +36,8 @@ const _EVENTS := {
 	&"hazard_death": &"strong",
 	&"level_complete": &"medium",
 	&"campaign_complete": &"medium",
+	&"resonance_resolve": &"medium", # the same weight as sync_success: both are "we did it together".
+	&"teleport_jump": &"medium",
 	&"sync_success": &"light", # V5.1: satisfying but restrained — always source=&"player" (see SyncNode._resolve()).
 	&"router_flip": &"very_light", # a quiet mechanical click, like toggle_switch but lighter — it's the player's own choice, not an accept/reject cue.
 	# Player Customization Market (section 63): purchase = light/medium

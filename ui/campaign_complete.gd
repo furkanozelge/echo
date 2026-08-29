@@ -30,7 +30,7 @@ func _ready() -> void:
 ## fabricating stats) — a level count and the currently equipped cosmetic,
 ## nothing invented.
 func show_progress(progress: CampaignProgress) -> void:
-	var total := CampaignRegistryFinal.ORDER.size()
+	var total := CampaignRegistry200.ORDER.size()
 	var color := PlayerColorCatalog.get_color(AppEconomy.economy.equipped_color_id)
 	var shape := PlayerShapeCatalog.get_shape(AppEconomy.economy.equipped_shape_id)
 	_summary_label.text = "%d levels · %s · %s" % [progress.completed.size(), shape.display_name, color.display_name]

@@ -22,7 +22,7 @@ script = ExtResource("3")
 position = Vector2(540, 620)
 radius = -1
 controls_door_indices = Array[int]([])
-actor_filter = 0
+actor_filter = 2
 
 [sub_resource type="Resource" id="Relay_0"]
 script = ExtResource("4")
@@ -74,8 +74,8 @@ door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)
 exit_position = Vector2(770, 1690)
 exit_requires_loop = false
-echo_par = -1
+echo_par = 1
 reasoning_difficulty = 3
 execution_difficulty = 3
-temporal_depth = 2
-loop_control_relevant = false
+temporal_depth = 3
+loop_control_relevant = true

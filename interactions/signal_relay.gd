@@ -201,8 +201,8 @@ func _recompute() -> void:
 	is_active = should_be_active
 	queue_redraw()
 	if is_active:
-		GameAudio.play(&"toggle_flip")
-		GameHaptics.pulse(&"toggle_flip")
+		GameAudio.play(&"relay_fire")
+		GameHaptics.pulse(&"relay_fire")
 		activated.emit()
 	else:
 		deactivated.emit()

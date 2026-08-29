@@ -81,8 +81,8 @@ func _on_body_entered(body: Node2D) -> void:
 	body.global_position = target_position
 	_ready_at_tick = _tick + cooldown_ticks
 	_flash = 1.0
-	GameAudio.play(&"sensor_trip")
-	GameHaptics.pulse(&"sensor_trip")
+	GameAudio.play(&"teleport_jump")
+	GameHaptics.pulse(&"teleport_jump")
 	teleported.emit(from, target_position)
 
 # --- presentation -----------------------------------------------------------

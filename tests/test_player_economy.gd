@@ -99,7 +99,7 @@ func test_first_clear_reward_granted_exactly_once() -> bool:
 	var econ := PlayerEconomy.load_or_default()
 	var first := econ.claim_first_clear_reward(TEST_LEVEL)
 	var second := econ.claim_first_clear_reward(TEST_LEVEL)
-	var ok := first == PlayerEconomy.FIRST_CLEAR_REWARD and second == 0
+	var ok := first == PlayerEconomy.first_clear_reward_for(TEST_LEVEL) and second == 0
 	_clear_save()
 	return ok
 
@@ -117,7 +117,9 @@ func test_retroactive_grant_applies_once() -> bool:
 	var before := econ.gold
 	var granted := econ.apply_retroactive_grant([TEST_LEVEL, &"another_level"])
 	var granted_again := econ.apply_retroactive_grant([TEST_LEVEL, &"another_level"])
-	var ok := granted == PlayerEconomy.FIRST_CLEAR_REWARD * 2 and granted_again == 0 \
+	var expected: int = PlayerEconomy.first_clear_reward_for(TEST_LEVEL) \
+		+ PlayerEconomy.first_clear_reward_for(&"another_level")
+	var ok := granted == expected and granted_again == 0 \
 		and econ.gold == before + granted
 	_clear_save()
 	return ok

@@ -155,7 +155,7 @@ func _on_level_selected(id: StringName) -> void:
 	_play_level(id)
 
 func _play_level(id: StringName) -> void:
-	var path := CampaignRegistryFinal.scene_path_for(id)
+	var path := CampaignRegistry200.scene_path_for(id)
 	if path.is_empty():
 		_show_select() # unknown id: fail safe back to select rather than crash.
 		return
@@ -336,7 +336,7 @@ func _on_prototype_selected(id: StringName) -> void:
 func _on_level_finished(id: StringName) -> void:
 	_progress.mark_completed(id)
 	await get_tree().create_timer(COMPLETION_PAUSE_SECONDS).timeout
-	var next_id := CampaignRegistryFinal.next_after(id)
+	var next_id := CampaignRegistry200.next_after(id)
 	if next_id == &"":
 		_show_campaign_complete() # V4.2 Phase 30: intentional end state, not a silent drop to Select.
 		return
@@ -344,8 +344,8 @@ func _on_level_finished(id: StringName) -> void:
 	_current_level.queue_free()
 	_current_level = null
 
-	var from_chapter := CampaignRegistryFinal.chapter_for(id)
-	var to_chapter := CampaignRegistryFinal.chapter_for(next_id)
+	var from_chapter := CampaignRegistry200.chapter_for(id)
+	var to_chapter := CampaignRegistry200.chapter_for(next_id)
 	if from_chapter != to_chapter:
 		var card: CanvasLayer = CHAPTER_CARD_SCENE.instantiate()
 		add_child(card)

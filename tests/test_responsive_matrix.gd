@@ -44,8 +44,8 @@ func test_every_screen_resolves_nonzero_layout_at_every_size() -> bool:
 			# just the static header — same fixture pattern as their own tests.
 			if instance.has_method("show_progress"):
 				var progress := CampaignProgress.new()
-				progress.unlocked = [CampaignRegistryFinal.ORDER[0]]
-				progress.current = CampaignRegistryFinal.ORDER[0]
+				progress.unlocked = [CampaignRegistry200.ORDER[0]]
+				progress.current = CampaignRegistry200.ORDER[0]
 				instance.show_progress(progress)
 			await tree.process_frame
 			await tree.process_frame

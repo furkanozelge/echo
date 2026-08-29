@@ -19,7 +19,7 @@ sensor_offset = Vector2(340, -260)
 gate_size = Vector2(200, 28)
 delay_ticks = 60
 open_ticks = 280
-actor_filter = 0
+actor_filter = 2
 required_direction = Vector2(0, 0)
 
 [sub_resource type="Resource" id="Relay_0"]
@@ -70,8 +70,8 @@ door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)
 exit_position = Vector2(780, 1700)
 exit_requires_loop = false
-echo_par = -1
+echo_par = 1
 reasoning_difficulty = 3
 execution_difficulty = 2
-temporal_depth = 2
-loop_control_relevant = false
+temporal_depth = 3
+loop_control_relevant = true

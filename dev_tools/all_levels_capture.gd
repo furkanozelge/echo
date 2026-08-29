@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Campaign-wide capture: every LIVE level in CampaignRegistryFinal.ORDER
+## Campaign-wide capture: every LIVE level in CampaignRegistry200.ORDER
 ## (all 26, no sample substitution), each rendered at its real production
 ## 3D presentation (LevelBridge3D/CameraRig3D/StudioLighting3D — the
 ## level's own scene builds these itself in _ready(), same as every other

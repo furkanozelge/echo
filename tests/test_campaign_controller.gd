@@ -8,6 +8,16 @@ extends RefCounted
 ## the old direct-sequence controller proved, now through the campaign
 ## layer. Always leaves the real save file clean afterward.
 
+## The first campaign level's Exit, read from its own LevelDefinition. Hard-
+## coding a coordinate here made these tests fail the moment the campaign's
+## content changed, which is exactly the wrong thing for a controller test to
+## be sensitive to.
+func _exit_position_of(level: Node) -> Vector2:
+	var definition = level.get("definition")
+	if definition != null:
+		return definition.exit_position
+	return level.get("spawn_position")
+
 const MAIN_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
 
 func _clear_save() -> void:
@@ -15,8 +25,8 @@ func _clear_save() -> void:
 		DirAccess.remove_absolute(CampaignProgress.SAVE_PATH)
 
 func test_all_campaign_scenes_exist_and_are_registered() -> bool:
-	for id in CampaignRegistryFinal.ORDER:
-		var path: String = CampaignRegistryFinal.scene_path_for(id)
+	for id in CampaignRegistry200.ORDER:
+		var path: String = CampaignRegistry200.scene_path_for(id)
 		if path.is_empty():
 			return false
 		var scene: PackedScene = load(path)
@@ -71,7 +81,7 @@ func test_boots_to_home_with_only_first_level_unlocked() -> bool:
 
 	var home: Node = main.get("_home")
 	var progress: CampaignProgress = main.get("_progress")
-	var ok: bool = home is CanvasLayer and progress.unlocked == [CampaignRegistryFinal.ORDER[0]]
+	var ok: bool = home is CanvasLayer and progress.unlocked == [CampaignRegistry200.ORDER[0]]
 
 	main.queue_free()
 	await tree.physics_frame
@@ -88,7 +98,7 @@ func test_selecting_first_level_starts_it_and_hides_select() -> bool:
 	main.call("_show_select")
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0])
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -114,7 +124,7 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	main.call("_show_select")
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0])
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -122,11 +132,15 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	var first_session: GameSession = first.get("_session")
 	var first_player: CharacterBody2D = first.get("_player")
 
-	for i in range(500): # past L1's ~8s/480-tick loop duration, so it has committed at least once.
+	# Past the FIRST LEVEL'S OWN loop duration, so it has committed at least
+	# once. Read from the level rather than a magic number: the point of the
+	# test is that the next level starts clean, not how long level 1 runs.
+	var loop_ticks: int = first.get("loop_duration_ticks")
+	for i in range(loop_ticks + 40):
 		await tree.physics_frame
 	var had_committed_recording: bool = first_session.committed_recordings.size() >= 1
 
-	first_player.global_position = Vector2(780, 1450) # v2_l1's EXIT_POSITION (campaign/visual-identity continuation: offset diagonal composition).
+	first_player.global_position = _exit_position_of(first) # read from the level, not hard-coded: campaign content changes, this invariant does not.
 	
 	await tree.physics_frame
 	await tree.physics_frame
@@ -145,8 +159,8 @@ func test_completing_first_level_saves_progress_and_advances_to_fresh_next_level
 	var no_leaked_echoes: bool = advanced and (second.get("_echoes") as Array).is_empty()
 
 	var saved_progress := CampaignProgress.load_or_default()
-	var save_updated: bool = saved_progress.is_completed(CampaignRegistryFinal.ORDER[0]) \
-		and saved_progress.is_unlocked(CampaignRegistryFinal.ORDER[1])
+	var save_updated: bool = saved_progress.is_completed(CampaignRegistry200.ORDER[0]) \
+		and saved_progress.is_unlocked(CampaignRegistry200.ORDER[1])
 
 	main.queue_free()
 	await tree.physics_frame
@@ -168,7 +182,7 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 	main.call("_show_select")
 	await tree.physics_frame
 
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0]) # l1
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0]) # l1
 	await tree.physics_frame
 	await tree.physics_frame
 
@@ -182,7 +196,7 @@ func test_repeated_retries_and_transitions_do_not_accumulate_nodes() -> bool:
 		and main.get_child_count() == 1 # only the current level; no stray freed-but-not-gone instances.
 
 	var player: CharacterBody2D = level.get("_player")
-	player.global_position = Vector2(780, 1450) # v2_l1's EXIT_POSITION (campaign/visual-identity continuation: offset diagonal composition).
+	player.global_position = _exit_position_of(level)
 	
 	await tree.physics_frame
 	await tree.physics_frame

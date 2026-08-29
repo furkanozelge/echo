@@ -23,7 +23,7 @@ func _initialize() -> void:
 	await process_frame # let _ready() run so @onready vars resolve before show_progress().
 
 	var progress := CampaignProgress.new()
-	var order := CampaignRegistryFinal.ORDER
+	var order := CampaignRegistry200.ORDER
 	for i in mini(6, order.size()):
 		progress.completed.append(order[i])
 		progress.unlocked.append(order[i])

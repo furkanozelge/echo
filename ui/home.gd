@@ -32,7 +32,7 @@ var _progress: CampaignProgress
 ## no real information (just a hardcoded progress=1.0) -- exactly the
 ## "fake decorative UI that implies state" the brief calls out. Removed
 ## the dots; replaced with a caption built from REAL CampaignProgress data
-## (current chapter + level number via CampaignRegistryFinal), shown only
+## (current chapter + level number via CampaignRegistry200), shown only
 ## once real progress exists so a fresh install doesn't show "Level 1 of
 ## 26" noise under a button that already says "Start".
 func show_progress(progress: CampaignProgress) -> void:
@@ -42,9 +42,9 @@ func show_progress(progress: CampaignProgress) -> void:
 	if first_launch:
 		_progress_caption.text = ""
 	else:
-		var chapter := CampaignRegistryFinal.chapter_for(progress.current)
-		var level_num := CampaignRegistryFinal.index_of(progress.current) + 1
-		var total := CampaignRegistryFinal.ORDER.size()
+		var chapter := CampaignRegistry200.chapter_for(progress.current)
+		var level_num := CampaignRegistry200.index_of(progress.current) + 1
+		var total := CampaignRegistry200.ORDER.size()
 		_progress_caption.text = "%s · Level %d of %d" % [chapter, level_num, total]
 
 func _ready() -> void:

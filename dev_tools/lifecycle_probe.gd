@@ -38,7 +38,7 @@ func _test_mid_drag_background_resume() -> bool:
 	var main := _fresh_main()
 	for i in 4:
 		await process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	for i in 4:
 		await process_frame
 
@@ -83,7 +83,7 @@ func _test_manual_pause_plus_background_compose() -> bool:
 	var main := _fresh_main()
 	for i in 4:
 		await process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	for i in 4:
 		await process_frame
 
@@ -121,7 +121,7 @@ func _test_hazard_timer_freezes_while_backgrounded() -> bool:
 	var main := _fresh_main()
 	for i in 4:
 		await process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	for i in 4:
 		await process_frame
 

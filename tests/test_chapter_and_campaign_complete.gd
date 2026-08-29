@@ -2,7 +2,7 @@ extends RefCounted
 
 ## V4.2 Phase 29/30/50: a chapter card shows when consecutive campaign
 ## levels belong to different chapters, and reaching the end of
-## CampaignRegistryFinal.ORDER shows an intentional Campaign Complete
+## CampaignRegistry200.ORDER shows an intentional Campaign Complete
 ## screen instead of silently dropping back to Level Select.
 
 const MAIN_SCENE: PackedScene = preload("res://levels/scenes/main.tscn")
@@ -46,7 +46,7 @@ func test_main_shows_campaign_complete_after_last_level() -> bool:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	var last_id: StringName = CampaignRegistryFinal.ORDER[CampaignRegistryFinal.ORDER.size() - 1]
+	var last_id: StringName = CampaignRegistry200.ORDER[CampaignRegistry200.ORDER.size() - 1]
 	main.call("_on_level_finished", last_id)
 	await tree.create_timer(0.9).timeout # COMPLETION_PAUSE_SECONDS + margin.
 	await tree.physics_frame

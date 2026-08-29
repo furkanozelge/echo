@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 ## Minimal chapter-boundary presentation (V4.2 Phase 29): a short title
-## card shown between two levels when CampaignRegistryFinal.chapter_for()
+## card shown between two levels when CampaignRegistry200.chapter_for()
 ## actually changes — never a cutscene, never blocking input longer than
 ## necessary. Reduced Motion drops straight to the flat duration with no
 ## fade tweening (still shows the title — Phase 41 says simplify, not

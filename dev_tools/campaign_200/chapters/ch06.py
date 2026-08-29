@@ -211,11 +211,13 @@ LEVELS = [
         arena=ARENA,
         walls=((90, 1146, 340, 28), (630, 1146, 360, 28)),
         conveyors=(Conveyor(pos=(530, 940), size=(240, 320), dir=(0, 1), strength=260),),
-        cycling_walls=(CyclingWall(pos=(530, 1160), size=(200, 40), cycle=360, open=90),),
+        cycling_walls=(CyclingWall(pos=(530, 1160), size=(200, 40), cycle=360, open=140),),
         spawn=(540, 430), exit=(540, 1690),
         loop_ticks=840, loop_control_relevant=False,
         reasoning=3, execution_difficulty=3, temporal_depth=2, target_loops=1,
-        route=(go(540, 760), wait("cycling_open:0", 400), go(540, 1690)),
+        # Waits at the head of the current, not above it: the ride is what makes
+        # the opening reachable, so the run has to start from inside the strip.
+        route=(go(540, 860), wait("cycling_open:0", 400), go(540, 1690)),
     ),
 
     Level(

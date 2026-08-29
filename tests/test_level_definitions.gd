@@ -64,7 +64,7 @@ func test_plate_referencing_out_of_range_door_is_rejected() -> bool:
 	var errors := def.validate()
 	return errors.size() == 1 and errors[0].contains("door index")
 
-## l16 is a SHIPPED campaign level (CampaignRegistryFinal) whose whole
+## l16 is a SHIPPED campaign level (CampaignRegistry200) whose whole
 ## puzzle rests on an ECHO_ONLY plate. Every other ECHO_ONLY-plate test in
 ## this codebase (test_pressure_plate.gd) calls _on_area_entered(null)
 ## directly — a structural stub, never a real EchoPlayback Area2D actually

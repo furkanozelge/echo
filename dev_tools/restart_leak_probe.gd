@@ -22,7 +22,7 @@ func _initialize() -> void:
 	main.call("_show_select")
 	for i in 3:
 		await process_frame
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0])
 	for i in 6:
 		await process_frame
 
@@ -56,7 +56,7 @@ func _initialize() -> void:
 		await process_frame
 	_report("back at select")
 
-	main.call("_on_level_selected", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_level_selected", CampaignRegistry200.ORDER[0])
 	for i in 6:
 		await process_frame
 	_report("re-entered l1 a second time")

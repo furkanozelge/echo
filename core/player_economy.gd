@@ -18,7 +18,18 @@ const SAVE_VERSION := 1
 ## not buried in UI code, but still "config" in the sense that changing
 ## the game's economy balance means editing exactly these four numbers.
 const STARTER_GOLD := 300
-const FIRST_CLEAR_REWARD := 120
+## V7 (§27) — the campaign went from 26 levels to 200, which multiplies the
+## Gold supply by nearly eight. At the old flat 120 a player would have earned
+## ~30,000 against a ~12,700 catalog and owned everything by the halfway mark,
+## which turns the Market from a reason to keep playing into a formality.
+##
+## First-clear reward now RAMPS with chapter instead: 35 in Chapter 1 up to 80
+## in Chapter 10, for ~11,500 across a full campaign. Against the catalog that
+## means a thorough player can afford very nearly all of it by Level 200 and
+## never quite everything, while an early player still unlocks something within
+## the first chapter. Harder levels paying more is also just honest.
+const FIRST_CLEAR_BASE := 30
+const FIRST_CLEAR_PER_CHAPTER := 5
 ## Cosmetic rebuild pass (brief section 73/74): Gold should reward
 ## progression/achievement, not repeat-clear farming. Config-driven, still
 ## easy to reintroduce a small value later if that changes.
@@ -180,13 +191,23 @@ func grant_gold(amount: int) -> void:
 
 ## Returns the amount of Gold actually granted (0 if already claimed —
 ## first-clear reward can only ever be claimed once per level, section 84).
+## Gold for first-clearing `level_id`, by the chapter it belongs to. An id the
+## registry does not know (a lab or prototype level) falls back to Chapter 1's
+## value rather than paying nothing, so dev levels stay harmless.
+static func first_clear_reward_for(level_id: StringName) -> int:
+	var chapter: int = CampaignRegistry200.chapter_number_for(level_id)
+	if chapter <= 0:
+		chapter = 1
+	return FIRST_CLEAR_BASE + FIRST_CLEAR_PER_CHAPTER * chapter
+
 func claim_first_clear_reward(level_id: StringName) -> int:
 	if claimed_first_clear_reward_level_ids.has(level_id):
 		return 0
 	claimed_first_clear_reward_level_ids.append(level_id)
-	gold += FIRST_CLEAR_REWARD
+	var reward: int = first_clear_reward_for(level_id)
+	gold += reward
 	save()
-	return FIRST_CLEAR_REWARD
+	return reward
 
 func claim_repeat_reward() -> int:
 	if REPEAT_CLEAR_REWARD <= 0:
@@ -223,7 +244,7 @@ func apply_retroactive_grant(completed_level_ids: Array) -> int:
 		var sid: StringName = StringName(id) if id is String else id
 		if not claimed_first_clear_reward_level_ids.has(sid):
 			claimed_first_clear_reward_level_ids.append(sid)
-			granted += FIRST_CLEAR_REWARD
+			granted += first_clear_reward_for(sid)
 	gold += granted
 	retroactive_grant_applied = true
 	save()

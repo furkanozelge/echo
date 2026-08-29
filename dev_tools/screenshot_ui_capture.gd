@@ -31,7 +31,7 @@ func _initialize() -> void:
 			root.add_child(instance)
 			await process_frame
 			var progress := CampaignProgress._default()
-			# Real CampaignRegistryFinal ids (v2_l*/v3_l*), not placeholder
+			# Real CampaignRegistry200 ids (v2_l*/v3_l*), not placeholder
 			# "l1".."l4" — using the wrong id format here previously made
 			# every card except the very first look identical (locked),
 			# which was misread as a card-design gap rather than a bad

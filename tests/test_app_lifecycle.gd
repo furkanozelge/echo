@@ -34,7 +34,7 @@ func test_mid_drag_background_clears_stuck_movement_input() -> bool:
 	var main := _fresh_main_in_level()
 	await scene_tree.process_frame
 	await scene_tree.process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	await scene_tree.process_frame
 	await scene_tree.process_frame
 
@@ -72,7 +72,7 @@ func test_manual_pause_and_background_compose_without_getting_stuck() -> bool:
 	var main := _fresh_main_in_level()
 	await scene_tree.process_frame
 	await scene_tree.process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	await scene_tree.process_frame
 	await scene_tree.process_frame
 
@@ -104,7 +104,7 @@ func test_authoritative_clock_freezes_while_backgrounded() -> bool:
 	var main := _fresh_main_in_level()
 	await scene_tree.process_frame
 	await scene_tree.process_frame
-	main.call("_on_home_continue", CampaignRegistryFinal.ORDER[0])
+	main.call("_on_home_continue", CampaignRegistry200.ORDER[0])
 	await scene_tree.process_frame
 	await scene_tree.process_frame
 

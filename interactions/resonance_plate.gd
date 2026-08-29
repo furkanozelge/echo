@@ -94,8 +94,8 @@ func _change(delta: int, is_player: bool) -> void:
 	is_active = should_be_active
 	queue_redraw()
 	if is_active:
-		GameAudio.play(&"sync_resolve")
-		GameHaptics.pulse(&"sync_resolve")
+		GameAudio.play(&"resonance_resolve")
+		GameHaptics.pulse(&"resonance_resolve")
 		activated.emit()
 	else:
 		deactivated.emit()
