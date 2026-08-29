@@ -40,6 +40,8 @@ enum Mode { DELAY, PULSE, XOR, COUNT, LATCH }
 
 @export var mode: Mode = Mode.DELAY
 @export var param_ticks: int = 60 # ticks for DELAY/PULSE; required pulse COUNT for COUNT.
+## Keeps COUNT/LATCH state across the loop boundary — see LevelRelayDef.
+@export var persistent: bool = false
 
 const HOUSING_COLOR := Color(0.902, 0.882, 0.827) # pale stone housing, same family as Plate/Sensor.
 const SEAM_COLOR := Color(0.788, 0.757, 0.706)
@@ -121,11 +123,17 @@ func force_reset() -> void:
 	_pending.clear()
 	_delayed_state = false
 	_pulse_until = -1
-	_count = 0
-	_latched = false
 	_reset_source_active = false
 	for i in _sources.size():
 		_sources[i] = false
+	if persistent:
+		# Accumulated state is a fact about the attempt, not the loop. Occupancy
+		# inputs above still clear (they are re-established as actors re-enter),
+		# but the tally and the latch survive.
+		queue_redraw()
+		return
+	_count = 0
+	_latched = false
 	if is_active:
 		is_active = false
 		queue_redraw()

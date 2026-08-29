@@ -165,7 +165,8 @@ def _relay(r):
     return [("position", vec2(r.pos)), ("mode", '"%s"' % r.mode),
             ("sources", str_array(r.sources)),
             ("controls_door_indices", int_array(r.doors)),
-            ("param_ticks", str(r.param)), ("reset_source", '"%s"' % r.reset)]
+            ("param_ticks", str(r.param)), ("reset_source", '"%s"' % r.reset),
+            ("persistent", "true" if r.persistent else "false")]
 
 
 def _beacon(b):

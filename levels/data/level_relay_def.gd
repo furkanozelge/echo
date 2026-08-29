@@ -28,3 +28,13 @@ extends Resource
 ## Ticks for "delay"/"pulse"; required pulse COUNT for "count"; unused otherwise.
 @export var param_ticks: int = 60
 @export var reset_source: String = "" # "latch" only.
+## Survives the loop boundary instead of clearing with the rest of the world.
+##
+## This exists for "count" above all: a Sensor fires ONCE per loop, so a
+## Counter that reset every loop could never count past one no matter how many
+## Echoes crossed. Persisting makes it the campaign's only mechanic that
+## measures HOW MANY SELVES there are — which is the whole reason it earns a
+## place. Same deliberate exception to the reset contract EchoAnchor already
+## takes, and for the same reason: the quantity is a fact about the attempt,
+## not about the loop.
+@export var persistent: bool = false

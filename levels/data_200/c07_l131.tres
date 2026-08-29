@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_signal_inverter_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_router_def.gd" id="5"]
+
+[sub_resource type="Resource" id="Div_0"]
+script = ExtResource("2")
+y = 1020
+gap_width = 200
+gap_center_x_offset = -250
+
+[sub_resource type="Resource" id="Div_1"]
+script = ExtResource("2")
+y = 1420
+gap_width = 200
+gap_center_x_offset = 250
+
+[sub_resource type="Resource" id="Plate_0"]
+script = ExtResource("3")
+position = Vector2(250, 660)
+radius = -1
+controls_door_indices = Array[int]([])
+actor_filter = 2
+
+[sub_resource type="Resource" id="Inv_0"]
+script = ExtResource("4")
+position = Vector2(700, 1150)
+source_plate_index = 0
+controls_door_indices = Array[int]([1])
+
+[sub_resource type="Resource" id="Rout_0"]
+script = ExtResource("5")
+position = Vector2(820, 880)
+radius = -1
+source_plate_index = 0
+source_sensor_index = -1
+branch_a_door_indices = Array[int]([0])
+branch_b_door_indices = Array[int]([])
+
+[resource]
+script = ExtResource("1")
+id = &"c07_l131"
+loop_duration_ticks = 780
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([])
+dividers = Array[LevelDivider]([SubResource("Div_0"), SubResource("Div_1")])
+plates = Array[LevelPlateDef]([SubResource("Plate_0")])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([SubResource("Inv_0")])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([SubResource("Rout_0")])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 430)
+exit_position = Vector2(780, 1700)
+exit_requires_loop = false
+echo_par = 1
+reasoning_difficulty = 4
+execution_difficulty = 2
+temporal_depth = 3
+loop_control_relevant = true

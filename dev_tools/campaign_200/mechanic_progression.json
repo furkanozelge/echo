@@ -1,7 +1,7 @@
 [
  {
   "mechanic": "Beacon",
-  "total_appearances": 7,
+  "total_appearances": 10,
   "intro_levels": [
    64
   ],
@@ -13,15 +13,75 @@
    66,
    69,
    79,
-   80
+   80,
+   112,
+   129,
+   134
   ],
   "mastery_levels": [],
   "first_seen": 64,
-  "last_seen": 80
+  "last_seen": 134
+ },
+ {
+  "mechanic": "Conveyor",
+  "total_appearances": 5,
+  "intro_levels": [
+   107
+  ],
+  "require_levels": [
+   109,
+   118
+  ],
+  "combine_levels": [
+   108,
+   120
+  ],
+  "mastery_levels": [],
+  "first_seen": 107,
+  "last_seen": 120
+ },
+ {
+  "mechanic": "CounterNode",
+  "total_appearances": 7,
+  "intro_levels": [
+   127
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   128,
+   129,
+   133,
+   136,
+   139,
+   140
+  ],
+  "mastery_levels": [],
+  "first_seen": 127,
+  "last_seen": 140
+ },
+ {
+  "mechanic": "CyclingWall",
+  "total_appearances": 7,
+  "intro_levels": [
+   104
+  ],
+  "require_levels": [
+   105,
+   109
+  ],
+  "combine_levels": [
+   106,
+   117,
+   119,
+   120
+  ],
+  "mastery_levels": [],
+  "first_seen": 104,
+  "last_seen": 120
  },
  {
   "mechanic": "DelayRelay",
-  "total_appearances": 6,
+  "total_appearances": 12,
   "intro_levels": [
    70
   ],
@@ -31,15 +91,40 @@
    72,
    77,
    78,
-   80
+   80,
+   123,
+   132,
+   134,
+   137,
+   138,
+   139
   ],
   "mastery_levels": [],
   "first_seen": 70,
-  "last_seen": 80
+  "last_seen": 139
+ },
+ {
+  "mechanic": "DirectionSensor",
+  "total_appearances": 6,
+  "intro_levels": [
+   121
+  ],
+  "require_levels": [
+   122
+  ],
+  "combine_levels": [
+   123,
+   136,
+   139,
+   140
+  ],
+  "mastery_levels": [],
+  "first_seen": 121,
+  "last_seen": 140
  },
  {
   "mechanic": "Door",
-  "total_appearances": 87,
+  "total_appearances": 116,
   "intro_levels": [
    4
   ],
@@ -131,11 +216,40 @@
    97,
    98,
    99,
-   100
+   100,
+   103,
+   106,
+   107,
+   108,
+   112,
+   113,
+   114,
+   115,
+   117,
+   119,
+   120,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140
   ],
   "mastery_levels": [],
   "first_seen": 4,
-  "last_seen": 100
+  "last_seen": 140
  },
  {
   "mechanic": "EchoAnchor",
@@ -160,7 +274,7 @@
  },
  {
   "mechanic": "MemoryLatch",
-  "total_appearances": 13,
+  "total_appearances": 16,
   "intro_levels": [
    46
   ],
@@ -177,11 +291,51 @@
    59,
    60,
    66,
-   95
+   95,
+   133,
+   137,
+   138
   ],
   "mastery_levels": [],
   "first_seen": 46,
-  "last_seen": 95
+  "last_seen": 138
+ },
+ {
+  "mechanic": "MovingLaser",
+  "total_appearances": 6,
+  "intro_levels": [
+   101
+  ],
+  "require_levels": [
+   102,
+   116,
+   118
+  ],
+  "combine_levels": [
+   103,
+   119
+  ],
+  "mastery_levels": [],
+  "first_seen": 101,
+  "last_seen": 119
+ },
+ {
+  "mechanic": "MovingObstacle",
+  "total_appearances": 5,
+  "intro_levels": [
+   110
+  ],
+  "require_levels": [
+   111,
+   116
+  ],
+  "combine_levels": [
+   112,
+   119
+  ],
+  "mastery_levels": [],
+  "first_seen": 110,
+  "last_seen": 119
  },
  {
   "mechanic": "OneWay",
@@ -212,7 +366,7 @@
  },
  {
   "mechanic": "Plate",
-  "total_appearances": 62,
+  "total_appearances": 83,
   "intro_levels": [
    7
   ],
@@ -279,15 +433,36 @@
    96,
    97,
    99,
-   100
+   100,
+   103,
+   106,
+   115,
+   117,
+   119,
+   120,
+   123,
+   124,
+   125,
+   126,
+   127,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   137,
+   138,
+   139,
+   140
   ],
   "mastery_levels": [],
   "first_seen": 7,
-  "last_seen": 100
+  "last_seen": 140
  },
  {
   "mechanic": "PulseRelay",
-  "total_appearances": 4,
+  "total_appearances": 6,
   "intro_levels": [
    73
   ],
@@ -295,21 +470,41 @@
   "combine_levels": [
    74,
    75,
-   79
+   79,
+   132,
+   137
   ],
   "mastery_levels": [],
   "first_seen": 73,
-  "last_seen": 79
+  "last_seen": 137
+ },
+ {
+  "mechanic": "RotatingHazard",
+  "total_appearances": 4,
+  "intro_levels": [
+   113
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   114,
+   115,
+   120
+  ],
+  "mastery_levels": [],
+  "first_seen": 113,
+  "last_seen": 120
  },
  {
   "mechanic": "Sensor",
-  "total_appearances": 17,
+  "total_appearances": 24,
   "intro_levels": [
    41
   ],
   "require_levels": [
    42,
-   43
+   43,
+   121,
+   122
   ],
   "combine_levels": [
    46,
@@ -325,15 +520,20 @@
    59,
    60,
    66,
-   95
+   95,
+   123,
+   128,
+   136,
+   139,
+   140
   ],
   "mastery_levels": [],
   "first_seen": 41,
-  "last_seen": 95
+  "last_seen": 140
  },
  {
   "mechanic": "SignalInverter",
-  "total_appearances": 6,
+  "total_appearances": 7,
   "intro_levels": [
    44
   ],
@@ -343,11 +543,12 @@
    50,
    52,
    55,
-   60
+   60,
+   131
   ],
   "mastery_levels": [],
   "first_seen": 44,
-  "last_seen": 60
+  "last_seen": 131
  },
  {
   "mechanic": "Teleport",
@@ -369,6 +570,20 @@
   "mastery_levels": [],
   "first_seen": 88,
   "last_seen": 100
+ },
+ {
+  "mechanic": "TemporalRouter",
+  "total_appearances": 2,
+  "intro_levels": [
+   130
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   131
+  ],
+  "mastery_levels": [],
+  "first_seen": 130,
+  "last_seen": 131
  },
  {
   "mechanic": "TimedLaser",
@@ -408,7 +623,7 @@
  },
  {
   "mechanic": "Toggle",
-  "total_appearances": 27,
+  "total_appearances": 32,
   "intro_levels": [
    4
   ],
@@ -440,10 +655,34 @@
    93,
    96,
    98,
-   100
+   100,
+   107,
+   108,
+   113,
+   114,
+   129
   ],
   "mastery_levels": [],
   "first_seen": 4,
-  "last_seen": 100
+  "last_seen": 129
+ },
+ {
+  "mechanic": "XorGate",
+  "total_appearances": 7,
+  "intro_levels": [
+   124
+  ],
+  "require_levels": [],
+  "combine_levels": [
+   125,
+   126,
+   135,
+   138,
+   139,
+   140
+  ],
+  "mastery_levels": [],
+  "first_seen": 124,
+  "last_seen": 140
  }
 ]

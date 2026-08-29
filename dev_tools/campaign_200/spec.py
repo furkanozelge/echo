@@ -252,6 +252,7 @@ class Relay:
     doors: tuple = ()
     param: int = 60
     reset: str = ""
+    persistent: bool = False  # keeps COUNT/LATCH state across loop boundaries
 
 
 @dataclass(frozen=True)
@@ -290,6 +291,41 @@ class Teleport:
     radius: float = 46.0
     cooldown: int = 45
 
+
+# --- Authoring rules learned from the engine --------------------------------
+#
+# Every one of these was found by a level failing verification, not by reading
+# the source. They are the non-obvious contracts an author has to respect:
+#
+# SENSOR IS ONE-SHOT PER LOOP
+#   A TimedSensorGate fires at most once per loop. "Cross it three times" is
+#   impossible; that is what makes a Counter fed by a Sensor a count of SELVES
+#   rather than of footsteps. For within-loop repetition, count a Plate instead.
+#
+# A SENSOR'S PULSE ARRIVES `delay` TICKS AFTER THE CROSSING
+#   A Counter increments on the gate OPENING, not on the crossing. A recording
+#   that ends at the moment of crossing never produces a pulse at all — leave
+#   the loop running (hold) until the gate has opened.
+#
+# APPROACH WAYPOINTS MUST CLEAR A TRIPWIRE
+#   Player radius 32 + sensor radius 26 = 58px of overlap. A waypoint closer
+#   than that registers the crossing on ARRIVAL, in whatever direction the
+#   player happened to be moving — fatal for a Direction Sensor, since the
+#   actor never exits and so never re-triggers.
+#
+# A DELAY RELAY MIRRORS ITS SOURCE
+#   Output is the input, shifted. Tapping a Plate therefore produces a window
+#   as short as the tap. To open a Door for N ticks, HOLD the Plate for N.
+#
+# WIRE A SOURCE TO A DOOR ONCE
+#   A Plate with doors=(0,) that also feeds a relay with doors=(0,) makes the
+#   Door need BOTH — so stepping off to use it closes it. Drive a Door either
+#   directly or through the relay, never both.
+#
+# A COMMITTED RECORDING HOLDS ITS LAST FRAME FOREVER
+#   EchoPlayback clamps past the end of its frames, so commit() parks an Echo
+#   permanently. That is the difference between a park (commit on the spot) and
+#   a window (hold, then walk away, then commit).
 
 # --- Solution route steps ---------------------------------------------------
 # The intended solution, authored with the level, executed verbatim by the

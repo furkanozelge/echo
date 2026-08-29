@@ -46,7 +46,26 @@ func apply_movement(desired_velocity: Vector2) -> void:
 	velocity = desired_velocity + flow_velocity()
 	move_and_slide()
 
+## Which way the Player actually travelled over the last physics tick.
+##
+## Measured as DISPLACEMENT rather than read off `velocity`, because velocity is
+## an intention and displacement is what happened: a body pressed into a wall
+## has velocity and no travel, and a dev driver that assigns velocity between
+## frames has its value overwritten before area signals fire. The V7 Direction
+## Sensor asks both actors the same question this way — an Echo answers it from
+## its recording (EchoPlayback.travel_direction), the Player from this.
+func travel_direction() -> Vector2:
+	return _travel
+
+var _prev_position: Vector2 = Vector2.ZERO
+var _travel: Vector2 = Vector2.ZERO
+
+func _ready() -> void:
+	_prev_position = global_position
+
 func _physics_process(_delta: float) -> void:
+	_travel = global_position - _prev_position
+	_prev_position = global_position
 	var move_vector := Vector2.ZERO
 	if _input_enabled:
 		move_vector = _input.get_move_vector()

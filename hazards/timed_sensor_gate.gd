@@ -106,23 +106,24 @@ func _on_crossed(who: Node) -> void:
 	triggered.emit(_trigger_tick)
 
 ## Is this actor moving the way the sensor demands? Both actors are asked the
-## same question — "which way are you travelling right now?" — but they answer
-## it from their own state rather than the sensor sampling overlap history:
-## the Player from its resolved `velocity`, an Echo from the difference
-## between the frame it is replaying and the one before it. That keeps the
-## test exact at the moment of crossing, where an overlap-sampling scheme has
-## no previous sample yet for an actor that has only just entered.
+## same question — "which way are you travelling right now?" — and both answer
+## it the same way, from their own last tick of DISPLACEMENT: the Player from
+## PlayerController.travel_direction(), an Echo from the difference between the
+## frame it is replaying and the one before it.
+##
+## Displacement, not velocity: velocity is an intention (a body pressed into a
+## wall has plenty and goes nowhere), and it can be overwritten between the
+## move and the signal. Displacement is what actually happened, and it is the
+## one measure both an actor and a recording can honestly report.
 ##
 ## The threshold is a generous dot product, not an exact heading, so brushing
 ## the line at a slight angle still counts. Nothing here is frame-perfect.
 const DIRECTION_DOT_MIN := 0.35
 
 func _travelling_the_right_way(who: Node) -> bool:
-	var travel := Vector2.ZERO
-	if who is CharacterBody2D:
-		travel = who.velocity
-	elif who.has_method("travel_direction"):
-		travel = who.travel_direction()
+	if not who.has_method("travel_direction"):
+		return false
+	var travel: Vector2 = who.travel_direction()
 	if travel.length() < 0.5:
 		return false
 	return travel.normalized().dot(required_direction.normalized()) >= DIRECTION_DOT_MIN

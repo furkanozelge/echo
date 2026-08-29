@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_cycling_wall_def.gd" id="2"]
+
+[sub_resource type="Resource" id="Cyc_0"]
+script = ExtResource("2")
+position = Vector2(530, 980)
+size = Vector2(200, 40)
+cycle_ticks = 320
+open_ticks = 140
+phase_offset_ticks = 0
+
+[sub_resource type="Resource" id="Cyc_1"]
+script = ExtResource("2")
+position = Vector2(530, 1400)
+size = Vector2(200, 40)
+cycle_ticks = 320
+open_ticks = 140
+phase_offset_ticks = 160
+
+[resource]
+script = ExtResource("1")
+id = &"c06_l105"
+loop_duration_ticks = 900
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([Rect2(90, 966, 340, 28), Rect2(630, 966, 360, 28), Rect2(90, 1386, 340, 28), Rect2(630, 1386, 360, 28)])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([SubResource("Cyc_0"), SubResource("Cyc_1")])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 430)
+exit_position = Vector2(540, 1700)
+exit_requires_loop = false
+echo_par = -1
+reasoning_difficulty = 3
+execution_difficulty = 2
+temporal_depth = 2
+loop_control_relevant = false

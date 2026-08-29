@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
+[ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="2"]
+
+[sub_resource type="Resource" id="MLaser_0"]
+script = ExtResource("2")
+position = Vector2(540, 1150)
+travel_offset = Vector2(330, 0)
+period_ticks = 300
+beam_radius = 22
+
+[resource]
+script = ExtResource("1")
+id = &"c06_l101"
+loop_duration_ticks = 780
+arena_rect = Rect2(90, 300, 900, 1500)
+extra_walls = Array[Rect2]([Rect2(90, 900, 300, 28), Rect2(690, 900, 300, 28)])
+dividers = Array[LevelDivider]([])
+plates = Array[LevelPlateDef]([])
+toggles = Array[LevelToggleDef]([])
+lasers = Array[LevelLaserDef]([])
+moving_lasers = Array[LevelMovingLaserDef]([SubResource("MLaser_0")])
+windows = Array[LevelWindowDef]([])
+sensors = Array[LevelSensorDef]([])
+one_ways = Array[LevelOneWayDef]([])
+rotating_hazards = Array[LevelRotatingHazardDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([])
+moving_obstacles = Array[LevelMovingObstacleDef]([])
+echo_anchors = Array[LevelEchoAnchorDef]([])
+signal_inverters = Array[LevelSignalInverterDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([])
+routers = Array[LevelRouterDef]([])
+relays = Array[LevelRelayDef]([])
+beacons = Array[LevelBeaconDef]([])
+resonances = Array[LevelResonanceDef]([])
+conveyors = Array[LevelConveyorDef]([])
+teleports = Array[LevelTeleportDef]([])
+door_logic = Array[int]([])
+spawn_position = Vector2(540, 430)
+exit_position = Vector2(540, 1680)
+exit_requires_loop = false
+echo_par = -1
+reasoning_difficulty = 2
+execution_difficulty = 2
+temporal_depth = 2
+loop_control_relevant = false

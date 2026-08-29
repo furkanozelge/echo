@@ -413,6 +413,7 @@ func _build_relays() -> void:
 		relay.position = relay_def.position
 		relay.mode = RELAY_MODE_BY_NAME.get(relay_def.mode, SignalRelay.Mode.DELAY)
 		relay.param_ticks = relay_def.param_ticks
+		relay.persistent = relay_def.persistent
 		relay.configure_source_count(relay_def.sources.size())
 		add_child(relay)
 		_relays.append(relay)
@@ -437,7 +438,17 @@ func _build_relays() -> void:
 		for door_idx in def.controls_door_indices:
 			_door_gates[door_idx][relay] = false
 			_wire_source_to_door(relay, door_idx)
-			register_resettable(_reset_gate.bind(door_idx, relay))
+			if def.persistent:
+				# A persistent relay keeps its output across the boundary and so
+				# emits nothing there. Clearing its gate slot would strand the
+				# Door shut with no signal left to re-open it; instead the slot
+				# survives and the Door is recomputed from it. Registered here,
+				# after _build_dividers_and_doors() registered door.set_open(false),
+				# so it runs second and wins.
+				var persistent_door_idx: int = door_idx
+				register_resettable(func() -> void: _update_door(persistent_door_idx))
+			else:
+				register_resettable(_reset_gate.bind(door_idx, relay))
 			_add_causal_link(relay.position, _doors[door_idx].position, relay)
 
 ## Resolves a source reference like "plate:0" / "beacon:1" / "relay:2" and
@@ -629,6 +640,7 @@ func _build_sensors() -> void:
 		sensor.delay_ticks = sensor_def.delay_ticks
 		sensor.open_ticks = sensor_def.open_ticks
 		sensor.actor_filter = sensor_def.actor_filter as TimedSensorGate.ActorFilter
+		sensor.required_direction = sensor_def.required_direction
 		add_child(sensor)
 		register_resettable(sensor.force_reset)
 		register_hazard(sensor)

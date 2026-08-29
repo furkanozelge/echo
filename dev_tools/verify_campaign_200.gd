@@ -138,6 +138,11 @@ func _run_level(id: String, entry: Dictionary) -> bool:
 	var completed: bool = _session.state == GameSession.State.LEVEL_COMPLETE
 	if not completed and _failure.is_empty():
 		_failure = "route finished without reaching the Exit (final pos %s)" % _player.global_position
+	if not completed:
+		# The failure line says WHICH condition never came true; this says what
+		# the level actually looked like at that moment, which is the difference
+		# between "the route is wrong" and "the mechanic is wrong".
+		_failure += "  |  state: " + _describe_world()
 
 	_results[id] = _result(int(entry["index"]), completed, _failure)
 	print("%s %-12s ticks=%-5d loops=%d deaths=%d route=%.0fpx%s"
@@ -149,6 +154,20 @@ func _run_level(id: String, entry: Dictionary) -> bool:
 	await physics_frame
 	await physics_frame
 	return completed
+
+## One-line snapshot of every built mechanic's live state, for failure reports.
+func _describe_world() -> String:
+	var parts: PackedStringArray = []
+	for spec in [["door", "is_open"], ["plate", "is_active"], ["toggle", "is_active"],
+			["sensor", "is_open"], ["relay", "is_active"], ["beacon", "is_active"],
+			["resonance", "is_active"], ["sync", "is_active"], ["anchor", "is_active"]]:
+		var kind: String = spec[0]
+		var built: Array = _level.get_built(kind)
+		for i in built.size():
+			parts.append("%s%d=%s" % [kind, i, built[i].get(spec[1])])
+	parts.append("pos=%s loop=%d tick=%d" % [_player.global_position,
+		_session.loop_index, _session.clock.current_tick])
+	return " ".join(parts)
 
 func _result(index: int, completed: bool, failure: String) -> Dictionary:
 	return {

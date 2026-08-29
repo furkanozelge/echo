@@ -26,6 +26,7 @@ sources = PackedStringArray("plate:0")
 controls_door_indices = Array[int]([0])
 param_ticks = 260
 reset_source = ""
+persistent = false
 
 [resource]
 script = ExtResource("1")
