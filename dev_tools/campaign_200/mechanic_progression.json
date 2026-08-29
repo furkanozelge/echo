@@ -522,7 +522,7 @@
  },
  {
   "mechanic": "Plate",
-  "total_appearances": 116,
+  "total_appearances": 117,
   "intro_levels": [
    7
   ],
@@ -592,6 +592,7 @@
    100,
    103,
    106,
+   108,
    115,
    117,
    119,
@@ -909,7 +910,7 @@
  },
  {
   "mechanic": "Toggle",
-  "total_appearances": 38,
+  "total_appearances": 37,
   "intro_levels": [
    4
   ],
@@ -943,7 +944,6 @@
    98,
    100,
    107,
-   108,
    113,
    114,
    129,

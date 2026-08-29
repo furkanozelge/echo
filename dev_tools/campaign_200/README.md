@@ -30,6 +30,22 @@ read. It refuses to write the registry unless there are exactly 200 levels.
 | `plots.py` | does difficulty rise and breathe, does the Echo stay relevant, does every mechanic recur? |
 | `campaign_200_capture.gd` | what does it all actually LOOK like? Contact sheets from the real 3D presentation. Must run WITHOUT `--headless`. |
 
+## The arena is fitted, not authored
+
+Every level is written against the default 900x1500 room, but `build.py` emits
+the *smallest room that comfortably contains the level* — computed from its
+walls, mechanics, spawn, exit and route waypoints, plus clearance for the wall,
+the Player's body and some slack.
+
+This is a §45 fix. Two hundred boards sharing one rectangle made the
+all-levels contact sheet read as algorithmically repetitive even where the
+puzzles were not. Fitting each room to its own content removes the dead space
+and gives the campaign genuinely varied proportions without moving a single
+gameplay coordinate.
+
+Vertically only, deliberately: a Door's gap is centred on the arena's own
+centre, so narrowing a room would silently slide every Door sideways.
+
 ## Authoring a level
 
 See `spec.py` for the vocabulary and, at the bottom of it, the engine contracts

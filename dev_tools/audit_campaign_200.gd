@@ -30,7 +30,11 @@ extends SceneTree
 const SOLUTIONS_PATH := "res://dev_tools/campaign_200/solutions.json"
 const RESULTS_PATH := "res://dev_tools/campaign_200/audit_results.json"
 
-const CELL := 24.0          # grid resolution, px
+## Grid resolution. 24px missed a legal 72px corridor on c09_l170: with a 30px
+## probe the walkable band was only 12px tall, and no 24px cell centre landed
+## in it, so a passable route read as a softlock. 16px guarantees a centre
+## inside any corridor a 32px-radius Player can actually fit through.
+const CELL := 16.0
 const PROBE_RADIUS := 30.0  # just under the Player's 32px body, so a legal gap is never called solid
 const WORLD_LAYER := 1      # project.godot layer 1 = "World"
 

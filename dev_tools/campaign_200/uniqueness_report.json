@@ -38,13 +38,6 @@
   },
   {
    "score": 0.897,
-   "a": 101,
-   "a_title": "The Sweep",
-   "b": 102,
-   "b_title": "Follow It Down"
-  },
-  {
-   "score": 0.897,
    "a": 67,
    "a_title": "The Beam",
    "b": 68,
@@ -280,6 +273,13 @@
    "a_title": "Chapter Challenge: No Spare Parts",
    "b": 200,
    "b_title": "Capstone: Echo Loop"
+  },
+  {
+   "score": 0.793,
+   "a": 146,
+   "a_title": "Arrive Together",
+   "b": 147,
+   "b_title": "Meet Me Late"
   }
  ],
  "closest_overall": [
@@ -310,13 +310,6 @@
    "a_title": "Two Rings",
    "b": 156,
    "b_title": "Break Up, Reform"
-  },
-  {
-   "score": 0.931,
-   "a": 90,
-   "a_title": "The Landing",
-   "b": 185,
-   "b_title": "The Wrong Half"
   },
   {
    "score": 0.931,
@@ -417,6 +410,13 @@
    "b_title": "Two Windows"
   },
   {
+   "score": 0.931,
+   "a": 10,
+   "a_title": "Flip and Hold",
+   "b": 15,
+   "b_title": "Three Chambers"
+  },
+  {
    "score": 0.917,
    "a": 152,
    "a_title": "Three in the Circle",
@@ -469,13 +469,6 @@
    "score": 0.897,
    "a": 104,
    "a_title": "The Shutter",
-   "b": 109,
-   "b_title": "Carried Across"
-  },
-  {
-   "score": 0.897,
-   "a": 104,
-   "a_title": "The Shutter",
    "b": 105,
    "b_title": "Out of Phase"
   },
@@ -492,13 +485,6 @@
    "a_title": "The Sweep",
    "b": 116,
    "b_title": "Moving Cover"
-  },
-  {
-   "score": 0.897,
-   "a": 101,
-   "a_title": "The Sweep",
-   "b": 102,
-   "b_title": "Follow It Down"
   },
   {
    "score": 0.897,
@@ -530,13 +516,6 @@
   },
   {
    "score": 0.897,
-   "a": 34,
-   "a_title": "Different Jobs",
-   "b": 186,
-   "b_title": "Two Windows, One Corridor"
-  },
-  {
-   "score": 0.897,
    "a": 32,
    "a_title": "Hold, Then Go",
    "b": 130,
@@ -562,6 +541,27 @@
    "a_title": "Meet Yourself",
    "b": 36,
    "b_title": "Don't Follow Me"
+  },
+  {
+   "score": 0.897,
+   "a": 28,
+   "a_title": "A Moment, Not a Place",
+   "b": 37,
+   "b_title": "The Long Pause"
+  },
+  {
+   "score": 0.897,
+   "a": 28,
+   "a_title": "A Moment, Not a Place",
+   "b": 31,
+   "b_title": "The Escort"
+  },
+  {
+   "score": 0.897,
+   "a": 22,
+   "a_title": "Two Ghosts",
+   "b": 38,
+   "b_title": "Two Selves, One Window"
   }
  ],
  "identical_fingerprints": 0

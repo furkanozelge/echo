@@ -259,21 +259,23 @@ LEVELS = [
         aha="Down here I cannot fix anything. I can only avoid breaking it — and now I have to do that at a pace someone else set.",
         why="Reprises L95's structure with a Teleport instead of a One-Way, which changes the geometry of the mistake without changing the rule — synthesis rather than repetition.",
         arena=ARENA,
-        walls=flank(860, 300, 200) + ((90, 1120, 700, 28),) + flank(1560, 600, 200),
+        walls=flank(860, 300, 200) + ((90, 1120, 700, 28),) + flank(1480, 600, 200),
         sensors=(Sensor(pos=(300, 860), sensor=(340, -220), size=(200, 28),
                         delay=60, open=280),),
         teleports=(Teleport(pos=(300, 980), target=(300, 1280)),),
-        windows=(Window(pos=(600, 1560), pad=(-300, -200), size=(200, 40), window=320),),
-        plates=(Plate(pos=(430, 1400), doors=()),),   # the reset, on the short way down
+        windows=(Window(pos=(600, 1480), pad=(-300, -200), size=(200, 40), window=320),),
+        plates=(Plate(pos=(450, 1330), doors=()),),   # the reset, squarely on the diagonal from the pad to the gate
         relays=(Relay(pos=(800, 1300), mode="latch", sources=("sensor:0",),
                       doors=(0,), reset="plate:0"),),
         dividers=(Divider(y=1660, gap_width=GAP_NORMAL, gap_offset=250),),
         spawn=(540, 430), exit=(790, 1760),
         loop_ticks=900, loop_control_relevant=False,
         reasoning=4, execution_difficulty=3, temporal_depth=3, target_loops=1,
+        # Down the left wall and along the bottom: the diagonal from the pad's
+        # landing to the gate runs straight over the reset.
         route=(go(640, 640), go(300, 780), wait("sensor_gate:0", 300),
-               warp(300, 980), go(300, 1360), go(300, 1480), go(600, 1480),
-               wait("window:0", 300), go(600, 1620), go(790, 1620),
+               warp(300, 980), go(300, 1420), go(600, 1430),
+               wait("window:0", 300), go(600, 1560), go(790, 1600),
                wait("door:0", 300), go(790, 1760)),
     ),
 

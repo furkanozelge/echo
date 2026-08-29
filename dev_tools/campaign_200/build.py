@@ -260,7 +260,7 @@ def emit_tres(lv: Level) -> str:
     out.append('script = ExtResource("1")')
     out.append("id = &\"%s\"" % lv.id)
     out.append("loop_duration_ticks = %d" % lv.loop_ticks)
-    out.append("arena_rect = %s" % rect2(lv.arena))
+    out.append("arena_rect = %s" % rect2(lv.fitted_arena()))
     out.append("extra_walls = Array[Rect2]([%s])"
                % ", ".join(rect2(w) for w in lv.walls))
     for field_name, _s, _p, _t, _e in SECTIONS:
@@ -513,7 +513,7 @@ def validate(levels):
         if not lv.insight or not lv.why:
             errors.append("%s: missing design record (insight/why)" % lv.id)
 
-        ax, ay, aw, ah = lv.arena
+        ax, ay, aw, ah = lv.fitted_arena()
         for label, p in (("spawn", lv.spawn), ("exit", lv.exit)):
             if not (ax + spec.WALL <= p[0] <= ax + aw - spec.WALL
                     and ay + spec.WALL <= p[1] <= ay + ah - spec.WALL):

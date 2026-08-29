@@ -69,7 +69,7 @@ def wall_signature(lv):
     Exact rectangles would make every level unique and the check worthless; what
     matters is whether the board is CUT the same way.
     """
-    ay, ah = lv.arena[1], lv.arena[3]
+    ay, ah = lv.fitted_arena()[1], lv.fitted_arena()[3]
     bands = [0, 0, 0]
     for rect in lv.walls:
         band = min(int((rect[1] - ay) / ah * 3), 2)
@@ -114,14 +114,17 @@ def rules(lv):
 
 
 def fingerprint(lv):
+    # The FITTED arena, not the authored one: spawn/exit regions are about
+    # where things sit in the room the player actually sees.
+    arena = lv.fitted_arena()
     interactions = (len(lv.plates) + len(lv.toggles) + len(lv.anchors)
                     + len(lv.inverters) + len(lv.sync_nodes) + len(lv.routers)
                     + len(lv.relays) + len(lv.resonances) + len(lv.teleports))
     return {
         "rules": rules(lv),
         "walls": wall_signature(lv),
-        "spawn": region(lv.spawn, lv.arena),
-        "exit": region(lv.exit, lv.arena),
+        "spawn": region(lv.spawn, arena),
+        "exit": region(lv.exit, arena),
         "mechanics": frozenset(lv.primary_mechanics()),
         "chambers": len(lv.dividers) + 1,
         "interactions": interactions,

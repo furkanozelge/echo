@@ -432,6 +432,84 @@ class Level:
     # --- verification ---
     route: tuple = ()            # the intended solution, executed by the solver
 
+    def content_bounds(self) -> tuple:
+        """Bounding box of everything the level actually uses, in world px.
+
+        Includes route waypoints: a board must contain the solution, not just
+        the objects. Sizes are treated as extents around a centre, matching how
+        every mechanic def is authored.
+        """
+        xs, ys = [], []
+
+        def point(p, half_w=0.0, half_h=0.0):
+            xs.extend((p[0] - half_w, p[0] + half_w))
+            ys.extend((p[1] - half_h, p[1] + half_h))
+
+        point(self.spawn)
+        point(self.exit)
+        for r in self.walls:
+            xs.extend((r[0], r[0] + r[2]))
+            ys.extend((r[1], r[1] + r[3]))
+        for d in self.dividers:
+            ys.extend((d.y - WALL, d.y + WALL))
+        for group in (self.plates, self.toggles, self.anchors, self.inverters,
+                      self.sync_nodes, self.routers, self.relays, self.beacons,
+                      self.resonances, self.lasers, self.rotors):
+            for item in group:
+                point(item.pos, 60.0, 60.0)
+        for group in (self.windows, self.sensors):
+            for item in group:
+                point(item.pos, item.size[0] / 2.0, 40.0)
+                offset = item.pad if hasattr(item, "pad") else item.sensor
+                point((item.pos[0] + offset[0], item.pos[1] + offset[1]), 50.0, 50.0)
+        for o in self.one_ways:
+            point(o.pos, o.size[0] / 2.0, o.size[1] / 2.0 + 20.0)
+        for c in self.cycling_walls:
+            point(c.pos, c.size[0] / 2.0, c.size[1] / 2.0)
+        for m in self.moving_obstacles:
+            point((m.pos[0] + m.travel[0] / 2.0, m.pos[1] + m.travel[1] / 2.0),
+                  m.size[0] / 2.0 + abs(m.travel[0]) / 2.0,
+                  m.size[1] / 2.0 + abs(m.travel[1]) / 2.0)
+        for m in self.moving_lasers:
+            point((m.pos[0] + m.travel[0] / 2.0, m.pos[1] + m.travel[1] / 2.0),
+                  abs(m.travel[0]) / 2.0 + m.radius, abs(m.travel[1]) / 2.0 + m.radius)
+        for c in self.conveyors:
+            point(c.pos, c.size[0] / 2.0, c.size[1] / 2.0)
+        for t in self.teleports:
+            point(t.pos, t.radius, t.radius)
+            point(t.target, t.radius, t.radius)
+        for step in self.route:
+            if "to" in step:
+                point(step["to"])
+        return (min(xs), min(ys), max(xs), max(ys))
+
+    # Clearance from the outermost thing a level uses to its wall: the wall
+    # itself, the Player's body, and enough slack that a route hugging the edge
+    # is never pinched against it.
+    ARENA_MARGIN = WALL + PLAYER_R + 26.0
+
+    def fitted_arena(self) -> tuple:
+        """The smallest arena that comfortably contains this level.
+
+        Every board was authored against one default 900x1500 rectangle, which
+        made two hundred levels share a silhouette even where their content did
+        not (§45: an all-levels contact sheet that looks algorithmically
+        repetitive is a stop condition). Sizing each board to its own puzzle
+        removes the dead space and gives the campaign genuinely varied
+        proportions, without moving a single gameplay coordinate.
+        """
+        _left, top, _right, bottom = self.content_bounds()
+        ax, ay, aw, ah = self.arena
+        y = max(math.floor((top - self.ARENA_MARGIN) / 10.0) * 10.0, ay)
+        h = min(math.ceil((bottom + self.ARENA_MARGIN - y) / 10.0) * 10.0, ay + ah - y)
+        # VERTICAL ONLY, deliberately. A Door's gap is centred on the arena's
+        # own centre (DataLevelRunner._build_dividers_and_doors), so narrowing
+        # the room would silently slide every Door sideways and invalidate two
+        # hundred verified routes. Height carries the variation instead: the
+        # aspect still moves from about 0.6 to 0.9, which is what a contact
+        # sheet reads. Width is also what flank() walls were computed against.
+        return (ax, y, aw, h)
+
     def primary_mechanics(self) -> list:
         """Mechanic families actually present, for the manifest and drought audit."""
         out = []

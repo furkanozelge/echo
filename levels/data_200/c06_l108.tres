@@ -2,38 +2,38 @@
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
-[ext_resource type="Script" path="res://levels/data/level_toggle_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
 [ext_resource type="Script" path="res://levels/data/level_conveyor_def.gd" id="4"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
 y = 1560
 gap_width = 200
-gap_center_x_offset = 250
+gap_center_x_offset = -250
 
-[sub_resource type="Resource" id="Tog_0"]
+[sub_resource type="Resource" id="Plate_0"]
 script = ExtResource("3")
-position = Vector2(790, 1420)
+position = Vector2(790, 1400)
+radius = -1
 controls_door_indices = Array[int]([0])
-requires_before = Array[int]([])
-persistent = false
+actor_filter = 2
 
 [sub_resource type="Resource" id="Conv_0"]
 script = ExtResource("4")
 position = Vector2(720, 1080)
 size = Vector2(500, 480)
 push_direction = Vector2(0, -1)
-strength = 380
+strength = 250
 
 [resource]
 script = ExtResource("1")
 id = &"c06_l108"
-loop_duration_ticks = 840
-arena_rect = Rect2(90, 300, 900, 1500)
+loop_duration_ticks = 780
+arena_rect = Rect2(90, 340, 900, 1460)
 extra_walls = Array[Rect2]([Rect2(450, 800, 28, 560)])
 dividers = Array[LevelDivider]([SubResource("Div_0")])
-plates = Array[LevelPlateDef]([])
-toggles = Array[LevelToggleDef]([SubResource("Tog_0")])
+plates = Array[LevelPlateDef]([SubResource("Plate_0")])
+toggles = Array[LevelToggleDef]([])
 lasers = Array[LevelLaserDef]([])
 moving_lasers = Array[LevelMovingLaserDef]([])
 windows = Array[LevelWindowDef]([])
@@ -53,10 +53,10 @@ conveyors = Array[LevelConveyorDef]([SubResource("Conv_0")])
 teleports = Array[LevelTeleportDef]([])
 door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)
-exit_position = Vector2(790, 1720)
+exit_position = Vector2(290, 1720)
 exit_requires_loop = false
-echo_par = -1
+echo_par = 1
 reasoning_difficulty = 3
-execution_difficulty = 2
-temporal_depth = 1
-loop_control_relevant = false
+execution_difficulty = 3
+temporal_depth = 2
+loop_control_relevant = true

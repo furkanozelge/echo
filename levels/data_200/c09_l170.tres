@@ -16,14 +16,14 @@ gap_center_x_offset = 250
 
 [sub_resource type="Resource" id="Plate_0"]
 script = ExtResource("3")
-position = Vector2(430, 1400)
+position = Vector2(450, 1330)
 radius = -1
 controls_door_indices = Array[int]([])
 actor_filter = 0
 
 [sub_resource type="Resource" id="Win_0"]
 script = ExtResource("4")
-position = Vector2(600, 1560)
+position = Vector2(600, 1480)
 pad_offset = Vector2(-300, -200)
 gate_size = Vector2(200, 40)
 window_ticks = 320
@@ -59,8 +59,8 @@ cooldown_ticks = 45
 script = ExtResource("1")
 id = &"c09_l170"
 loop_duration_ticks = 900
-arena_rect = Rect2(90, 300, 900, 1500)
-extra_walls = Array[Rect2]([Rect2(90, 846, 110, 28), Rect2(400, 846, 590, 28), Rect2(90, 1120, 700, 28), Rect2(90, 1546, 410, 28), Rect2(700, 1546, 290, 28)])
+arena_rect = Rect2(90, 340, 900, 1460)
+extra_walls = Array[Rect2]([Rect2(90, 846, 110, 28), Rect2(400, 846, 590, 28), Rect2(90, 1120, 700, 28), Rect2(90, 1466, 410, 28), Rect2(700, 1466, 290, 28)])
 dividers = Array[LevelDivider]([SubResource("Div_0")])
 plates = Array[LevelPlateDef]([SubResource("Plate_0")])
 toggles = Array[LevelToggleDef]([])

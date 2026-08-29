@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"c01_l011"
 loop_duration_ticks = 780
-arena_rect = Rect2(90, 300, 900, 1500)
+arena_rect = Rect2(90, 330, 900, 1410)
 extra_walls = Array[Rect2]([Rect2(90, 800, 280, 28), Rect2(520, 800, 470, 28), Rect2(90, 1150, 600, 28), Rect2(330, 1450, 660, 28)])
 dividers = Array[LevelDivider]([])
 plates = Array[LevelPlateDef]([])

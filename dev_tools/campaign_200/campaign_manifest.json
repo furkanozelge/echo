@@ -2533,23 +2533,23 @@
   "chapter": 6,
   "chapter_name": "MOTION",
   "title_internal": "Upstream",
-  "insight": "The Toggle is straight down, and straight down is a current running the other way.",
+  "insight": "The Plate is at the bottom of a current running the other way. Going down there costs most of a loop \u2014 but only for someone who has to come back.",
   "primary_mechanics": [
    "Conveyor",
    "Door",
-   "Toggle"
+   "Plate"
   ],
-  "echo_required": false,
+  "echo_required": true,
   "target_loops": 1,
   "reasoning_difficulty": 3,
-  "execution_difficulty": 2,
-  "temporal_depth": 1,
-  "intended_solution_summary": "Take the dry channel down the left and along the bottom rather than wading up the strip.",
-  "echo_role": "None.",
-  "failure_or_misread": "Pushing down the strip because it is the short line, and arriving with the loop nearly spent.",
-  "aha": "The current does not stop me. It charges me, and the price is the whole loop.",
-  "why_this_level_exists": "Makes the strip a COST rather than a wall \u2014 the player can always force it, which keeps this a decision instead of an obstacle (\u00a78).",
-  "route_steps": 5
+  "execution_difficulty": 3,
+  "temporal_depth": 2,
+  "intended_solution_summary": "Spend one loop wading down the current and parking on the Plate. Then take the dry channel to the Exit and never enter the strip again.",
+  "echo_role": "An Echo that pays a toll the live player would have to pay every single loop \u2014 the first time a current makes DELEGATION the cheaper answer rather than a faster route.",
+  "failure_or_misread": "Wading down every loop because the strip is the direct line, and spending most of each one in a current that is charging you for it.",
+  "aha": "The current does not stop me. It charges me \u2014 so I should only pay once.",
+  "why_this_level_exists": "Makes the Flow Strip a COST rather than a wall (\u00a78: the player can always force it), and pairs that cost with the Echo so the answer is economic rather than athletic.",
+  "route_steps": 8
  },
  {
   "id": "c06_l109",
@@ -4076,7 +4076,7 @@
   "failure_or_misread": "Taking the pad early to scout, then having to spend the loop climbing back to an arming line you can no longer reach.",
   "aha": "Down here I cannot fix anything. I can only avoid breaking it \u2014 and now I have to do that at a pace someone else set.",
   "why_this_level_exists": "Reprises L95's structure with a Teleport instead of a One-Way, which changes the geometry of the mistake without changing the rule \u2014 synthesis rather than repetition.",
-  "route_steps": 12
+  "route_steps": 11
  },
  {
   "id": "c09_l171",
