@@ -1,0 +1,14 @@
+{
+	"c10_l182": {
+		"completed": true,
+		"control_friction": 0.02,
+		"deaths": 0,
+		"failure": "",
+		"index": 182,
+		"loops": 1,
+		"route_length_px": 2373.0,
+		"seconds": 5.82,
+		"ticks": 349,
+		"wait_ticks": 0
+	}
+}

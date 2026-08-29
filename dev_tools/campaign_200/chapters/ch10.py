@@ -79,8 +79,13 @@ LEVELS = [
         # go() to the landing point after the warp is not redundant: the pad
         # fires after advance_tick() has already recorded this tick, so a
         # commit on the jump itself stores the position BEFORE it.
-        route=(go(700, 1000), go(700, 1220), warp(700, 1300), go(250, 800), commit(),
-               go(700, 1000), go(700, 1220), go(290, 1300),
+        # The waypoint below the One-Way is offset from the pad rather than
+        # directly above it: at (700,1220) the closest approach to the pad on
+        # the way west is 78px, exactly the contact distance, so the scripted
+        # driver missed it and a real drag clipped it — sending loop 2 into the
+        # sealed alcove. (660,1200) clears it by 108px.
+        route=(go(700, 1000), go(660, 1200), warp(700, 1300), go(250, 800), commit(),
+               go(700, 1000), go(660, 1200), go(290, 1300),
                wait("door:0", 300), go(290, 1700)),
     ),
 
