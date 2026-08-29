@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="3"]
-[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_one_way_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="5"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
-y = 1440
+y = 1500
 gap_width = 200
 gap_center_x_offset = -260
 
@@ -31,8 +32,14 @@ open_ticks = 220
 actor_filter = 2
 required_direction = Vector2(0, 0)
 
-[sub_resource type="Resource" id="Relay_0"]
+[sub_resource type="Resource" id="OneWay_0"]
 script = ExtResource("4")
+position = Vector2(300, 1320)
+size = Vector2(200, 28)
+passable_direction = Vector2(0, 1)
+
+[sub_resource type="Resource" id="Relay_0"]
+script = ExtResource("5")
 position = Vector2(400, 1300)
 mode = "latch"
 sources = PackedStringArray("sensor:1")
@@ -44,9 +51,9 @@ persistent = false
 [resource]
 script = ExtResource("1")
 id = &"c10_l187"
-loop_duration_ticks = 840
+loop_duration_ticks = 900
 arena_rect = Rect2(90, 300, 900, 1500)
-extra_walls = Array[Rect2]([Rect2(90, 866, 590, 28), Rect2(880, 866, 110, 28)])
+extra_walls = Array[Rect2]([Rect2(90, 866, 590, 28), Rect2(880, 866, 110, 28), Rect2(90, 1306, 110, 28), Rect2(400, 1306, 590, 28)])
 dividers = Array[LevelDivider]([SubResource("Div_0")])
 plates = Array[LevelPlateDef]([])
 toggles = Array[LevelToggleDef]([])
@@ -54,7 +61,7 @@ lasers = Array[LevelLaserDef]([])
 moving_lasers = Array[LevelMovingLaserDef]([])
 windows = Array[LevelWindowDef]([])
 sensors = Array[LevelSensorDef]([SubResource("Sens_0"), SubResource("Sens_1")])
-one_ways = Array[LevelOneWayDef]([])
+one_ways = Array[LevelOneWayDef]([SubResource("OneWay_0")])
 rotating_hazards = Array[LevelRotatingHazardDef]([])
 cycling_walls = Array[LevelCyclingWallDef]([])
 moving_obstacles = Array[LevelMovingObstacleDef]([])

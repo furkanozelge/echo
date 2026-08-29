@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
-[ext_resource type="Script" path="res://levels/data/level_signal_inverter_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_cycling_wall_def.gd" id="4"]
+[ext_resource type="Script" path="res://levels/data/level_signal_inverter_def.gd" id="5"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
@@ -24,8 +25,16 @@ radius = -1
 controls_door_indices = Array[int]([0])
 actor_filter = 2
 
-[sub_resource type="Resource" id="Inv_0"]
+[sub_resource type="Resource" id="Cyc_0"]
 script = ExtResource("4")
+position = Vector2(530, 1240)
+size = Vector2(200, 40)
+cycle_ticks = 340
+open_ticks = 150
+phase_offset_ticks = 0
+
+[sub_resource type="Resource" id="Inv_0"]
+script = ExtResource("5")
 position = Vector2(760, 1300)
 source_plate_index = 0
 controls_door_indices = Array[int]([1])
@@ -35,7 +44,7 @@ script = ExtResource("1")
 id = &"c09_l162"
 loop_duration_ticks = 780
 arena_rect = Rect2(90, 300, 900, 1500)
-extra_walls = Array[Rect2]([Rect2(90, 1140, 400, 28), Rect2(662, 1140, 328, 28)])
+extra_walls = Array[Rect2]([Rect2(90, 1140, 400, 28), Rect2(662, 1140, 328, 28), Rect2(90, 1226, 340, 28), Rect2(630, 1226, 360, 28)])
 dividers = Array[LevelDivider]([SubResource("Div_0"), SubResource("Div_1")])
 plates = Array[LevelPlateDef]([SubResource("Plate_0")])
 toggles = Array[LevelToggleDef]([])
@@ -45,7 +54,7 @@ windows = Array[LevelWindowDef]([])
 sensors = Array[LevelSensorDef]([])
 one_ways = Array[LevelOneWayDef]([])
 rotating_hazards = Array[LevelRotatingHazardDef]([])
-cycling_walls = Array[LevelCyclingWallDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([SubResource("Cyc_0")])
 moving_obstacles = Array[LevelMovingObstacleDef]([])
 echo_anchors = Array[LevelEchoAnchorDef]([])
 signal_inverters = Array[LevelSignalInverterDef]([SubResource("Inv_0")])

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="2"]
+[ext_resource type="Script" path="res://levels/data/level_conveyor_def.gd" id="3"]
 
 [sub_resource type="Resource" id="MLaser_0"]
 script = ExtResource("2")
@@ -16,6 +17,13 @@ position = Vector2(400, 1400)
 travel_offset = Vector2(340, 0)
 period_ticks = 360
 beam_radius = 22
+
+[sub_resource type="Resource" id="Conv_0"]
+script = ExtResource("3")
+position = Vector2(540, 1240)
+size = Vector2(260, 260)
+push_direction = Vector2(0, 1)
+strength = 200
 
 [resource]
 script = ExtResource("1")
@@ -41,7 +49,7 @@ routers = Array[LevelRouterDef]([])
 relays = Array[LevelRelayDef]([])
 beacons = Array[LevelBeaconDef]([])
 resonances = Array[LevelResonanceDef]([])
-conveyors = Array[LevelConveyorDef]([])
+conveyors = Array[LevelConveyorDef]([SubResource("Conv_0")])
 teleports = Array[LevelTeleportDef]([])
 door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)

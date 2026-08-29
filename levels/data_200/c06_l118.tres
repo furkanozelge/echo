@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_moving_laser_def.gd" id="2"]
-[ext_resource type="Script" path="res://levels/data/level_conveyor_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_cycling_wall_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_conveyor_def.gd" id="4"]
 
 [sub_resource type="Resource" id="MLaser_0"]
 script = ExtResource("2")
@@ -11,8 +12,16 @@ travel_offset = Vector2(300, 0)
 period_ticks = 360
 beam_radius = 22
 
-[sub_resource type="Resource" id="Conv_0"]
+[sub_resource type="Resource" id="Cyc_0"]
 script = ExtResource("3")
+position = Vector2(530, 1540)
+size = Vector2(200, 40)
+cycle_ticks = 360
+open_ticks = 160
+phase_offset_ticks = 0
+
+[sub_resource type="Resource" id="Conv_0"]
+script = ExtResource("4")
 position = Vector2(540, 1180)
 size = Vector2(260, 420)
 push_direction = Vector2(0, 1)
@@ -23,7 +32,7 @@ script = ExtResource("1")
 id = &"c06_l118"
 loop_duration_ticks = 900
 arena_rect = Rect2(90, 300, 900, 1500)
-extra_walls = Array[Rect2]([Rect2(90, 880, 240, 28), Rect2(750, 880, 240, 28)])
+extra_walls = Array[Rect2]([Rect2(90, 880, 240, 28), Rect2(750, 880, 240, 28), Rect2(90, 1526, 340, 28), Rect2(630, 1526, 360, 28)])
 dividers = Array[LevelDivider]([])
 plates = Array[LevelPlateDef]([])
 toggles = Array[LevelToggleDef]([])
@@ -33,7 +42,7 @@ windows = Array[LevelWindowDef]([])
 sensors = Array[LevelSensorDef]([])
 one_ways = Array[LevelOneWayDef]([])
 rotating_hazards = Array[LevelRotatingHazardDef]([])
-cycling_walls = Array[LevelCyclingWallDef]([])
+cycling_walls = Array[LevelCyclingWallDef]([SubResource("Cyc_0")])
 moving_obstacles = Array[LevelMovingObstacleDef]([])
 echo_anchors = Array[LevelEchoAnchorDef]([])
 signal_inverters = Array[LevelSignalInverterDef]([])
@@ -46,7 +55,7 @@ conveyors = Array[LevelConveyorDef]([SubResource("Conv_0")])
 teleports = Array[LevelTeleportDef]([])
 door_logic = Array[int]([])
 spawn_position = Vector2(540, 430)
-exit_position = Vector2(540, 1700)
+exit_position = Vector2(540, 1720)
 exit_requires_loop = false
 echo_par = -1
 reasoning_difficulty = 4

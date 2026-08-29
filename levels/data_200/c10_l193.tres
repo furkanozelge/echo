@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
 [ext_resource type="Script" path="res://levels/data/level_sensor_def.gd" id="4"]
-[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="5"]
-[ext_resource type="Script" path="res://levels/data/level_resonance_def.gd" id="6"]
+[ext_resource type="Script" path="res://levels/data/level_sync_node_def.gd" id="5"]
+[ext_resource type="Script" path="res://levels/data/level_relay_def.gd" id="6"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
@@ -36,18 +36,15 @@ open_ticks = 300
 actor_filter = 2
 required_direction = Vector2(0, 0)
 
-[sub_resource type="Resource" id="Relay_0"]
+[sub_resource type="Resource" id="Sync_0"]
 script = ExtResource("5")
-position = Vector2(560, 1200)
-mode = "latch"
-sources = PackedStringArray("resonance:0")
+position = Vector2(300, 880)
+radius = 60
+tolerance_ticks = 120
 controls_door_indices = Array[int]([1])
-param_ticks = 60
-reset_source = ""
-persistent = false
 
-[sub_resource type="Resource" id="Relay_1"]
-script = ExtResource("5")
+[sub_resource type="Resource" id="Relay_0"]
+script = ExtResource("6")
 position = Vector2(760, 1200)
 mode = "latch"
 sources = PackedStringArray("sensor:0")
@@ -55,13 +52,6 @@ controls_door_indices = Array[int]([1])
 param_ticks = 60
 reset_source = ""
 persistent = false
-
-[sub_resource type="Resource" id="Reso_0"]
-script = ExtResource("6")
-position = Vector2(300, 880)
-radius = 68
-required_actors = 2
-controls_door_indices = Array[int]([])
 
 [resource]
 script = ExtResource("1")
@@ -82,11 +72,11 @@ cycling_walls = Array[LevelCyclingWallDef]([])
 moving_obstacles = Array[LevelMovingObstacleDef]([])
 echo_anchors = Array[LevelEchoAnchorDef]([])
 signal_inverters = Array[LevelSignalInverterDef]([])
-sync_nodes = Array[LevelSyncNodeDef]([])
+sync_nodes = Array[LevelSyncNodeDef]([SubResource("Sync_0")])
 routers = Array[LevelRouterDef]([])
-relays = Array[LevelRelayDef]([SubResource("Relay_0"), SubResource("Relay_1")])
+relays = Array[LevelRelayDef]([SubResource("Relay_0")])
 beacons = Array[LevelBeaconDef]([])
-resonances = Array[LevelResonanceDef]([SubResource("Reso_0")])
+resonances = Array[LevelResonanceDef]([])
 conveyors = Array[LevelConveyorDef]([])
 teleports = Array[LevelTeleportDef]([])
 door_logic = Array[int]([])

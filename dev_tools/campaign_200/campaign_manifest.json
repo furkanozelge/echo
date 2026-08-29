@@ -305,7 +305,7 @@
   "execution_difficulty": 2,
   "temporal_depth": 2,
   "intended_solution_summary": "Loop 1: hold the Plate. Loop 2: through Door 1, flip the Toggle, on through Door 2.",
-  "echo_role": "The Echo holds the OUTER door so the player can reach a switch that was never reachable before.",
+  "echo_role": "The Echo holds the OUTER door so the player can reach a switch that was never reachable before. The Plate refuses the living outright, so there is no version of this where the player holds it themselves.",
   "failure_or_misread": "Hunting for a way to reach the Toggle without spending the Echo, because it looks close on the map.",
   "aha": "The Echo does not just open my route \u2014 it opens my options.",
   "why_this_level_exists": "Escalates L6's ordering lesson from 'touch A before B' to 'be somewhere before you can act', the shape most of Chapter 5 is built from.",
@@ -2148,10 +2148,11 @@
   "chapter": 5,
   "chapter_name": "COMMITMENT",
   "title_internal": "The Echo Jumps",
-  "insight": "Your recording contains the jump. Watch it: your past self blinks across the board at exactly the moment you did.",
+  "insight": "Your recording contains the jump \u2014 and the line below the landing pad only counts a crossing made by something that has already happened.",
   "primary_mechanics": [
    "Door",
-   "Plate",
+   "MemoryLatch",
+   "Sensor",
    "Teleport"
   ],
   "echo_required": true,
@@ -2160,11 +2161,11 @@
   "execution_difficulty": 2,
   "temporal_depth": 3,
   "intended_solution_summary": "Record a loop that waits, then takes the pad; in the next loop be at the Door as the Echo lands on the Plate.",
-  "echo_role": "A teleport inside a recording \u2014 the Echo's position is replayed, so it makes the same impossible move on the same tick, every loop.",
+  "echo_role": "A teleport inside a recording. The Echo's positions are replayed, so it makes the same impossible move on the same tick every loop \u2014 and lands travelling, which is what the tripwire is waiting for.",
   "failure_or_misread": "Taking the pad immediately in the recording, so the Echo arrives and presses long before the player is anywhere near the Door.",
   "aha": "My past self can be somewhere it could never have walked to.",
   "why_this_level_exists": "Confirms the Echo replays POSITIONS, not movement \u2014 which makes teleports and Echoes compose cleanly and sets up Chapter 8's choreography.",
-  "route_steps": 8
+  "route_steps": 9
  },
  {
   "id": "c05_l093",
@@ -2395,6 +2396,7 @@
   "title_internal": "Follow It Down",
   "insight": "Two travelling beams on the same schedule, one below the other. There is a moving pocket of safety between them, and it goes your way.",
   "primary_mechanics": [
+   "Conveyor",
    "MovingLaser"
   ],
   "echo_required": false,
@@ -2402,7 +2404,7 @@
   "reasoning_difficulty": 3,
   "execution_difficulty": 3,
   "temporal_depth": 2,
-  "intended_solution_summary": "Time the entry to the upper beam's pass, then keep moving down at the pocket's pace.",
+  "intended_solution_summary": "Time the entry to the upper beam's pass, then let the current between them carry you down at the pocket's own pace.",
   "echo_role": "None.",
   "failure_or_misread": "Stopping between the beams to reassess, which lets the pocket move on without you.",
   "aha": "The safe place is not a place. It is a passenger seat.",
@@ -2600,8 +2602,10 @@
   "chapter": 6,
   "chapter_name": "MOTION",
   "title_internal": "Two Blocks, One Slot",
-  "insight": "Two blocks travelling in opposite directions, and the gap between them opens once per pass.",
+  "insight": "Two blocks travelling in opposite directions, and the Door past them answers to a beat that does not care when the gap opens.",
   "primary_mechanics": [
+   "Beacon",
+   "Door",
    "MovingObstacle"
   ],
   "echo_required": false,
@@ -2612,9 +2616,9 @@
   "intended_solution_summary": "Position yourself before the gap forms, then walk straight through it.",
   "echo_role": "None.",
   "failure_or_misread": "Chasing whichever gap looks widest at the moment, which is always the one about to close.",
-  "aha": "The opening is predictable. I just have to be early for it.",
+  "aha": "The opening is predictable, and so is the beat. They just are not the same clock.",
   "why_this_level_exists": "Escalates the Moving Obstacle from one body to a relationship between two, without any tightening of the window.",
-  "route_steps": 4
+  "route_steps": 6
  },
  {
   "id": "c06_l112",
@@ -2765,9 +2769,10 @@
   "chapter": 6,
   "chapter_name": "MOTION",
   "title_internal": "The Ferry",
-  "insight": "The strip carries you past the beam faster than you can walk \u2014 but only if you are on it when the beam is elsewhere.",
+  "insight": "The strip carries you past the beam faster than you can walk \u2014 and delivers you to a shutter that does not care when you arrive.",
   "primary_mechanics": [
    "Conveyor",
+   "CyclingWall",
    "MovingLaser"
   ],
   "echo_required": false,
@@ -2775,12 +2780,12 @@
   "reasoning_difficulty": 4,
   "execution_difficulty": 4,
   "temporal_depth": 3,
-  "intended_solution_summary": "Wait for the beam's pass, step onto the current, and ride through the lane.",
+  "intended_solution_summary": "Wait for the beam's pass, step onto the current, ride through the lane, and reach the shutter on an opening.",
   "echo_role": "None \u2014 the chapter's hardest solo timing board.",
-  "failure_or_misread": "Stepping onto the strip at the wrong moment and being carried into the beam with no way to slow down.",
+  "failure_or_misread": "Stepping onto the strip at the wrong moment and being carried into the beam with no way to slow down \u2014 or clearing the beam perfectly and arriving at a closed shutter with the loop nearly spent.",
   "aha": "Committing to the current is committing to a schedule.",
   "why_this_level_exists": "Turns the Flow Strip into a commitment as well as a cost, connecting this chapter back to Chapter 5 without adding a rule.",
-  "route_steps": 3
+  "route_steps": 5
  },
  {
   "id": "c06_l119",
@@ -3750,21 +3755,22 @@
   "chapter": 8,
   "chapter_name": "CHOREOGRAPHY",
   "title_internal": "Two Pairs",
-  "insight": "Two rings, each needing two bodies, and only three selves in the building.",
+  "insight": "A meeting upstairs and a ring downstairs, and only three selves in the building \u2014 so one recording has to keep an appointment AND take up a post.",
   "primary_mechanics": [
    "Door",
    "MemoryLatch",
-   "ResonancePlate"
+   "ResonancePlate",
+   "SyncNode"
   ],
   "echo_required": true,
   "target_loops": 2,
   "reasoning_difficulty": 5,
   "execution_difficulty": 4,
   "temporal_depth": 5,
-  "intended_solution_summary": "One shared Echo, one dedicated Echo, and you, arranged so both rings are full at the moments that matter.",
+  "intended_solution_summary": "One shared Echo whose route contains both, one dedicated Echo in the ring, and you completing each in turn.",
   "echo_role": "A recording that is a member of two different pairs at two different times.",
   "failure_or_misread": "Treating the two rings as independent and needing four bodies for a level that provides three.",
-  "aha": "One of us is in both scenes.",
+  "aha": "One of us is in both scenes, and it is doing something different in each.",
   "why_this_level_exists": "The chapter's hardest casting problem, and the clearest demonstration that a recording is a timeline rather than a position.",
   "route_steps": 16
  },
@@ -3851,8 +3857,9 @@
   "chapter": 9,
   "chapter_name": "SYNTHESIS",
   "title_internal": "Your Own Worst Input",
-  "insight": "The Plate that opens the way in is the same Plate that closes the way out.",
+  "insight": "The Plate that opens the way in is the same Plate that closes the way out \u2014 and a shutter between them decides how long you get in the middle.",
   "primary_mechanics": [
+   "CyclingWall",
    "Door",
    "Plate",
    "SignalInverter"
@@ -3864,10 +3871,10 @@
   "temporal_depth": 3,
   "intended_solution_summary": "Press to open the upper Door, cross, and let the release open the lower one behind you.",
   "echo_role": "An Echo supplies the press so the player is free to be on the far side when it ends.",
-  "failure_or_misread": "Parking the Echo on the Plate, which holds the upper Door open forever and the lower one shut just as long.",
+  "failure_or_misread": "Parking the Echo on the Plate, which holds the upper Door open forever and the lower one shut just as long \u2014 or spending the release waiting on a shutter you should have crossed first.",
   "aha": "The useful part of that signal was its ending.",
   "why_this_level_exists": "Reprises L44's inversion with the Echo timing of Chapter 2 and the corridor structure of Chapter 6, so a familiar shape needs a new solution.",
-  "route_steps": 11
+  "route_steps": 13
  },
  {
   "id": "c09_l163",
@@ -4301,27 +4308,27 @@
   "campaign_index": 180,
   "chapter": 9,
   "chapter_name": "SYNTHESIS",
-  "title_internal": "Capstone: The Whole Instrument",
-  "insight": "Two independent machines share one set of recordings, and a loop that satisfies either on its own cannot satisfy both.",
+  "title_internal": "Capstone: The Appointment",
+  "insight": "The last Door needs a delayed signal and a beat at the same instant \u2014 and the only way to be standing at it is through a One-Way you cannot recross, past a Door that resets every loop.",
   "primary_mechanics": [
-   "CounterNode",
+   "Beacon",
+   "DelayRelay",
    "Door",
-   "MemoryLatch",
+   "OneWay",
    "Plate",
-   "ResonancePlate",
-   "Sensor"
+   "Toggle"
   ],
   "echo_required": true,
-  "target_loops": 3,
+  "target_loops": 1,
   "reasoning_difficulty": 5,
   "execution_difficulty": 4,
-  "temporal_depth": 5,
-  "intended_solution_summary": "Loop 1: a long pause on the Plate, then walk clear. Loops 2 and 3: cross during that window, pass the counting line, and finish inside the ring. Loop 4: repeat the trip and complete the three.",
-  "echo_role": "Recordings pushed to their limit \u2014 a crossing in the middle and a placement at the end, read by a Counter and a Resonance Plate that never look at the same moment.",
-  "failure_or_misread": "Solving each machine separately, which needs five loops on a board whose window only pays for three.",
-  "aha": "A recording is not a move. It is a whole performance, and every part of it is being read by something.",
-  "why_this_level_exists": "Chapter capstone (\u00a724): no new mechanic. It is the strongest statement of what the campaign has built toward \u2014 that an Echo's VALUE is the shape of its timeline, and one shape can serve unrelated systems at once.",
-  "route_steps": 30
+  "temporal_depth": 4,
+  "intended_solution_summary": "Loop 1: flip both Toggles, cross, press the Plate and hold it long enough to matter, then walk clear. Loop 2: follow the route the recording re-opens, drop through the One-Way, and arrive at the last Door as the delayed signal and the beat coincide.",
+  "echo_role": "A recording that re-opens its own route every loop and then makes an APPOINTMENT \u2014 the press is timed against a clock nobody owns, for a door the Echo will never use.",
+  "failure_or_misread": "Pressing as soon as the Plate is reachable. The delayed signal then lands between beats, and the One-Way means you find out about it from the wrong side.",
+  "aha": "Every clock on this board belongs to someone else. All I choose is when to start mine.",
+  "why_this_level_exists": "Chapter capstone (\u00a724): no new mechanic, and deliberately a DIFFERENT synthesis from Level 200's \u2014 this one is rhythm, delay and irreversibility, where 200 is accumulation, occupancy and the Echo budget. The two strongest boards in the campaign should not be the same puzzle.",
+  "route_steps": 17
  },
  {
   "id": "c10_l181",
@@ -4331,6 +4338,7 @@
   "title_internal": "The Window You Build",
   "insight": "Nothing on this board opens anything. The only window is the one your own pause writes into the next loop, and it has to cover a journey you have not walked yet.",
   "primary_mechanics": [
+   "Conveyor",
    "Door",
    "Plate"
   ],
@@ -4341,7 +4349,7 @@
   "temporal_depth": 3,
   "intended_solution_summary": "One recording whose only content is a long, deliberately-sized pause, then the full journey through it.",
   "echo_role": "A recording that is nothing but a duration \u2014 the campaign's simplest Echo, sized against the campaign's longest walk.",
-  "failure_or_misread": "Recording a pause that feels generous and finding it four seconds short at the far end of the route.",
+  "failure_or_misread": "Measuring the route by its LENGTH rather than its duration, which over-counts the leg the current carries you down and under-counts everything after it.",
   "aha": "I am not solving this level. I am manufacturing the tool that solves it.",
   "why_this_level_exists": "Opens Mastery by stripping everything away except the one skill the whole campaign has been teaching: an Echo's value is the SHAPE of its timeline, and the player authors that shape.",
   "route_steps": 11
@@ -4451,8 +4459,9 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "Two Windows, One Corridor",
-  "insight": "Two Doors in one corridor, both fed by pauses, and the corridor is longer than either pause alone.",
+  "insight": "Two Doors in one corridor, both fed by pauses \u2014 and the lower one also answers to a beat, so overlapping the two windows is necessary and not sufficient.",
   "primary_mechanics": [
+   "Beacon",
    "Door",
    "Plate"
   ],
@@ -4464,7 +4473,7 @@
   "intended_solution_summary": "Two recordings that pause at the same point in their loops, then one uninterrupted crossing.",
   "echo_role": "Two Echoes whose windows must intersect in the middle of the corridor, not merely exist.",
   "failure_or_misread": "Pausing early in one and late in the other, which opens each Door in turn and never both.",
-  "aha": "Two half-open corridors are not a corridor.",
+  "aha": "Two half-open corridors are not a corridor, and neither is one that opens off the beat.",
   "why_this_level_exists": "Escalates L38 and L150 to a length where the overlap must be deliberate rather than incidental \u2014 the same idea at the point where sloppiness stops working.",
   "route_steps": 13
  },
@@ -4478,6 +4487,7 @@
   "primary_mechanics": [
    "Door",
    "MemoryLatch",
+   "OneWay",
    "Sensor"
   ],
   "echo_required": true,
@@ -4488,9 +4498,9 @@
   "intended_solution_summary": "Use the timed gate's single opening to put a recording inside, and let it arm the Latch from within on every loop that follows.",
   "echo_role": "A recording delivered through a window it does not itself need, working permanently on the far side of a wall.",
   "failure_or_misread": "Reading the dependency as circular and looking for another route, when the Sensor's own gate opens once regardless of anything.",
-  "aha": "The window was not for me. It was for the version of me that has to work in there.",
+  "aha": "The window was not for me. It was for the version of me that has to work in there \u2014 and the gate below means I only get to follow it once.",
   "why_this_level_exists": "Reprises L57's structure at Mastery difficulty, where the player has to recognise a circular dependency and know from experience that it is not one.",
-  "route_steps": 14
+  "route_steps": 15
  },
  {
   "id": "c10_l188",
@@ -4503,19 +4513,20 @@
    "Beacon",
    "DelayRelay",
    "Door",
-   "Plate"
+   "Plate",
+   "Teleport"
   ],
   "echo_required": false,
   "target_loops": 1,
   "reasoning_difficulty": 5,
   "execution_difficulty": 3,
   "temporal_depth": 4,
-  "intended_solution_summary": "Wait on the Plate for the right instant, press, and walk to the Door as the two clocks converge.",
-  "echo_role": "None \u2014 the arithmetic is the level, and one body keeps it honest.",
-  "failure_or_misread": "Pressing on arrival, which lands the delayed signal squarely between two beats every single time.",
+  "intended_solution_summary": "Hold the Plate until the right instant, then take the pad down and walk to the Door as the two clocks converge.",
+  "echo_role": "None \u2014 the arithmetic is the level, and the pad makes one body enough by making a second attempt cost the whole loop.",
+  "failure_or_misread": "Pressing on arrival, which lands the delayed signal between two beats \u2014 and then discovering it from the far side of a pad that only goes one way.",
   "aha": "I have to aim at a moment that has not happened yet.",
   "why_this_level_exists": "The purest expression of the Delay Relay's reasoning, at the one difficulty where guessing genuinely does not work.",
-  "route_steps": 5
+  "route_steps": 6
  },
  {
   "id": "c10_l189",
@@ -4523,8 +4534,9 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "Order Without Instructions",
-  "insight": "Four things to do, one of which destroys another, and nothing on the board says which.",
+  "insight": "Four things to do, one of which destroys another \u2014 and the current runs straight into it.",
   "primary_mechanics": [
+   "Conveyor",
    "Door",
    "MemoryLatch",
    "Plate",
@@ -4538,7 +4550,7 @@
   "temporal_depth": 3,
   "intended_solution_summary": "Cross the reset ground first, arm the Latch behind you, run the ordered Toggles, and leave.",
   "echo_role": "An Echo arms the line late in the loop, after the player has already cleared the ground that would wipe it.",
-  "failure_or_misread": "Any order that arms the Latch before crossing the reset \u2014 which is the natural order, and the wrong one.",
+  "failure_or_misread": "Any order that arms the Latch before crossing the reset \u2014 which is the natural order, and the wrong one. Or drifting into the strip afterwards, which carries you onto the Plate whether you meant it or not.",
   "aha": "The board never warned me. It just let me be wrong quietly.",
   "why_this_level_exists": "Mastery-level bookkeeping: the same reasoning as L59, but with the destructive relationship unmarked, so the player has to derive it rather than read it.",
   "route_steps": 13
@@ -4627,25 +4639,25 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "Three Selves, Four Jobs",
-  "insight": "Four conditions, three loops, and no way to add a fourth.",
+  "insight": "Four conditions, three loops, and one of them is a meeting rather than a post.",
   "primary_mechanics": [
    "Door",
    "MemoryLatch",
    "Plate",
-   "ResonancePlate",
-   "Sensor"
+   "Sensor",
+   "SyncNode"
   ],
   "echo_required": true,
   "target_loops": 2,
   "reasoning_difficulty": 5,
   "execution_difficulty": 4,
   "temporal_depth": 4,
-  "intended_solution_summary": "One Echo pauses and then parks; one crosses and then parks; you do the rest.",
-  "echo_role": "Recordings shaped for double duty, because the budget is genuinely one short.",
+  "intended_solution_summary": "One Echo pauses on the Plate and travels on; one crosses the line and meets you at the node; you keep the appointment.",
+  "echo_role": "Recordings shaped for double duty, because the budget is genuinely one short \u2014 and the second half of one of them is a timing, not a place.",
   "failure_or_misread": "Solving each condition with its own loop and discovering the fourth has nobody left.",
   "aha": "A recording has a middle and an end, and both of them count.",
   "why_this_level_exists": "Opens the budget sequence: from here to L196 the Echo count is the binding constraint, and recording craft is the only way to beat it.",
-  "route_steps": 18
+  "route_steps": 17
  },
  {
   "id": "c10_l194",
@@ -4653,11 +4665,11 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "The Holder's Budget",
-  "insight": "One Echo has to hold a Door open for every trip that follows it \u2014 including the ones you have not planned yet.",
+  "insight": "One Echo has to hold the way open for every trip that follows it \u2014 and the socket it holds cares only about where that recording STOPPED.",
   "primary_mechanics": [
    "Door",
+   "EchoAnchor",
    "MemoryLatch",
-   "Plate",
    "ResonancePlate"
   ],
   "echo_required": true,
@@ -4665,12 +4677,12 @@
   "reasoning_difficulty": 5,
   "execution_difficulty": 4,
   "temporal_depth": 5,
-  "intended_solution_summary": "A long, measured hold, then three separate trips through the window it buys.",
-  "echo_role": "A single recording whose duration is the level's entire budget, spent by every self that comes after it.",
-  "failure_or_misread": "Sizing the pause for the trip you are thinking about rather than for all three.",
-  "aha": "The first recording is the resource. Everything else is spending it.",
-  "why_this_level_exists": "Makes a pause LENGTH the scarce resource rather than the Echo count, which is a different kind of budget and the one the capstone will test.",
-  "route_steps": 20
+  "intended_solution_summary": "End one loop inside the Anchor, then make three trips through the Door it holds permanently open.",
+  "echo_role": "A recording reduced to its last frame \u2014 the campaign's cheapest possible holder, and the reason there are enough loops left for the ring.",
+  "failure_or_misread": "Spending a long, carefully-shaped pause on the Anchor. It reads nothing but the final position, so every tick before the last one was wasted.",
+  "aha": "This one does not want a duration. It wants a full stop.",
+  "why_this_level_exists": "Contrasts the two ways a recording can hold something open \u2014 a pause with a length, and an ending with a place \u2014 and makes choosing the cheaper one the difference between having enough loops and not.",
+  "route_steps": 18
  },
  {
   "id": "c10_l195",
@@ -4704,24 +4716,24 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "The Understudy Returns",
-  "insight": "The Echo that opens the way is the same one that has to be standing at the end of it.",
+  "insight": "The Echo that opens the way is the same one you have to MEET at the end of it \u2014 and it will only be there for a moment.",
   "primary_mechanics": [
    "Door",
    "MemoryLatch",
    "Plate",
-   "ResonancePlate"
+   "SyncNode"
   ],
   "echo_required": true,
   "target_loops": 1,
   "reasoning_difficulty": 5,
   "execution_difficulty": 4,
   "temporal_depth": 5,
-  "intended_solution_summary": "Shape a single loop that does both in sequence, then follow it through and complete the ring.",
-  "echo_role": "A recording whose two acts are separated by exactly the journey the player will make between them.",
-  "failure_or_misread": "Parking it at the first post, which opens the Door forever and leaves the ring one body short.",
+  "intended_solution_summary": "Shape a single loop that arms and then travels, then follow the same route yourself so both arrivals fall in one window.",
+  "echo_role": "A recording whose two acts are separated by exactly the journey the player will make between them \u2014 which is why copying it exactly is the answer rather than the mistake.",
+  "failure_or_misread": "Parking it at the first post, which arms the Latch forever and leaves nobody at the node; or dawdling on the way down, which misses an arrival that will not wait.",
   "aha": "It has to leave the door it is holding for me to be able to use it twice.",
-  "why_this_level_exists": "Closes the budget sequence by requiring the single most efficient recording shape in the campaign \u2014 hold, release, travel, park \u2014 all in one loop.",
-  "route_steps": 16
+  "why_this_level_exists": "Closes the budget sequence by requiring the campaign's most demanding recording shape \u2014 hold, release, travel, ARRIVE \u2014 and then asking the player to match its timing rather than merely use its result.",
+  "route_steps": 15
  },
  {
   "id": "c10_l197",

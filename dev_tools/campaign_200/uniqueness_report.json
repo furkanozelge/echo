@@ -1,0 +1,568 @@
+{
+ "levels": 200,
+ "closest_neighbours": [
+  {
+   "score": 0.931,
+   "a": 39,
+   "a_title": "Chapter Challenge: Rehearsal",
+   "b": 40,
+   "b_title": "Capstone: Two Places at Once"
+  },
+  {
+   "score": 0.931,
+   "a": 29,
+   "a_title": "Two Windows",
+   "b": 32,
+   "b_title": "Hold, Then Go"
+  },
+  {
+   "score": 0.917,
+   "a": 152,
+   "a_title": "Three in the Circle",
+   "b": 154,
+   "b_title": "Rehearsal in the Beam"
+  },
+  {
+   "score": 0.897,
+   "a": 111,
+   "a_title": "Two Blocks, One Slot",
+   "b": 112,
+   "b_title": "The Block and the Beacon"
+  },
+  {
+   "score": 0.897,
+   "a": 104,
+   "a_title": "The Shutter",
+   "b": 105,
+   "b_title": "Out of Phase"
+  },
+  {
+   "score": 0.897,
+   "a": 101,
+   "a_title": "The Sweep",
+   "b": 102,
+   "b_title": "Follow It Down"
+  },
+  {
+   "score": 0.897,
+   "a": 67,
+   "a_title": "The Beam",
+   "b": 68,
+   "b_title": "Two Beams"
+  },
+  {
+   "score": 0.897,
+   "a": 44,
+   "a_title": "The Opposite",
+   "b": 45,
+   "b_title": "Never Both"
+  },
+  {
+   "score": 0.897,
+   "a": 28,
+   "a_title": "A Moment, Not a Place",
+   "b": 31,
+   "b_title": "The Escort"
+  },
+  {
+   "score": 0.897,
+   "a": 15,
+   "a_title": "Three Chambers",
+   "b": 18,
+   "b_title": "The Return Trip"
+  },
+  {
+   "score": 0.897,
+   "a": 2,
+   "a_title": "Zigzag",
+   "b": 3,
+   "b_title": "False Opening"
+  },
+  {
+   "score": 0.879,
+   "a": 156,
+   "a_title": "Break Up, Reform",
+   "b": 158,
+   "b_title": "Two Pairs"
+  },
+  {
+   "score": 0.879,
+   "a": 130,
+   "a_title": "The Switchboard",
+   "b": 131,
+   "b_title": "Inverted Branch"
+  },
+  {
+   "score": 0.862,
+   "a": 113,
+   "a_title": "The Arm",
+   "b": 114,
+   "b_title": "Two Arms"
+  },
+  {
+   "score": 0.862,
+   "a": 83,
+   "a_title": "Send Yourself Down",
+   "b": 85,
+   "b_title": "Only Upward"
+  },
+  {
+   "score": 0.862,
+   "a": 27,
+   "a_title": "The Delivery",
+   "b": 29,
+   "b_title": "Two Windows"
+  },
+  {
+   "score": 0.862,
+   "a": 21,
+   "a_title": "Only a Ghost",
+   "b": 22,
+   "b_title": "Two Ghosts"
+  },
+  {
+   "score": 0.862,
+   "a": 8,
+   "a_title": "One Hold, Two Doors",
+   "b": 10,
+   "b_title": "Flip and Hold"
+  },
+  {
+   "score": 0.862,
+   "a": 7,
+   "a_title": "Someone Must Stay",
+   "b": 9,
+   "b_title": "Two Holds"
+  },
+  {
+   "score": 0.862,
+   "a": 5,
+   "a_title": "Two Conditions",
+   "b": 6,
+   "b_title": "In Order"
+  },
+  {
+   "score": 0.862,
+   "a": 4,
+   "a_title": "The Switch",
+   "b": 5,
+   "b_title": "Two Conditions"
+  },
+  {
+   "score": 0.845,
+   "a": 182,
+   "a_title": "Spend the First Loop",
+   "b": 185,
+   "b_title": "The Wrong Half"
+  },
+  {
+   "score": 0.834,
+   "a": 171,
+   "a_title": "Anchor in the Lane",
+   "b": 174,
+   "b_title": "The Moving Meeting"
+  },
+  {
+   "score": 0.828,
+   "a": 121,
+   "a_title": "Which Way You Came",
+   "b": 122,
+   "b_title": "In and Out"
+  },
+  {
+   "score": 0.828,
+   "a": 107,
+   "a_title": "The Current",
+   "b": 108,
+   "b_title": "Upstream"
+  },
+  {
+   "score": 0.828,
+   "a": 88,
+   "a_title": "The Pad",
+   "b": 91,
+   "b_title": "Two Pads"
+  },
+  {
+   "score": 0.828,
+   "a": 81,
+   "a_title": "No Way Back",
+   "b": 82,
+   "b_title": "Read the Fins"
+  },
+  {
+   "score": 0.828,
+   "a": 70,
+   "a_title": "The Delay",
+   "b": 71,
+   "b_title": "Press and Leave"
+  },
+  {
+   "score": 0.828,
+   "a": 62,
+   "a_title": "Too Far to Walk",
+   "b": 63,
+   "b_title": "Two Windows, One Trip"
+  },
+  {
+   "score": 0.828,
+   "a": 61,
+   "a_title": "The Window",
+   "b": 63,
+   "b_title": "Two Windows, One Trip"
+  },
+  {
+   "score": 0.828,
+   "a": 41,
+   "a_title": "The Tripwire",
+   "b": 42,
+   "b_title": "Cross and Run"
+  },
+  {
+   "score": 0.828,
+   "a": 36,
+   "a_title": "Don't Follow Me",
+   "b": 37,
+   "b_title": "The Long Pause"
+  },
+  {
+   "score": 0.828,
+   "a": 30,
+   "a_title": "Meet Yourself",
+   "b": 31,
+   "b_title": "The Escort"
+  },
+  {
+   "score": 0.828,
+   "a": 28,
+   "a_title": "A Moment, Not a Place",
+   "b": 30,
+   "b_title": "Meet Yourself"
+  },
+  {
+   "score": 0.828,
+   "a": 1,
+   "a_title": "First Room",
+   "b": 3,
+   "b_title": "False Opening"
+  },
+  {
+   "score": 0.828,
+   "a": 1,
+   "a_title": "First Room",
+   "b": 2,
+   "b_title": "Zigzag"
+  },
+  {
+   "score": 0.814,
+   "a": 117,
+   "a_title": "Recorded Against the Clock",
+   "b": 119,
+   "b_title": "Chapter Challenge: Everything Moves"
+  },
+  {
+   "score": 0.813,
+   "a": 119,
+   "a_title": "Chapter Challenge: Everything Moves",
+   "b": 120,
+   "b_title": "Capstone: The Machine Room"
+  },
+  {
+   "score": 0.805,
+   "a": 139,
+   "a_title": "Chapter Challenge: Wiring Diagram",
+   "b": 140,
+   "b_title": "Capstone: Exactly Enough"
+  },
+  {
+   "score": 0.798,
+   "a": 199,
+   "a_title": "Chapter Challenge: No Spare Parts",
+   "b": 200,
+   "b_title": "Capstone: Echo Loop"
+  }
+ ],
+ "closest_overall": [
+  {
+   "score": 0.966,
+   "a": 59,
+   "a_title": "Chapter Challenge: Bookkeeping",
+   "b": 189,
+   "b_title": "Order Without Instructions"
+  },
+  {
+   "score": 0.948,
+   "a": 103,
+   "a_title": "The Echo Waits It Out",
+   "b": 176,
+   "b_title": "The Escort, Reprised"
+  },
+  {
+   "score": 0.931,
+   "a": 192,
+   "a_title": "Walk It, Then Ride It",
+   "b": 198,
+   "b_title": "The Quiet Room"
+  },
+  {
+   "score": 0.931,
+   "a": 144,
+   "a_title": "Two Rings",
+   "b": 156,
+   "b_title": "Break Up, Reform"
+  },
+  {
+   "score": 0.931,
+   "a": 90,
+   "a_title": "The Landing",
+   "b": 185,
+   "b_title": "The Wrong Half"
+  },
+  {
+   "score": 0.931,
+   "a": 65,
+   "a_title": "On the Beat",
+   "b": 76,
+   "b_title": "Beat Against Beat"
+  },
+  {
+   "score": 0.931,
+   "a": 64,
+   "a_title": "The Beacon",
+   "b": 112,
+   "b_title": "The Block and the Beacon"
+  },
+  {
+   "score": 0.931,
+   "a": 50,
+   "a_title": "Arm, Then Invert",
+   "b": 58,
+   "b_title": "Three Kinds of Memory"
+  },
+  {
+   "score": 0.931,
+   "a": 48,
+   "a_title": "Two Memories",
+   "b": 53,
+   "b_title": "Arm It Twice"
+  },
+  {
+   "score": 0.931,
+   "a": 39,
+   "a_title": "Chapter Challenge: Rehearsal",
+   "b": 40,
+   "b_title": "Capstone: Two Places at Once"
+  },
+  {
+   "score": 0.931,
+   "a": 38,
+   "a_title": "Two Selves, One Window",
+   "b": 150,
+   "b_title": "Overlapping Parts"
+  },
+  {
+   "score": 0.931,
+   "a": 37,
+   "a_title": "The Long Pause",
+   "b": 181,
+   "b_title": "The Window You Build"
+  },
+  {
+   "score": 0.931,
+   "a": 29,
+   "a_title": "Two Windows",
+   "b": 130,
+   "b_title": "The Switchboard"
+  },
+  {
+   "score": 0.931,
+   "a": 29,
+   "a_title": "Two Windows",
+   "b": 44,
+   "b_title": "The Opposite"
+  },
+  {
+   "score": 0.931,
+   "a": 29,
+   "a_title": "Two Windows",
+   "b": 32,
+   "b_title": "Hold, Then Go"
+  },
+  {
+   "score": 0.931,
+   "a": 27,
+   "a_title": "The Delivery",
+   "b": 32,
+   "b_title": "Hold, Then Go"
+  },
+  {
+   "score": 0.931,
+   "a": 22,
+   "a_title": "Two Ghosts",
+   "b": 26,
+   "b_title": "Stop and Stand"
+  },
+  {
+   "score": 0.931,
+   "a": 21,
+   "a_title": "Only a Ghost",
+   "b": 28,
+   "b_title": "A Moment, Not a Place"
+  },
+  {
+   "score": 0.931,
+   "a": 14,
+   "a_title": "Behind the First Door",
+   "b": 29,
+   "b_title": "Two Windows"
+  },
+  {
+   "score": 0.917,
+   "a": 152,
+   "a_title": "Three in the Circle",
+   "b": 154,
+   "b_title": "Rehearsal in the Beam"
+  },
+  {
+   "score": 0.901,
+   "a": 159,
+   "a_title": "Chapter Challenge: Full Cast",
+   "b": 199,
+   "b_title": "Chapter Challenge: No Spare Parts"
+  },
+  {
+   "score": 0.901,
+   "a": 159,
+   "a_title": "Chapter Challenge: Full Cast",
+   "b": 179,
+   "b_title": "Chapter Challenge: Every Chapter"
+  },
+  {
+   "score": 0.897,
+   "a": 159,
+   "a_title": "Chapter Challenge: Full Cast",
+   "b": 200,
+   "b_title": "Capstone: Echo Loop"
+  },
+  {
+   "score": 0.897,
+   "a": 111,
+   "a_title": "Two Blocks, One Slot",
+   "b": 112,
+   "b_title": "The Block and the Beacon"
+  },
+  {
+   "score": 0.897,
+   "a": 110,
+   "a_title": "The Wanderer",
+   "b": 116,
+   "b_title": "Moving Cover"
+  },
+  {
+   "score": 0.897,
+   "a": 106,
+   "a_title": "Hold the Shutter Open",
+   "b": 117,
+   "b_title": "Recorded Against the Clock"
+  },
+  {
+   "score": 0.897,
+   "a": 104,
+   "a_title": "The Shutter",
+   "b": 109,
+   "b_title": "Carried Across"
+  },
+  {
+   "score": 0.897,
+   "a": 104,
+   "a_title": "The Shutter",
+   "b": 105,
+   "b_title": "Out of Phase"
+  },
+  {
+   "score": 0.897,
+   "a": 103,
+   "a_title": "The Echo Waits It Out",
+   "b": 117,
+   "b_title": "Recorded Against the Clock"
+  },
+  {
+   "score": 0.897,
+   "a": 101,
+   "a_title": "The Sweep",
+   "b": 116,
+   "b_title": "Moving Cover"
+  },
+  {
+   "score": 0.897,
+   "a": 101,
+   "a_title": "The Sweep",
+   "b": 102,
+   "b_title": "Follow It Down"
+  },
+  {
+   "score": 0.897,
+   "a": 90,
+   "a_title": "The Landing",
+   "b": 97,
+   "b_title": "The Vault"
+  },
+  {
+   "score": 0.897,
+   "a": 67,
+   "a_title": "The Beam",
+   "b": 68,
+   "b_title": "Two Beams"
+  },
+  {
+   "score": 0.897,
+   "a": 44,
+   "a_title": "The Opposite",
+   "b": 130,
+   "b_title": "The Switchboard"
+  },
+  {
+   "score": 0.897,
+   "a": 44,
+   "a_title": "The Opposite",
+   "b": 45,
+   "b_title": "Never Both"
+  },
+  {
+   "score": 0.897,
+   "a": 34,
+   "a_title": "Different Jobs",
+   "b": 186,
+   "b_title": "Two Windows, One Corridor"
+  },
+  {
+   "score": 0.897,
+   "a": 32,
+   "a_title": "Hold, Then Go",
+   "b": 130,
+   "b_title": "The Switchboard"
+  },
+  {
+   "score": 0.897,
+   "a": 32,
+   "a_title": "Hold, Then Go",
+   "b": 44,
+   "b_title": "The Opposite"
+  },
+  {
+   "score": 0.897,
+   "a": 31,
+   "a_title": "The Escort",
+   "b": 37,
+   "b_title": "The Long Pause"
+  },
+  {
+   "score": 0.897,
+   "a": 30,
+   "a_title": "Meet Yourself",
+   "b": 36,
+   "b_title": "Don't Follow Me"
+  }
+ ],
+ "identical_fingerprints": 0
+}

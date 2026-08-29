@@ -1,12 +1,12 @@
 {
-	"c10_l191": {
+	"c06_l118": {
 		"completed": true,
 		"deaths": 0,
 		"failure": "",
-		"index": 191,
-		"loops": 1,
-		"route_length_px": 2084.0,
-		"ticks": 381,
-		"wait_ticks": 76
+		"index": 118,
+		"loops": 0,
+		"route_length_px": 1224.0,
+		"ticks": 384,
+		"wait_ticks": 235
 	}
 }

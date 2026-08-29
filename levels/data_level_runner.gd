@@ -265,6 +265,15 @@ func _build_echo_anchors() -> void:
 			# recomputed explicitly in _recompute_echo_anchors(), not
 			# blindly cleared to false every loop like occupancy-based
 			# triggers.
+			#
+			# But the DOOR is reset shut at every boundary like any other, and
+			# set_active_from_committed() is edge-triggered, so a satisfied
+			# Anchor emits nothing and the Door would stay shut for every loop
+			# after the one that satisfied it. Recomputing the Door here (after
+			# _build_dividers_and_doors registered its close, so this runs
+			# second) is what makes an Anchor usable across more than one loop.
+			var anchor_door_idx: int = door_idx
+			register_resettable(func() -> void: _update_door(anchor_door_idx))
 
 ## V5 new mechanic: SignalInverter wraps one Plate (by index) and mirrors
 ## the existing AND-gate wiring — it never touches Door/_update_door's

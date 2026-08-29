@@ -1,7 +1,7 @@
 [
  {
   "mechanic": "Beacon",
-  "total_appearances": 18,
+  "total_appearances": 21,
   "intro_levels": [
    64
   ],
@@ -14,6 +14,7 @@
    69,
    79,
    80,
+   111,
    112,
    129,
    134,
@@ -21,9 +22,11 @@
    161,
    163,
    168,
-   177
+   177,
+   180
   ],
   "mastery_levels": [
+   186,
    188,
    191,
    198
@@ -33,29 +36,32 @@
  },
  {
   "mechanic": "Conveyor",
-  "total_appearances": 8,
+  "total_appearances": 11,
   "intro_levels": [
-   107
+   102
   ],
   "require_levels": [
-   109,
-   118
+   109
   ],
   "combine_levels": [
+   107,
    108,
+   118,
    120,
    166,
    173
   ],
   "mastery_levels": [
+   181,
+   189,
    192
   ],
-  "first_seen": 107,
+  "first_seen": 102,
   "last_seen": 192
  },
  {
   "mechanic": "CounterNode",
-  "total_appearances": 19,
+  "total_appearances": 18,
   "intro_levels": [
    127
   ],
@@ -72,8 +78,7 @@
    163,
    164,
    177,
-   179,
-   180
+   179
   ],
   "mastery_levels": [
    184,
@@ -87,7 +92,7 @@
  },
  {
   "mechanic": "CyclingWall",
-  "total_appearances": 12,
+  "total_appearances": 14,
   "intro_levels": [
    104
   ],
@@ -98,9 +103,11 @@
   "combine_levels": [
    106,
    117,
+   118,
    119,
    120,
    152,
+   162,
    165,
    174,
    178
@@ -113,7 +120,7 @@
  },
  {
   "mechanic": "DelayRelay",
-  "total_appearances": 16,
+  "total_appearances": 17,
   "intro_levels": [
    70
   ],
@@ -131,7 +138,8 @@
    138,
    139,
    165,
-   178
+   178,
+   180
   ],
   "mastery_levels": [
    188,
@@ -165,7 +173,7 @@
  },
  {
   "mechanic": "Door",
-  "total_appearances": 175,
+  "total_appearances": 176,
   "intro_levels": [
    4
   ],
@@ -267,6 +275,7 @@
    106,
    107,
    108,
+   111,
    112,
    113,
    114,
@@ -354,7 +363,7 @@
  },
  {
   "mechanic": "EchoAnchor",
-  "total_appearances": 9,
+  "total_appearances": 10,
   "intro_levels": [
    23
   ],
@@ -370,9 +379,11 @@
    39,
    171
   ],
-  "mastery_levels": [],
+  "mastery_levels": [
+   194
+  ],
   "first_seen": 23,
-  "last_seen": 171
+  "last_seen": 194
  },
  {
   "mechanic": "MemoryLatch",
@@ -393,6 +404,7 @@
    59,
    60,
    66,
+   92,
    95,
    133,
    137,
@@ -413,8 +425,7 @@
    170,
    175,
    178,
-   179,
-   180
+   179
   ],
   "mastery_levels": [
    187,
@@ -440,11 +451,11 @@
   ],
   "require_levels": [
    102,
-   116,
-   118
+   116
   ],
   "combine_levels": [
    103,
+   118,
    119,
    154,
    171,
@@ -463,10 +474,10 @@
    110
   ],
   "require_levels": [
-   111,
    116
   ],
   "combine_levels": [
+   111,
    112,
    119,
    176
@@ -477,7 +488,7 @@
  },
  {
   "mechanic": "OneWay",
-  "total_appearances": 19,
+  "total_appearances": 21,
   "intro_levels": [
    81
   ],
@@ -498,11 +509,13 @@
    99,
    100,
    163,
-   169
+   169,
+   180
   ],
   "mastery_levels": [
    182,
    183,
+   187,
    191
   ],
   "first_seen": 81,
@@ -510,7 +523,7 @@
  },
  {
   "mechanic": "Plate",
-  "total_appearances": 118,
+  "total_appearances": 116,
   "intro_levels": [
    7
   ],
@@ -572,7 +585,6 @@
    85,
    87,
    90,
-   92,
    93,
    95,
    96,
@@ -631,7 +643,6 @@
    190,
    191,
    193,
-   194,
    196,
    197,
    199,
@@ -661,7 +672,7 @@
  },
  {
   "mechanic": "ResonancePlate",
-  "total_appearances": 23,
+  "total_appearances": 20,
   "intro_levels": [
    141
   ],
@@ -682,14 +693,11 @@
    158,
    159,
    160,
-   179,
-   180
+   179
   ],
   "mastery_levels": [
-   193,
    194,
    195,
-   196,
    199,
    200
   ],
@@ -739,6 +747,7 @@
    59,
    60,
    66,
+   92,
    95,
    123,
    128,
@@ -754,8 +763,7 @@
    170,
    173,
    175,
-   179,
-   180
+   179
   ],
   "mastery_levels": [
    184,
@@ -797,7 +805,7 @@
  },
  {
   "mechanic": "SyncNode",
-  "total_appearances": 5,
+  "total_appearances": 8,
   "intro_levels": [
    146
   ],
@@ -807,15 +815,19 @@
   "combine_levels": [
    147,
    155,
+   158,
    174
   ],
-  "mastery_levels": [],
+  "mastery_levels": [
+   193,
+   196
+  ],
   "first_seen": 146,
-  "last_seen": 174
+  "last_seen": 196
  },
  {
   "mechanic": "Teleport",
-  "total_appearances": 13,
+  "total_appearances": 14,
   "intro_levels": [
    88
   ],
@@ -834,10 +846,11 @@
   ],
   "mastery_levels": [
    182,
-   185
+   185,
+   188
   ],
   "first_seen": 88,
-  "last_seen": 185
+  "last_seen": 188
  },
  {
   "mechanic": "TemporalRouter",
@@ -895,7 +908,7 @@
  },
  {
   "mechanic": "Toggle",
-  "total_appearances": 37,
+  "total_appearances": 38,
   "intro_levels": [
    4
   ],
@@ -936,7 +949,8 @@
    147,
    163,
    177,
-   179
+   179,
+   180
   ],
   "mastery_levels": [
    189

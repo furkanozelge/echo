@@ -22,7 +22,7 @@ script = ExtResource("3")
 position = Vector2(840, 520)
 radius = -1
 controls_door_indices = Array[int]([0])
-actor_filter = 0
+actor_filter = 2
 
 [sub_resource type="Resource" id="Tog_0"]
 script = ExtResource("4")

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="LevelDefinition" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://levels/data/level_definition.gd" id="1"]
 [ext_resource type="Script" path="res://levels/data/level_divider.gd" id="2"]
 [ext_resource type="Script" path="res://levels/data/level_plate_def.gd" id="3"]
+[ext_resource type="Script" path="res://levels/data/level_beacon_def.gd" id="4"]
 
 [sub_resource type="Resource" id="Div_0"]
 script = ExtResource("2")
@@ -30,6 +31,14 @@ radius = -1
 controls_door_indices = Array[int]([1])
 actor_filter = 2
 
+[sub_resource type="Resource" id="Beac_0"]
+script = ExtResource("4")
+position = Vector2(700, 1150)
+period_ticks = 300
+pulse_ticks = 170
+phase_offset_ticks = 0
+controls_door_indices = Array[int]([1])
+
 [resource]
 script = ExtResource("1")
 id = &"c10_l186"
@@ -52,7 +61,7 @@ signal_inverters = Array[LevelSignalInverterDef]([])
 sync_nodes = Array[LevelSyncNodeDef]([])
 routers = Array[LevelRouterDef]([])
 relays = Array[LevelRelayDef]([])
-beacons = Array[LevelBeaconDef]([])
+beacons = Array[LevelBeaconDef]([SubResource("Beac_0")])
 resonances = Array[LevelResonanceDef]([])
 conveyors = Array[LevelConveyorDef]([])
 teleports = Array[LevelTeleportDef]([])
