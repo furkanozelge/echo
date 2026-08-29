@@ -487,11 +487,11 @@ LEVELS = [
 
     Level(
         id="c10_l197", index=197, chapter=10, title="Everything Is Downstream",
-        insight="One press at the top of the board is the only input. Everything else is consequence, arriving in an order you have to walk to meet.",
-        plan="Trace the whole network and add up its lags before touching anything — there is no second press.",
+        insight="One press at the top of the board is the only input, and the first thing it starts is a BUDGET rather than a switch. Everything else is consequence, arriving in an order you have to walk to meet.",
+        plan="Trace the whole network and add up its lags before touching anything. Holding the Plate buys nothing — the pulse at the head of the chain has already started, and there is no second press.",
         execution="Press once, then descend at the pace the chain dictates rather than the pace you would choose.",
         echo_role="An Echo supplies the single press so the player can already be moving when it lands.",
-        failure="Pressing again to 'restart' a stage that seems stuck, which resets the delay and pushes every downstream stage further away.",
+        failure="Waiting on the Plate for the first Door to open, which spends the pulse standing still; or pressing again to 'restart' a stage that seems stuck, which pushes every downstream stage further away.",
         aha="I am not operating this machine. I am walking through its output.",
         why="The longest deterministic chain in the campaign, and the clearest test of whether the player can read a circuit rather than poke it.",
         arena=ARENA,
@@ -503,7 +503,7 @@ LEVELS = [
         ),
         plates=(Plate(pos=(250, 620), doors=(), actor=ECHO_ONLY),),
         relays=(
-            Relay(pos=(420, 780), mode="delay", sources=("plate:0",), doors=(0,), param=120),
+            Relay(pos=(420, 780), mode="pulse", sources=("plate:0",), doors=(0,), param=260),
             Relay(pos=(700, 1100), mode="delay", sources=("plate:0",), param=300),
             Relay(pos=(700, 1420), mode="latch", sources=("relay:1",), doors=(1,)),
         ),

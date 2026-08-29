@@ -653,7 +653,7 @@
  },
  {
   "mechanic": "PulseRelay",
-  "total_appearances": 7,
+  "total_appearances": 8,
   "intro_levels": [
    73
   ],
@@ -666,9 +666,11 @@
    137,
    166
   ],
-  "mastery_levels": [],
+  "mastery_levels": [
+   197
+  ],
   "first_seen": 73,
-  "last_seen": 166
+  "last_seen": 197
  },
  {
   "mechanic": "ResonancePlate",

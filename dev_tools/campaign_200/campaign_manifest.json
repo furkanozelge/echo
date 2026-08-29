@@ -4742,13 +4742,14 @@
   "chapter": 10,
   "chapter_name": "MASTERY",
   "title_internal": "Everything Is Downstream",
-  "insight": "One press at the top of the board is the only input. Everything else is consequence, arriving in an order you have to walk to meet.",
+  "insight": "One press at the top of the board is the only input, and the first thing it starts is a BUDGET rather than a switch. Everything else is consequence, arriving in an order you have to walk to meet.",
   "primary_mechanics": [
    "CyclingWall",
    "DelayRelay",
    "Door",
    "MemoryLatch",
-   "Plate"
+   "Plate",
+   "PulseRelay"
   ],
   "echo_required": true,
   "target_loops": 1,
@@ -4757,7 +4758,7 @@
   "temporal_depth": 4,
   "intended_solution_summary": "Press once, then descend at the pace the chain dictates rather than the pace you would choose.",
   "echo_role": "An Echo supplies the single press so the player can already be moving when it lands.",
-  "failure_or_misread": "Pressing again to 'restart' a stage that seems stuck, which resets the delay and pushes every downstream stage further away.",
+  "failure_or_misread": "Waiting on the Plate for the first Door to open, which spends the pulse standing still; or pressing again to 'restart' a stage that seems stuck, which pushes every downstream stage further away.",
   "aha": "I am not operating this machine. I am walking through its output.",
   "why_this_level_exists": "The longest deterministic chain in the campaign, and the clearest test of whether the player can read a circuit rather than poke it.",
   "route_steps": 12
