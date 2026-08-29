@@ -75,10 +75,10 @@ func _initialize() -> void:
 	print("  direct-solve risk : %d %s" % [direct_risk.size(), direct_risk])
 	print("  softlocked        : %d %s" % [softlocked.size(), softlocked])
 	print("  MOVING NOTE: %d level(s) contain moving geometry, audited at tick 0" % moving_note.size())
-	print("  REVIEW: %d level(s) have an open path that crosses LETHAL geometry" % lethal_note.size())
-	print("          this flood measures where a body fits, not where one survives: %s" % lethal_note)
+	print("  REVIEW: %d level(s) have an open path that crosses LETHAL geometry —" % lethal_note.size())
+	print("          this flood measures where a body FITS, not where one survives: %s" % [lethal_note])
 	print("  RHYTHM: %d level(s) are opened only by a self-cycling barrier, where" % rhythm_note.size())
-	print("          waiting and then walking is the intended solution: %s" % rhythm_note)
+	print("          waiting and then walking IS the intended solution: %s" % [rhythm_note])
 	_write_results()
 	quit(0 if direct_risk.is_empty() and softlocked.is_empty() else 1)
 
